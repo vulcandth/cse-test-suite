@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 814 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 874 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 6,603 of 6,695 checks. Gen3 passed 6,571 of 7,385 checks.
-The tables below give the 906 failures in 80 groups.
+Core passed 7,247 of 7,339 checks. Gen3 passed 7,217 of 8,091 checks.
+The tables below give the 966 failures in 84 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/29705b6/docs/regressions.md) recorded 92 failures on Core and 650 on Gen3.
-Those checks still fail on the same revisions. The other 164 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/2939656/docs/regressions.md) recorded 92 failures on Core and 814 on Gen3.
+Those checks still fail on the same revisions. The other 60 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -53,7 +53,7 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Missing priority entries on Gen3](#missing-priority-entries-on-gen3) | 12 | Fake Out, Magic Coat, Revenge and Focus Punch return ordinary priority. |
 | [Snatch against Protect on Gen3](#snatch-against-protect-on-gen3) | 2 | Snatch ties Protect instead of preceding it. |
 | [Full paralysis on byte 63](#full-paralysis-on-byte-63) | 2 | Gen3 allows the user to move on byte 63. |
-| [Combined accuracy and evasion stages on Gen3](#combined-accuracy-and-evasion-stages-on-gen3) | 32 | Gen3 multiplies the two ranks independently and misses at equal ranks. |
+| [Combined accuracy and evasion stages on Gen3](#combined-accuracy-and-evasion-stages-on-gen3) | 44 | Gen3 multiplies the two ranks independently and misses at equal ranks. |
 | [Foresight and lowered ranks on Gen3](#foresight-and-lowered-ranks-on-gen3) | 4 | Foresight cancels a user accuracy drop and retains a target evasion drop. |
 | [Lock-On and hidden targets](#lock-on-and-hidden-targets) | 48 | Growl, String Shot and Foresight fail even after taking aim. |
 | [Fly and Dig select opposite move lists](#fly-and-dig-select-opposite-move-lists) | 56 | Moves reach the wrong semi-invulnerable targets on both branches. |
@@ -68,7 +68,7 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Thawing on a miss or into Protect](#thawing-on-a-miss-or-into-protect) | 8 | Gen3 requires Flame Wheel and Sacred Fire to hit before the user thaws. |
 | [Attract and the opponent’s gender](#attract-and-the-opponents-gender) | 4 | Gen3 treats a female opponent with a variable gender ratio as male. |
 | [Status damage before a slower attack](#status-damage-before-a-slower-attack) | 6 | Burn and poison already lowered Gen3 HP when the slower hit arrived. |
-| [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 4 | A healthy Gen3 target becomes poisoned. |
+| [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 6 | A healthy Gen3 target becomes poisoned. |
 | [Fake Out on the first turn](#fake-out-on-the-first-turn) | 4 | The Gen3 target can act after a successful Fake Out. |
 | [Move flinches during sleep on Gen3](#move-flinches-during-sleep-on-gen3) | 6 | Headbutt cannot interrupt waking, Snore or Sleep Talk. |
 | [Gen3 confusion damage reads the wrong Attack](#gen3-confusion-damage-reads-the-wrong-attack) | 82 | Most self-hits deal 2 HP. A +6 boost gives different results on each side. |
@@ -99,6 +99,10 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Curse with both boosts capped on Gen3](#curse-with-both-boosts-capped-on-gen3) | 2 | Curse does not lower Speed when Attack and Defense are at +6. |
 | [Destiny Bond duration on Gen3](#destiny-bond-duration-on-gen3) | 4 | The opponent taking a harmless action clears Destiny Bond early. |
 | [Destiny Bond on the first Double Kick strike](#destiny-bond-on-the-first-double-kick-strike) | 4 | Gen3 takes the attacker down even when the attack stops after one strike. |
+| [Mist after a switch or five turns on Gen3](#mist-after-a-switch-or-five-turns-on-gen3) | 14 | Mist leaves with the user, and it lasts too long if the user stays. |
+| [Brick Break against screens on Gen3](#brick-break-against-screens-on-gen3) | 16 | The target keeps both screens and Reflect reduces Brick Break damage. |
+| [Boosted critical hits against screens on Gen3](#boosted-critical-hits-against-screens-on-gen3) | 4 | Reflect and Light Screen still reduce critical hits when offense is higher. |
+| [Damage after a Defense drop on Gen3](#damage-after-a-defense-drop-on-gen3) | 12 | Defense and Special Defense drops use Gen II integer percentages. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -954,6 +958,8 @@ Have [a paralyzed Eevee](../tests/battles/rng.rs) choose Swords Dance against Ma
 
 Use [Water Gun](../tests/battles/accuracy/modifiers.rs) against Snorlax. A difference of −2 gives 60% and should include byte 148. With identical ranks Water Gun needs no random draw. [Accuracy sources](sources.md#accuracy-and-evasion).
 
+In [stages/accuracy](../tests/battles/stages/accuracy.rs), start from Zap Cannon’s accuracy byte 127. A single accuracy change or the opposite evasion change gives the expected boundary at every rank. Each combined case hits at roll 0. See [stat stages](sources.md#stat-stages).
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Accuracy −1, evasion +1. Roll 148. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::one_rank_each_way::player --> <!-- observed 0, expected 1 --> |
@@ -988,6 +994,18 @@ Use [Water Gun](../tests/battles/accuracy/modifiers.rs) against Snorlax. A diffe
 | Gen3. Opponent. Both stages −5. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_5::opponent --> <!-- observed 0, expected 1 --> |
 | Gen3. Player. Both stages −6. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_6::player --> <!-- observed 0, expected 1 --> |
 | Gen3. Opponent. Both stages −6. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_6::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Zap Cannon, +6 and +6, roll 126. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::both_maximum_last_hit::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Zap Cannon, +6 and +6, roll 126. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::both_maximum_last_hit::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Zap Cannon, −6 and −6, roll 126. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::both_minimum_last_hit::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Zap Cannon, −6 and −6, roll 126. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::both_minimum_last_hit::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Zap Cannon, −6 and +6, roll 40. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::combined_lower_limit_last_hit::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Zap Cannon, −6 and +6, roll 40. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::combined_lower_limit_last_hit::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Zap Cannon, −3 and +3, roll 40. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::two_three_stage_changes_last_hit::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Zap Cannon, −3 and +3, roll 40. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::two_three_stage_changes_last_hit::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Zap Cannon, +5 and +4, roll 167. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::small_positive_difference_last_hit::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Zap Cannon, +5 and +4, roll 167. | Hit. | Missed. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::small_positive_difference_last_hit::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Zap Cannon, −5 and −4, roll 95. | Missed. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::small_negative_difference_first_miss::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Zap Cannon, −5 and −4, roll 95. | Missed. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::accuracy::small_negative_difference_first_miss::opponent --> <!-- observed 1, expected 0 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -1463,12 +1481,16 @@ Use [Will-O-Wisp](../tests/battles/status/existing.rs) after a level 80 Eevee us
 
 The [protection checks](../tests/battles/protection/direct.rs) repeat this interaction against Endure. Changing Endure to Protect or Detect keeps the same Mew healthy. See [protection](sources.md#protection).
 
+The unprotected control in [screens/safeguard](../tests/battles/screens/safeguard.rs) repeats this result. Setting Safeguard before the same Will-O-Wisp keeps Mew healthy. See [screens](sources.md#screens).
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Healthy Eevee. | Burn. | Poison. | [Gen3 a7d64730][game-a7d64730] <!-- test status::existing::will_o_wisp_on_a_healthy_target::player --> <!-- observed Poison, expected Burn --> |
 | Gen3. Opponent. Healthy Eevee. | Burn. | Poison. | [Gen3 a7d64730][game-a7d64730] <!-- test status::existing::will_o_wisp_on_a_healthy_target::opponent --> <!-- observed Poison, expected Burn --> |
 | Gen3. Player. Will-O-Wisp against Endure. | Burned. | Poisoned. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::direct::endure_against_will_o_wisp::player --> <!-- observed Poison, expected Burn --> |
 | Gen3. Opponent. Will-O-Wisp against Endure. | Burned. | Poisoned. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::direct::endure_against_will_o_wisp::opponent --> <!-- observed Poison, expected Burn --> |
+| Gen3. Player. No Safeguard. | Burned. | Poisoned. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::safeguard::will_o_wisp_works_without_safeguard::player --> <!-- observed Poison, expected Burn --> |
+| Gen3. Opponent. No Safeguard. | Burned. | Poisoned. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::safeguard::will_o_wisp_works_without_safeguard::opponent --> <!-- observed Poison, expected Burn --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -2391,6 +2413,121 @@ Jolteon uses Destiny Bond at 1 HP. Snorlax knocks it out with the first Double K
 | Start Jolteon at 32 HP with no item on Snorlax. | The second strike knocked out Jolteon and Snorlax fainted. |
 | Use Splash in place of Destiny Bond. | Snorlax survived both KO timings. |
 | Repeat the first hit on Core and original Crystal. | The bond took Snorlax down as expected in Gen II. |
+
+## Mist after a switch or five turns on Gen3
+
+**Cause.** The [Mist command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mist.asm#L1-L8) sets a volatile flag on the active Pokémon. The [screen counters](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L1623-L1687) cover Reflect and Light Screen. Mist has no comparable countdown.
+
+**Possible correction.** On Gen3, track Mist for five turns on the affected side. Count the setup turn and keep it when the user leaves.
+
+Compare both switches in [screens/duration](../tests/battles/screens/duration.rs). In [screens/mist](../tests/battles/screens/mist.rs), Snorlax uses Growl against Mew or its replacement Eevee. Read the flag at the end of the specified turn and Attack after Growl. See [screens](sources.md#screens).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Switch on turn two. | Mist active. | Mist cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::duration::switch_user_during_mist::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Switch on turn two. | Mist active. | Mist cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::duration::switch_user_during_mist::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Growl against incoming Eevee. | Attack stage 0. | Attack stage −1. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::mist_against_growl_on_entry::player --> <!-- observed -1, expected 0 --> |
+| Gen3. Opponent. Growl against incoming Eevee. | Attack stage 0. | Attack stage −1. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::mist_against_growl_on_entry::opponent --> <!-- observed -1, expected 0 --> |
+| Gen3. Player. Growl on turn five. | Mist expired. | Mist active. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::growl_on_turn_five::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Growl on turn five. | Mist expired. | Mist active. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::growl_on_turn_five::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Mist then Safeguard, turn five. | Mist expired. | Mist active. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::safeguard_does_not_refresh_mist::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Mist then Safeguard, turn five. | Mist expired. | Mist active. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::safeguard_does_not_refresh_mist::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Safeguard then Mist, turn six. | Mist expired. | Mist active. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::the_second_mist_expires_a_turn_later::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Safeguard then Mist, turn six. | Mist expired. | Mist active. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::the_second_mist_expires_a_turn_later::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Mist then Safeguard, turn six. | Mist expired. | Mist active. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::the_second_safeguard_expires_a_turn_later::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Mist then Safeguard, turn six. | Mist expired. | Mist active. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::the_second_safeguard_expires_a_turn_later::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Growl on turn six. | Attack stage −1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::growl_on_turn_six::player --> <!-- observed 0, expected -1 --> |
+| Gen3. Opponent. Growl on turn six. | Attack stage −1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::mist::growl_on_turn_six::opponent --> <!-- observed 0, expected -1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Keep Mew in for Growl on turn two. | Attack remained at 0. |
+| Use Splash instead of Mist before switching. | Eevee’s Attack fell to −1. |
+| Move Growl to turn four. | Mist stayed active and blocked the drop. |
+| Repeat on Core and original Crystal. | Mist left with the user and blocked Growl on turn six if Mew stayed in. |
+
+## Brick Break against screens on Gen3
+
+**Cause.** The [Brick Break entry](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L316) selects an ordinary hit. It has no step to remove screens.
+
+**Possible correction.** After the accuracy and protection checks, remove the target’s two damage screens before calculating damage on Gen3. Include Ghost immunity. Do not affect Safeguard.
+
+In [screens/brick_break](../tests/battles/screens/brick_break.rs), use a level 30 Mew against Snorlax or Gengar. Check the turns remaining after the attack. When both sides have both screens, read Reflect first, then Light Screen. For damage, compare the same hit against Snorlax with Splash in place of the screen. See [screens](sources.md#screens).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Reflect, hit. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::reflect_against_hit::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Reflect, hit. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::reflect_against_hit::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Reflect, Ghost immunity. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::reflect_against_immune_ghost::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Reflect, Ghost immunity. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::reflect_against_immune_ghost::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Reflect, substitute. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::reflect_against_substitute::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Reflect, substitute. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::reflect_against_substitute::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Light Screen, hit. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::light_screen_against_hit::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Light Screen, hit. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::light_screen_against_hit::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Light Screen, Ghost immunity. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::light_screen_against_immune_ghost::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Light Screen, Ghost immunity. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::light_screen_against_immune_ghost::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Light Screen, substitute. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::light_screen_against_substitute::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Light Screen, substitute. | 0 turns. | 2 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::light_screen_against_substitute::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Both target screens. | 0 and 0 turns. | 2 and 3 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::brick_break_against_both_target_screens::player --> <!-- observed [2, 3], expected [0, 0] --> |
+| Gen3. Opponent. Both target screens. | 0 and 0 turns. | 2 and 3 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::brick_break_against_both_target_screens::opponent --> <!-- observed [2, 3], expected [0, 0] --> |
+| Gen3. Player. Damage with Reflect. | 40 HP. | 22 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::damage_with_reflect::player --> <!-- observed 22, expected 40 --> |
+| Gen3. Opponent. Damage with Reflect. | 40 HP. | 22 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::brick_break::damage_with_reflect::opponent --> <!-- observed 22, expected 40 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Make Brick Break miss or use Protect. | The screen had 2 turns left. |
+| Check the attacker’s own screens. | Reflect had 2 turns and Light Screen had 3. |
+| Change the move to Tackle. | Both target screens remained. |
+| Use Light Screen or Safeguard for the damage comparison. | Damage matched the unprotected hit. |
+
+## Boosted critical hits against screens on Gen3
+
+**Cause.** The [player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2499-L2580) and [opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2766-L2843) paths double the defense stat for the screen. The [critical check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2622-L2667) keeps this value if the offensive stage exceeds the defensive one.
+
+**Possible correction.** On Gen3, ignore the screen on all critical hits while retaining beneficial offensive stages.
+
+In [screens/damage](../tests/battles/screens/damage.rs), compare the critical hit of a level 40 Crobat against Kangaskhan after Splash or a matching screen. Set only the relevant offensive stage to +2. Use unscreened damage as the control to isolate this from [critical hit rounding](#critical-hit-damage-on-gen3). See [screens](sources.md#screens).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Tackle against Reflect. | 46 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::damage::reflect_critical_with_raised_offense::player --> <!-- observed 24, expected 46 --> |
+| Gen3. Opponent. Tackle against Reflect. | 46 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::damage::reflect_critical_with_raised_offense::opponent --> <!-- observed 24, expected 46 --> |
+| Gen3. Player. Water Gun against Light Screen. | 44 HP. | 22 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::damage::light_screen_critical_with_raised_offense::player --> <!-- observed 22, expected 44 --> |
+| Gen3. Opponent. Water Gun against Light Screen. | 44 HP. | 22 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test screens::damage::light_screen_critical_with_raised_offense::opponent --> <!-- observed 22, expected 44 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the attacker’s stage to 0 or −2. | With or without a screen, each critical dealt the same damage. |
+| Repeat with +2 on Core and original Crystal. | Both screens reduced the critical hit under the Gen II rule. |
+
+## Damage after a Defense drop on Gen3
+
+**Cause.** The [stat table](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/battle/stat_multipliers.asm#L8-L20) truncates each negative multiplier to a whole percentage, as in [Speed after a stat drop](#speed-after-a-stat-drop).
+
+**Possible correction.** Use exact Gen III stage fractions, then round the adjusted stat down before dividing damage by it.
+
+In [stages/damage](../tests/battles/stages/damage.rs), two level 50 Mew start at 120 in each stat. Use Strength for Defense, Waterfall for Special Defense and maximum damage rolls. The intended divisors at −5, −4 and −1 are 34, 40 and 80. Core uses 33, 39 and 79. See [stat stages](sources.md#stat-stages).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Strength, −5 Defense. | 126 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_five::defense::player --> <!-- observed 130, expected 126 --> |
+| Gen3. Opponent. Strength, −5 Defense. | 126 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_five::defense::opponent --> <!-- observed 130, expected 126 --> |
+| Gen3. Player. Waterfall, −5 Special Defense. | 126 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_five::special_defense::player --> <!-- observed 130, expected 126 --> |
+| Gen3. Opponent. Waterfall, −5 Special Defense. | 126 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_five::special_defense::opponent --> <!-- observed 130, expected 126 --> |
+| Gen3. Player. Strength, −4 Defense. | 107 HP. | 110 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_four::defense::player --> <!-- observed 110, expected 107 --> |
+| Gen3. Opponent. Strength, −4 Defense. | 107 HP. | 110 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_four::defense::opponent --> <!-- observed 110, expected 107 --> |
+| Gen3. Player. Waterfall, −4 Special Defense. | 107 HP. | 110 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_four::special_defense::player --> <!-- observed 110, expected 107 --> |
+| Gen3. Opponent. Waterfall, −4 Special Defense. | 107 HP. | 110 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_four::special_defense::opponent --> <!-- observed 110, expected 107 --> |
+| Gen3. Player. Strength, −1 Defense. | 54 HP. | 55 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_one::defense::player --> <!-- observed 55, expected 54 --> |
+| Gen3. Opponent. Strength, −1 Defense. | 54 HP. | 55 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_one::defense::opponent --> <!-- observed 55, expected 54 --> |
+| Gen3. Player. Waterfall, −1 Special Defense. | 54 HP. | 55 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_one::special_defense::player --> <!-- observed 55, expected 54 --> |
+| Gen3. Opponent. Waterfall, −1 Special Defense. | 54 HP. | 55 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test stages::damage::minus_one::special_defense::opponent --> <!-- observed 55, expected 54 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Leave defense at neutral. | Both attacks took 37 HP. |
+| Set either matching defense to −6, −3 or −2. | Damage was 142, 90 or 72 HP respectively. |
+| Repeat on Core and original Crystal. | The two Gen II defense tables matched across all 13 stages. |
 
 ## Repeat the checks
 

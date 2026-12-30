@@ -1,5 +1,8 @@
 //! Check one stat at a time. Each case uses a fresh battle.
+mod accuracy;
 mod changes;
+mod damage;
+mod haze;
 mod speed;
 
 use crate::support::prelude::*;
@@ -110,4 +113,3 @@ fn a_move_that_sets_the_same_stage_spends_a_turn() -> Result<()> {
     assert_eq!(b.state().turns, 1);
     Ok(())
 }
-mod haze;

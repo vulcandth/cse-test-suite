@@ -1,33 +1,31 @@
 // Both test targets use the same module tree and Cargo filters.
+mod accuracy;
 mod actions;
 mod bag;
-mod damage;
-mod inventory;
-mod items;
-gen3_only! { mod natures; }
-mod accuracy;
 mod berries;
+mod counterattacks;
+mod damage;
 mod faints;
 mod fixtures;
+mod freeze;
 mod hazards;
 mod health;
+mod hits;
+mod inventory;
+mod items;
 mod link;
 mod locks;
 mod moves;
+gen3_only! { mod natures; }
 mod order;
 mod power;
+mod protection;
+mod rng;
 mod screens;
 mod setup;
 mod stages;
+mod status;
 mod support;
 mod switches;
 mod type_chart;
 mod wild;
-
-mod rng;
-mod status;
-
-mod counterattacks;
-mod freeze;
-mod hits;
-mod protection;
