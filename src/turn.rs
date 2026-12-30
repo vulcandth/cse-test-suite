@@ -9,6 +9,8 @@ mod after;
 pub(crate) use actions::selection;
 pub use after::{AfterBattle, Evolution};
 pub(crate) use after::{finish, money};
+mod capture;
+pub use capture::{Capture, ShakeCheck};
 mod choices;
 mod hits;
 
@@ -41,6 +43,8 @@ pub struct Turn {
     /// The opponent decision at the start of combat. An early exit can prevent this decision.
     pub opponent_action: Option<Action>,
     pub escape_checks: Vec<EscapeCheck>,
+    /// The ball effect, if the player tried to capture a Pokémon.
+    pub capture: Option<Capture>,
     pub accuracy_checks: Vec<AccuracyCheck>,
     /// Each BattleRandom result with the routine that requested it.
     pub random_checks: Vec<RandomCheck>,
@@ -91,9 +95,7 @@ fn current_move(emu: &Emulator) -> Result<(Side, Move)> {
 // hooks decide damage, effectiveness, order, status or side effects.
 const DISPLAY: &[&str] = &[
     "SafeLoadTempTilemapToTilemap",
-    "UpdateBattleHuds",
     "UpdateHPBarBattleHuds",
-    "RefreshBattleHuds",
     "ClearSprites",
     "DelayFrame",
     "DelayFrames",
@@ -119,7 +121,6 @@ const DISPLAY: &[&str] = &[
     "_AppearUserLowerSub",
     "_AppearUserRaiseSub",
     "Pack_PrintTextNoScroll",
-    "UpdateBattleHUDs",
     "ItemActionText",
     "ClearWindowData",
     "Pack_InitGFX",
@@ -148,15 +149,22 @@ const DISPLAY: &[&str] = &[
     "SetDefaultBGPAndOBP",
     "PlayStereoCry",
     "FinishBattleAnim",
-    "UpdatePlayerHUD",
-    "UpdateEnemyHUD",
     "AnimateFrontpic",
+    "GetAnimatedFrontpic",
+    "GetEnemyMonFrontpic_DoAnim",
+    "NewPokedexEntry",
 ];
 const EVENTS: &[&str] = &[
     "BattleTurn",
     "ParseEnemyAction.skip_load",
-    "BattleMenu",
+    // Let the menu redraw both HUDs before supplying the input. CSE
+    // refreshes the enemy's species and temporary gender while drawing.
+    "BattleMenu.loop",
     "BattlePack",
+    "PokeBallEffect",
+    "PokeBallEffect.not_kurt_ball",
+    "PokeBallEffect.caught",
+    "Random",
     "ChooseMonToUseItemOn",
     "LoadEnemyMon.Happiness",
     "PrintText",
@@ -215,6 +223,7 @@ pub(crate) fn execute(
     emu.gb.step();
     let mut messages = Messages::default();
     let mut learned_moves = Vec::new();
+    let mut ball = capture::Throw::default();
     let mut bag = crate::bag::Menu::default();
     let mut hits = hits::Hits::default();
     let mut first = None;
@@ -241,6 +250,9 @@ pub(crate) fn execute(
             .until(&points)
             .with_context(|| format!("turn {number}, after {last}, rolls {:?}", choices.random))?;
         if point == RETURN {
+            if ball.caught() {
+                outcome = Outcome::Caught;
+            }
             ensure!(
                 outcome != Outcome::InProgress
                     || emu.byte("wBattleEnded")? != 0
@@ -265,6 +277,21 @@ pub(crate) fn execute(
             .context("unknown breakpoint")?;
         if index >= EVENTS.len() {
             last = DISPLAY[index - EVENTS.len()];
+            // Load the front picture until it reaches the graphics copy.
+            // Fast Ball needs the current species and base stats.
+            if ball.record.is_some() && matches!(last, "GetEnemyMonFrontpic" | "DropEnemySub") {
+                emu.gb.step();
+                continue;
+            }
+            if last == "PlayBattleAnim" && ball.pending {
+                ball.animate(emu, &mut choices)?;
+            }
+            if last == "WaitBGMap" && ball.caught() {
+                // WaitBGMap ends in DelayFrames. The last DelayFrame returns
+                // A = 0, which PokeBallEffect increments to get the toss count.
+                emu.reg(Register::AF, 0xc0);
+                emu.reg(Register::BC, u16::from(emu.gb.inspect().cpu().b) << 8);
+            }
             if count > 9900 {
                 caller = emu
                     .rom
@@ -281,6 +308,21 @@ pub(crate) fn execute(
         last = name;
         let cpu = emu.gb.inspect().cpu();
         match name {
+            "PokeBallEffect" => {
+                ball.start(emu)?;
+                emu.gb.step();
+            }
+            "PokeBallEffect.not_kurt_ball" => {
+                ball.pending = true;
+                emu.gb.step();
+            }
+            "PokeBallEffect.caught" => {
+                ball.success()?;
+                emu.gb.step();
+            }
+            "Random" if ball.before_throw(emu) => {
+                ball.check(emu, &mut choices)?;
+            }
             "BattleTurn" => {
                 ensure!(cpu.sp == sp - 2, "unbalanced turn stack");
                 break;
@@ -299,11 +341,11 @@ pub(crate) fn execute(
                 ));
                 emu.gb.step();
             }
-            "BattleMenu" if choices.run_refusal && !attempted_run => {
+            "BattleMenu.loop" if choices.run_refusal && !attempted_run => {
                 attempted_run = true;
                 emu.jump("BattleMenu_Run")?;
             }
-            "BattleMenu" if player == Action::Run => {
+            "BattleMenu.loop" if player == Action::Run => {
                 ensure!(
                     !attempted_run,
                     "Run returned to the action menu, choose a fallback"
@@ -341,7 +383,7 @@ pub(crate) fn execute(
                     .context("choose the move to restore")?;
                 bag.movement(emu, m)?;
             }
-            "BattleMenu" => {
+            "BattleMenu.loop" => {
                 bag.returned(emu)?;
                 if let Some(selection) = choices.refusals.pop_front() {
                     bag.open(emu, selection, true)?;
@@ -505,6 +547,7 @@ pub(crate) fn execute(
                         emu.return_address().saturating_sub(1),
                     );
                     match caller {
+                        _ if caller.starts_with("PokeBallEffect.") => false,
                         "ForgetMove" => choices.learning_prompt(emu, false)?,
                         "LearnMove.cancel" => choices.learning_prompt(emu, true)?,
                         _ if caller.starts_with("AskUseNextPokemon") => {
@@ -551,6 +594,7 @@ pub(crate) fn execute(
         opponent_action: opponent_action.or_else(|| first.map(|_| opponent)),
         after,
         escape_checks: choices.escapes,
+        capture: ball.record,
         accuracy_checks: choices.checks,
         random_checks: choices.random,
         metronome_draws: choices.metronome_draws,

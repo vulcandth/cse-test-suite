@@ -45,6 +45,32 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
             0x80 | quarters
         },
     )?;
+    if let Some(mount) = options.surfing {
+        // PLAYER_SURF and PLAYER_SURF_PIKA use different sprites.
+        emu.set(
+            "wPlayerState",
+            if mount == crate::species::PIKACHU {
+                8
+            } else {
+                4
+            },
+        )?;
+    }
+    if options.elapsed_turns != 0 {
+        ensure!(emu.gen3, "the battle clock is only present on Gen3");
+        emu.set("wTotalBattleTurns", options.elapsed_turns)?;
+    }
+    if options.pokedex {
+        emu.set("wStatusFlags", emu.byte("wStatusFlags")? | 1)?;
+    }
+    for &species in &options.registered {
+        ensure!(
+            emu.gen3 || species.id() <= dex::CORE_NUM_POKEMON,
+            "missing species"
+        );
+        let id = emu.allocate("Pokemon", species.id())?;
+        register(&mut emu, id, "SetSeenAndCaughtMon")?;
+    }
     if options.goldenrod {
         emu.set("wStatusFlags2", emu.byte("wStatusFlags2")? | (1 << 6))?;
     }
@@ -84,6 +110,10 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
     crate::bag::prepare(&mut emu, &options.bag)?;
     emu.set("wCurPartyMon", 0)?;
     opponent(&mut emu, 1)?;
+    // The fixture supplies the lead directly, bypassing LoadEnemyMon.
+    // Run the same dex flag operation as an ordinary encounter.
+    let species = emu.byte("wTempEnemyMonSpecies")?;
+    register(&mut emu, species, "SetSeenMon")?;
     if options.wild {
         emu.write("wWildMonMoves", &emu.read::<4>("wEnemyMonMoves")?)?;
         emu.write("wWildMonPP", &emu.read::<4>("wEnemyMonPP")?)?;
@@ -304,4 +334,16 @@ fn experience(emu: &mut Emulator, level: u8) -> Result<u32> {
     emu.reg(Register::DE, u16::from(level) << 8);
     emu.call("CalcExpAtLevel")?;
     Ok(u32::from_be_bytes(emu.read("hProduct")?))
+}
+
+fn register(emu: &mut Emulator, id: u8, routine: &str) -> Result<()> {
+    // Crystal passes a zero-based flag number. CSE resolves the one-byte
+    // battle ID to a species index before looking up the flag.
+    let input = if emu.rom.crystal.is_some() {
+        id - 1
+    } else {
+        id
+    };
+    emu.call_with(routine, &[(Register::AF, u16::from(input) << 8)])?;
+    Ok(())
 }

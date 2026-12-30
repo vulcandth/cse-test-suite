@@ -13,9 +13,7 @@ both_sides!(
         gender(mon(RAICHU, [SPLASH]), true),
         mon(PIKACHU, [ATTRACT]),
         true
-    ),
-    ignore_gen3_opponent =
-        "Gen3 consults an incomplete temporary gender record. See docs/regressions.md."
+    )
 );
 both_sides!(
     attract_works_on_a_male,
@@ -23,9 +21,7 @@ both_sides!(
         mon(RAICHU, [SPLASH]),
         gender(mon(PIKACHU, [ATTRACT]), true),
         true
-    ),
-    ignore_gen3_player =
-        "Gen3 consults an incomplete temporary gender record. See docs/regressions.md."
+    )
 );
 both_sides!(
     two_males_cannot_attract,
@@ -37,8 +33,7 @@ both_sides!(
         gender(mon(RAICHU, [SPLASH]), true),
         gender(mon(PIKACHU, [ATTRACT]), true),
         false
-    ),
-    ignore_gen3 = "Gen3 consults an incomplete temporary gender record. See docs/regressions.md."
+    )
 );
 both_sides!(
     genderless_target,

@@ -23,17 +23,17 @@ pub use rom::{Rom, Symbol};
 pub use state::{Active, Member, Outcome, SIDES, Side, Stat, State, Weather};
 pub use team::{Mon, Status, Team, egg, mon};
 pub use turn::{
-    AccuracyCheck, Action, AfterBattle, EscapeCheck, Evolution, FightMenu, Hit, MoveOrder,
-    MoveRestriction, RandomCheck, Survival, Turn, switch,
+    AccuracyCheck, Action, AfterBattle, Capture, EscapeCheck, Evolution, FightMenu, Hit, MoveOrder,
+    MoveRestriction, RandomCheck, ShakeCheck, Survival, Turn, switch,
 };
 
 pub mod prelude {
     pub use crate::{
         AccuracyCheck, Action,
         Action::{Auto, Continue, Run},
-        Active, AfterBattle, BattleStyle, EscapeCheck, Evolution, FightMenu, Hit, Item, ItemUse,
-        Member, Messages, Mon, Move, MoveOrder, MoveRestriction, Nature, Outcome, RandomCheck,
-        Result, Side,
+        Active, AfterBattle, BattleStyle, Capture, EscapeCheck, Evolution, FightMenu, Hit, Item,
+        ItemUse, Member, Messages, Mon, Move, MoveOrder, MoveRestriction, Nature, Outcome,
+        RandomCheck, Result, ShakeCheck, Side,
         Side::{Opponent, Player},
         Species, Stat,
         Stat::*,

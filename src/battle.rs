@@ -57,6 +57,10 @@ pub struct BattleBuilder<const GEN: u8> {
     pub(crate) mom: (u32, u8),
     pub(crate) goldenrod: bool,
     pub(crate) tower: bool,
+    pub(crate) pokedex: bool,
+    pub(crate) surfing: Option<crate::Species>,
+    pub(crate) elapsed_turns: u8,
+    pub(crate) registered: Vec<crate::Species>,
 }
 impl<const GEN: u8> BattleBuilder<GEN> {
     /// Supply a repeatable stream for BattleRandom calls without an explicit choice.
@@ -104,6 +108,34 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         self.mom = (money, quarters);
         self
     }
+    /// Give the player the Pokédex before entering battle.
+    pub fn pokedex(mut self) -> Self {
+        self.pokedex = true;
+        self
+    }
+    /// Register one or more previous catches with the game's flag routine.
+    pub fn registered(mut self, species: impl IntoIterator<Item = crate::Species>) -> Self {
+        self.registered.extend(species);
+        self
+    }
+    /// The opposing lead has been caught before.
+    pub fn caught_before(mut self) -> Self {
+        if let Some(mon) = self.teams[1].0.first() {
+            self.registered.push(mon.species);
+        }
+        self
+    }
+    /// Enter a battle while riding a surfing Pokémon.
+    pub fn surfing_on(mut self, species: crate::Species) -> Self {
+        self.surfing = Some(species);
+        self
+    }
+    /// Start at the end of this many turns. This sets only the battle
+    /// clock, e.g. for a very late Timer Ball, without replaying moves.
+    pub fn elapsed_turns(mut self, count: u8) -> Self {
+        self.elapsed_turns = count;
+        self
+    }
     pub fn visited_goldenrod(mut self) -> Self {
         self.goldenrod = true;
         self
@@ -123,7 +155,7 @@ impl<const GEN: u8> BattleBuilder<GEN> {
             team.validate()?;
         }
         let emu = setup::start(&self)?;
-        let state = State::read(&emu, Outcome::InProgress, 0)?;
+        let state = State::read(&emu, Outcome::InProgress, u32::from(self.elapsed_turns))?;
         Ok(Battle {
             emu,
             state,
@@ -248,6 +280,17 @@ impl<const GEN: u8> Battle<GEN> {
         self.choices.optional_named.push_back((caller, byte));
         self
     }
+    /// Core's initial decision. Gen3 uses the shake checks instead.
+    pub fn catch_roll(&mut self, byte: u8) -> &mut Self {
+        self.choices.catches.push_back(byte);
+        self
+    }
+    /// Supply the random bytes the game requests during a throw.
+    /// Core only asks after a missed catch. Unspecified bytes use the seed or default to 255.
+    pub fn shake_rolls(&mut self, rolls: impl IntoIterator<Item = u8>) -> &mut Self {
+        self.choices.shakes.extend(rolls);
+        self
+    }
     pub fn escape_roll(&mut self, byte: u8) -> &mut Self {
         self.choices.escape.push_back(byte);
         self
@@ -295,6 +338,10 @@ impl<const GEN: u8> Battle<GEN> {
             mom: (0, 0),
             goldenrod: false,
             tower: false,
+            pokedex: false,
+            surfing: None,
+            elapsed_turns: 0,
+            registered: Vec::new(),
         }
     }
     pub fn new(player: impl Into<Team>, opponent: impl Into<Team>) -> Result<Self> {
@@ -391,6 +438,9 @@ impl<const GEN: u8> Battle<GEN> {
     }
     pub fn caught(&self, species: crate::Species) -> Result<bool> {
         self.dex_bit(species, "wPokedexCaught")
+    }
+    pub fn party_count(&self) -> Result<u8> {
+        self.emu.byte("wPartyCount")
     }
     pub fn pokerus(&self, side: Side, slot: u8) -> Result<u8> {
         self.emu

@@ -44,6 +44,8 @@ pub(crate) struct Choices {
     pub offers: VecDeque<Option<u8>>,
     pub use_next: VecDeque<bool>,
     pub escape: VecDeque<u8>,
+    pub catches: VecDeque<u8>,
+    pub shakes: VecDeque<u8>,
     pub replacements: [VecDeque<u8>; 2],
     pub accuracy: [VecDeque<u8>; 2],
     pub critical: [VecDeque<u8>; 2],
@@ -92,6 +94,12 @@ impl Choices {
             }
         }
         anyhow::bail!("no replacement for {side:?}")
+    }
+    /// A deterministic input stream independent of host time.
+    pub(super) fn seeded(&mut self) -> Option<u8> {
+        let seed = self.seed.as_mut()?;
+        *seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        Some((*seed >> 24) as u8)
     }
     pub fn random(&mut self, emu: &Emulator) -> Result<u8> {
         let bank = u16::from(emu.byte("hROMBank")?);
@@ -142,12 +150,7 @@ impl Choices {
                 self.used_optional.push(byte);
                 Some(byte)
             })
-            .or_else(|| {
-                // A deterministic test input stream, independent of host time.
-                let seed = self.seed.as_mut()?;
-                *seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-                Some((*seed >> 24) as u8)
-            })
+            .or_else(|| self.seeded())
             .unwrap_or(default);
         if caller == "TryToRunAwayFromBattle.cant_escape_2" {
             self.escapes.push(EscapeCheck {
@@ -234,6 +237,8 @@ impl Choices {
                 && self.offers.is_empty()
                 && self.use_next.is_empty()
                 && self.escape.is_empty()
+                && self.catches.is_empty()
+                && self.shakes.is_empty()
                 && self.replacements.iter().all(VecDeque::is_empty)
                 && self.rolls.is_empty()
                 && self.ties.is_empty()

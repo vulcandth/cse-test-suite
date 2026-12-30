@@ -1,13 +1,14 @@
 # Separate regression tests
 
-**228 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,447 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**228 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,553 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 10,422 of 10,650 checks. Gen3 passed 11,035 of 12,482 checks.
-The tables below give the 1,675 failures in 140 groups.
+Core passed 11,111 of 11,339 checks. Gen3 passed 12,100 of 13,653 checks.
+The tables below give the 1,781 failures in 147 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/99311c5/docs/regressions.md) recorded 226 failures on Core and 1380 on Gen3.
-Those checks still fail on the same revisions. The other 69 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/1e77971/docs/regressions.md) recorded 228 failures on Core and 1447 on Gen3.
+All 228 Core failures and 1,443 previous Gen3 failures still reproduce. The new capture tests add 110 Gen3 failures.
+The four previous Gen3 Attract failures came from a harness shortcut. The [battle menu](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L4773-L4791) calls [DrawEnemyHUD](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L4620-L4668) through the HUD update. Restoring that path supplies the missing gender byte. All four [unchanged assertions](../tests/battles/status/attraction.rs) now pass.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -66,7 +67,6 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Thaw timing on Gen3](#thaw-timing-on-gen3) | 6 | Natural thawing still uses the Core end-of-turn check. |
 | [Fire moves against a frozen target](#fire-moves-against-a-frozen-target) | 6 | Fire Spin, Overheat and Eruption leave the Gen3 target frozen. |
 | [Thawing on a miss or into Protect](#thawing-on-a-miss-or-into-protect) | 8 | Gen3 requires Flame Wheel and Sacred Fire to hit before the user thaws. |
-| [Attract and the opponent’s gender](#attract-and-the-opponents-gender) | 4 | Gen3 treats a female opponent with a variable gender ratio as male. |
 | [Status damage before a slower attack](#status-damage-before-a-slower-attack) | 6 | Burn and poison already lowered Gen3 HP when the slower hit arrived. |
 | [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 6 | A healthy Gen3 target becomes poisoned. |
 | [Fake Out on the first turn](#fake-out-on-the-first-turn) | 4 | The Gen3 target can act after a successful Fake Out. |
@@ -159,6 +159,14 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Pokérus reaches only one neighbor](#pokérus-reaches-only-one-neighbor) | 3 | Gen3 stops after a single direction from the first source. |
 | [Pokérus days after transmission](#pokérus-days-after-transmission) | 12 | Gen3 restarts the duration on the newly infected party member. |
 | [A four-day Pokérus infection between party members](#a-four-day-pokérus-infection-between-party-members) | 4 | Both games treat the second active infection as cured and leave slot 3 susceptible. |
+| [Dive Ball while surfing on Pikachu](#dive-ball-while-surfing-on-pikachu) | 5 | Only the usual surfing sprite gets the water bonus. |
+| [Heavy Ball and the weight adjustment](#heavy-ball-and-the-weight-adjustment) | 26 | The Gen3 rate stays at the ordinary Poké Ball value in all four nonzero weight bands. |
+| [Moon Ball and other evolution items](#moon-ball-and-other-evolution-items) | 11 | A rejected evolution item can give the fourfold Moon Stone bonus. |
+| [Nest Ball and fractional multipliers](#nest-ball-and-fractional-multipliers) | 12 | Discarding part of the multiplier early reduces the final rate by one. |
+| [Timer Ball on the opening turns](#timer-ball-on-the-opening-turns) | 10 | The first throw gets a 1.3× multiplier and the maximum comes one turn early. |
+| [Timer Ball in long battles](#timer-ball-in-long-battles) | 30 | The bonus drops below its maximum in three ranges, including after the turn counter stops increasing. |
+| [One HP left with a large maximum](#one-hp-left-with-a-large-maximum) | 4 | The Gen3 rate can reach the full species rate and let a borderline roll catch. |
+| [Catch rates for Raticate and the two Hoenn legends](#catch-rates-for-raticate-and-the-two-hoenn-legends) | 12 | Raticate uses its earlier rate, while Kyogre and Groudon use a later rate. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -1493,27 +1501,6 @@ A frozen Mew uses [either move](../tests/battles/status/thaw.rs) against Protect
 | Change the accuracy roll to 0. | Mew thawed and hit. |
 | Change Protect to Splash. | Mew thawed and hit. |
 | Use Ember against Splash. | Mew stayed frozen. |
-
-## Attract and the opponent’s gender
-
-**Cause.** After the [personality conversion](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/8e6e644374f1b3114e2f47c432f4c1245dc9a46d), [Attract](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/attract.asm#L23-L78) copies the opponent’s four IV bytes to a temporary record. [The gender routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/mon_stats.asm#L124-L225) uses the separate gender byte. That byte was not copied and is zero in this fixture.
-
-**Possible correction.** Supply the opponent’s gender to the temporary record as well as its IVs. Use the saved personality if the opponent has transformed.
-
-Pair [Raichu as the target with Pikachu as the user](../tests/battles/status/attraction.rs). The named side is the target. Compare fixed-gender species and verify the gender bits on both sides before and after Attract. [Status sources](sources.md#status-conditions).
-
-| Failed check | Expected | Actual | Game commit |
-| --- | --- | --- | --- |
-| Gen3. Female opponent target and male user. | Attracted. | Unaffected. | [Gen3 a7d64730][game-a7d64730] <!-- test status::attraction::attract_works_on_a_female::opponent --> <!-- observed false, expected true --> |
-| Gen3. Male player target and female user. | Attracted. | Unaffected. | [Gen3 a7d64730][game-a7d64730] <!-- test status::attraction::attract_works_on_a_male::player --> <!-- observed false, expected true --> |
-| Gen3. Female player target and female user. | Unaffected. | Attracted. | [Gen3 a7d64730][game-a7d64730] <!-- test status::attraction::two_females_cannot_attract::player --> <!-- observed true, expected false --> |
-| Gen3. Female opponent target and female user. | Unaffected. | Attracted. | [Gen3 a7d64730][game-a7d64730] <!-- test status::attraction::two_females_cannot_attract::opponent --> <!-- observed true, expected false --> |
-
-| Control that passed | Expected and actual result |
-| --- | --- |
-| Use a male opponent. | Opposite genders succeeded and two males failed. |
-| Use fixed-gender Nidoran and evolutions. | All four pairings matched. |
-| Read the party and active records around Attract. | Both preserved the supplied gender. |
 
 ## Status damage before a slower attack
 
@@ -4273,6 +4260,250 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | Change the first member’s remaining days from 2 to 0. | Slot 3 receives 52 or 116, the second member’s full byte. |
 | Keep the lead active and set the second member’s remaining days to zero. | Slot 3 stays clear. |
 | Cure both. | No spread or random draw. |
+
+## Dive Ball while surfing on Pikachu
+
+**Cause.** Gen3’s [Dive Ball](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L220-L233) checks `PLAYER_SURF` and fishing. [GetSurfType](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/overworld.asm#L432-L447) assigns a separate state to Pikachu for its sprite. The [Surf command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/overworld.asm#L353-L357) recognizes both.
+
+**Possible correction.** Accept both surfing states before checking for fishing.
+
+**Evidence.** [CSE’s surfing and fishing rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/8397a9d65d884115b71b53406d4d341bac597593) calls for 3.5× when surfing. [ダイブボール](https://wiki.pokemonwiki.com/wiki/ダイブボール) 707627 describes the different underwater condition in retail Generation III. Use the explicit CSE rule. The [Tentacool pair](../tests/battles/bag/dive_ball.rs) keeps both party members and the level 20 wild target fixed. Only the mount changes. This tests an alternate field state. The [ordinary HM list](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/kanto/pikachu.asm) does not give Pikachu Surf, so ordinary access to this state is unconfirmed.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Surf on Pikachu against Eevee. | Modified rate 52. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::dive_ball::pikachu_eevee --> <!-- observed 15, expected 52 --> |
+| Gen3. Surf on Pikachu against Gyarados. | Modified rate 52. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::dive_ball::pikachu_gyarados --> <!-- observed 15, expected 52 --> |
+| Gen3. Surf on Pikachu against Magikarp. | Modified rate 255. | Modified rate 85. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::dive_ball::pikachu_magikarp --> <!-- observed 85, expected 255 --> |
+| Gen3. Surf on Pikachu against Squirtle. | Modified rate 52. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::dive_ball::pikachu_squirtle --> <!-- observed 15, expected 52 --> |
+| Gen3. Surf on Pikachu against Tentacool. | Modified rate 221. | Modified rate 63. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::dive_ball::pikachu_surf_tentacool --> <!-- observed 63, expected 221 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Surf on Lapras instead. | 52 on Eevee, Squirtle and Gyarados, 255 on Magikarp and 221 on Tentacool. |
+| Stand on land with the first four targets. | 15 on the first three and 85 on Magikarp. |
+| Fish from land. | The surfing rates apply. |
+
+## Heavy Ball and the weight adjustment
+
+**Cause.** The [weight routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L336-L417) adds or subtracts in B. The [caller](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L77-L94) reads the unmodified `wEnemyMonCatchRate` instead. B also needs to start with the actual species rate.
+
+**Possible correction.** Apply the weight adjustment to a local copy of the base rate, clamp it to 1 through 255 and use it in the multiplication. Leave the species rate alone for later throws.
+
+**Evidence.** [CSE’s capture formula](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/1b6c691030cabe58b239a2cc96655a0be978ebef) and the [five bands](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L336-L341) specify an addition before the HP factor. [ヘビーボール](https://wiki.pokemonwiki.com/wiki/ヘビーボール) 669510 gives the same Generation II boundaries. At full HP Eevee starts at 45, loses 20 and should give 8. Snorlax starts at 25, gains 40 and should give 21. Use the [capture rates by species](capture-sources.md) and change just the ball for each [throw](../tests/battles/bag/heavy_ball.rs).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Heavy Ball against Aggron. | Modified rate 25. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_aggron --> <!-- observed 15, expected 25 --> |
+| Gen3. Heavy Ball against Blaziken. | Modified rate 8. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_blaziken --> <!-- observed 15, expected 8 --> |
+| Gen3. Heavy Ball against Camerupt. | Modified rate 56. | Modified rate 50. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_camerupt --> <!-- observed 50, expected 56 --> |
+| Gen3. Heavy Ball against Combusken. | Modified rate 8. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_combusken --> <!-- observed 15, expected 8 --> |
+| Gen3. Heavy Ball against Dragonite. | Modified rate 21. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_dragonite --> <!-- observed 15, expected 21 --> |
+| Gen3. Heavy Ball against Eevee. | Modified rate 8. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_eevee --> <!-- observed 15, expected 8 --> |
+| Gen3. Heavy Ball against Gastly. | Modified rate 56. | Modified rate 63. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_gastly --> <!-- observed 63, expected 56 --> |
+| Gen3. Heavy Ball against Golem. | Modified rate 21. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_golem --> <!-- observed 15, expected 21 --> |
+| Gen3. Heavy Ball against Gyarados. | Modified rate 21. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_gyarados --> <!-- observed 15, expected 21 --> |
+| Gen3. Heavy Ball against Hariyama. | Modified rate 73. | Modified rate 66. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_hariyama --> <!-- observed 66, expected 73 --> |
+| Gen3. Heavy Ball against Lapras. | Modified rate 21. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_lapras --> <!-- observed 15, expected 21 --> |
+| Gen3. Heavy Ball against Lugia. | Modified rate 7. | Modified rate 1. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_lugia --> <!-- observed 1, expected 7 --> |
+| Gen3. Heavy Ball against Magnemite. | Modified rate 56. | Modified rate 63. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_magnemite --> <!-- observed 63, expected 56 --> |
+| Gen3. Heavy Ball against Mantine. | Modified rate 15. | Modified rate 8. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_mantine --> <!-- observed 8, expected 15 --> |
+| Gen3. Heavy Ball against Metagross. | Modified rate 14. | Modified rate 1. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_metagross --> <!-- observed 1, expected 14 --> |
+| Gen3. Heavy Ball against Mew. | Modified rate 8. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_mew --> <!-- observed 15, expected 8 --> |
+| Gen3. Heavy Ball against Onix. | Modified rate 21. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_onix --> <!-- observed 15, expected 21 --> |
+| Gen3. Heavy Ball against Pikachu. | Modified rate 56. | Modified rate 63. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_pikachu --> <!-- observed 63, expected 56 --> |
+| Gen3. Heavy Ball against Rayquaza. | Modified rate 7. | Modified rate 1. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_rayquaza --> <!-- observed 1, expected 7 --> |
+| Gen3. Heavy Ball against Regirock. | Modified rate 7. | Modified rate 1. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_regirock --> <!-- observed 1, expected 7 --> |
+| Gen3. Heavy Ball against Snorlax. | Modified rate 21. | Modified rate 8. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_snorlax --> <!-- observed 8, expected 21 --> |
+| Gen3. Heavy Ball against Squirtle. | Modified rate 8. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_squirtle --> <!-- observed 15, expected 8 --> |
+| Gen3. Heavy Ball against Steelix. | Modified rate 18. | Modified rate 8. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_steelix --> <!-- observed 8, expected 18 --> |
+| Gen3. Heavy Ball against Tauros. | Modified rate 8. | Modified rate 15. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_tauros --> <!-- observed 15, expected 8 --> |
+| Gen3. Heavy Ball against Voltorb. | Modified rate 56. | Modified rate 63. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_voltorb --> <!-- observed 63, expected 56 --> |
+| Gen3. Heavy Ball against Wailord. | Modified rate 30. | Modified rate 20. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::heavy_ball::against_wailord --> <!-- observed 20, expected 30 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Throw a Poké Ball at each of the same targets. | All 26 give the unadjusted value in the Actual column. |
+| Keep the Heavy Ball and use Mewtwo or Rhydon in the neutral band. | 1 for Mewtwo and 20 for Rhydon. |
+| After the first failure, try a Poké Ball. | The original species rate is intact. |
+
+## Moon Ball and other evolution items
+
+**Cause.** [Moon Ball](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L434-L465) tests whether the result in DE is nonzero. [DetermineEvolutionItemResults](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L684-L722) starts with zero. [GetEvoItem](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L789-L799) reads an item into DE. After rejecting it the search skips the species and can return that item number as a species.
+
+**Possible correction.** Clear the result at the start of each search iteration or return zero explicitly on reaching the terminator.
+
+**Evidence.** [ムーンボール](https://wiki.pokemonwiki.com/wiki/ムーンボール) 669514 describes the original Burn Heal error. [CSE fixed it](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/7239b7d8cece354025e96d10e14c60704187d741) and [adapted it to 16-bit items](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/f54acb152cb0318a2412bf3fafcc9cb9d27e456e). Use a direct Moon Stone evolution as the condition. [Compare](../tests/battles/bag/moon_ball.rs) a real match, a nonmatching stone and no item evolution. See the [capture rules](sources.md#catching-pokémon).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Moon Ball against Eevee. | Modified rate 15. | Modified rate 60. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_eevee --> <!-- observed 60, expected 15 --> |
+| Gen3. Moon Ball against Exeggcute. | Modified rate 30. | Modified rate 120. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_exeggcute --> <!-- observed 120, expected 30 --> |
+| Gen3. Moon Ball against Gloom. | Modified rate 40. | Modified rate 160. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_gloom --> <!-- observed 160, expected 40 --> |
+| Gen3. Moon Ball against Growlithe. | Modified rate 63. | Modified rate 253. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_growlithe --> <!-- observed 253, expected 63 --> |
+| Gen3. Moon Ball against Pikachu. | Modified rate 63. | Modified rate 253. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_pikachu --> <!-- observed 253, expected 63 --> |
+| Gen3. Moon Ball against Poliwhirl. | Modified rate 40. | Modified rate 160. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_poliwhirl --> <!-- observed 160, expected 40 --> |
+| Gen3. Moon Ball against Shellder. | Modified rate 63. | Modified rate 253. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_shellder --> <!-- observed 253, expected 63 --> |
+| Gen3. Moon Ball against Staryu. | Modified rate 75. | Modified rate 255. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_staryu --> <!-- observed 255, expected 75 --> |
+| Gen3. Moon Ball against Sunkern. | Modified rate 78. | Modified rate 255. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_sunkern --> <!-- observed 255, expected 78 --> |
+| Gen3. Moon Ball against Vulpix. | Modified rate 63. | Modified rate 253. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_vulpix --> <!-- observed 253, expected 63 --> |
+| Gen3. Moon Ball against Weepinbell. | Modified rate 40. | Modified rate 160. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::moon_ball::against_weepinbell --> <!-- observed 160, expected 40 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use a Poké Ball against the same eleven targets. | Each gives the unboosted rate. |
+| Use a Moon Ball against Clefairy or Jigglypuff. | 200 and 226 with the intended bonus. |
+| Use a Moon Ball against Squirtle. | 15 with no bonus. |
+
+## Nest Ball and fractional multipliers
+
+**Cause.** [Nest Ball](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L234-L245) divides by five before [multiplying by the species rate](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L77-L94). At level 10 and full HP, Eevee has 34 HP. Taking the integer part of 34 × 31 / 5 gives 210, then 210 × 45 / 102 gives 92. Keeping the fraction until the final division gives 93.
+
+**Rule to confirm.** The tests keep the full product through division. Confirm whether the intermediate truncation is intentional. Delaying division by five until after the multiplication restores the expected rates.
+
+**Evidence.** Use [the Nest Ball rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/49ce106a094f97cc0bf42a40a4585d49f8779785) with [CSE’s capture formula](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/1b6c691030cabe58b239a2cc96655a0be978ebef). For a full-health Eevee, 45 × (41 − level) / 15 is an integer. The game’s documented expression gives no intermediate rounding step. [ネストボール](https://wiki.pokemonwiki.com/wiki/ネストボール) 733171 gives a different retail multiplier. Use CSE’s expression and record the rounding choice here.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Full HP Eevee at level 2. | Modified rate 117. | Modified rate 116. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_2 --> <!-- observed 116, expected 117 --> |
+| Gen3. Full HP Eevee at level 5. | Modified rate 108. | Modified rate 107. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_5 --> <!-- observed 107, expected 108 --> |
+| Gen3. Full HP Eevee at level 10. | Modified rate 93. | Modified rate 92. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_10 --> <!-- observed 92, expected 93 --> |
+| Gen3. Full HP Eevee at level 13. | Modified rate 84. | Modified rate 83. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_13 --> <!-- observed 83, expected 84 --> |
+| Gen3. Full HP Eevee at level 15. | Modified rate 78. | Modified rate 77. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_15 --> <!-- observed 77, expected 78 --> |
+| Gen3. Full HP Eevee at level 20. | Modified rate 63. | Modified rate 62. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_20 --> <!-- observed 62, expected 63 --> |
+| Gen3. Full HP Eevee at level 29. | Modified rate 36. | Modified rate 35. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_29 --> <!-- observed 35, expected 36 --> |
+| Gen3. Full HP Eevee at level 30. | Modified rate 33. | Modified rate 32. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_30 --> <!-- observed 32, expected 33 --> |
+| Gen3. Full HP Eevee at level 32. | Modified rate 27. | Modified rate 26. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_32 --> <!-- observed 26, expected 27 --> |
+| Gen3. Full HP Eevee at level 33. | Modified rate 24. | Modified rate 23. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_33 --> <!-- observed 23, expected 24 --> |
+| Gen3. Full HP Eevee at level 34. | Modified rate 21. | Modified rate 20. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_34 --> <!-- observed 20, expected 21 --> |
+| Gen3. Full HP Eevee at level 35. | Modified rate 18. | Modified rate 17. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::nest_ball::level_35 --> <!-- observed 17, expected 18 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Keep the same level and make the intermediate result divisible by five by changing only the HP IV. | All ten applicable cases give the exact rate. |
+| Use a Poké Ball at levels 2 and 10. | 15 for both levels. |
+| Use a Nest Ball at levels 36 and 37. | 15 on both sides of the minimum multiplier. |
+
+## Timer Ball on the opening turns
+
+**Cause.** [BattleTurn](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L141-L149) increments the count before the player acts. [TimerBallMultiplier](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L257-L272) uses this value directly, counting the current turn as completed.
+
+**Possible correction.** Subtract the current turn before computing the multiplier. Check for the ten-turn cap before multiplying.
+
+**Evidence.** [タイマーボール](https://wiki.pokemonwiki.com/wiki/タイマーボール) 669505 counts the first turn as zero. Use [the Timer Ball rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/9713e579a97622686a0144f4092236121162f132) for the increase of 0.3 per completed turn and a maximum of 4. The [tests](../tests/battles/bag/timer_ball.rs) play the turns before the throw. A full-health Eevee starts at 15.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Throw after 0 turns. | Modified rate 15. | Modified rate 19. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_0_turns --> <!-- observed 19, expected 15 --> |
+| Gen3. Throw after 1 turn. | Modified rate 19. | Modified rate 24. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_1_turn --> <!-- observed 24, expected 19 --> |
+| Gen3. Throw after 2 turns. | Modified rate 24. | Modified rate 28. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_2_turns --> <!-- observed 28, expected 24 --> |
+| Gen3. Throw after 3 turns. | Modified rate 28. | Modified rate 33. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_3_turns --> <!-- observed 33, expected 28 --> |
+| Gen3. Throw after 4 turns. | Modified rate 33. | Modified rate 37. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_4_turns --> <!-- observed 37, expected 33 --> |
+| Gen3. Throw after 5 turns. | Modified rate 37. | Modified rate 42. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_5_turns --> <!-- observed 42, expected 37 --> |
+| Gen3. Throw after 6 turns. | Modified rate 42. | Modified rate 46. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_6_turns --> <!-- observed 46, expected 42 --> |
+| Gen3. Throw after 7 turns. | Modified rate 46. | Modified rate 51. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_7_turns --> <!-- observed 51, expected 46 --> |
+| Gen3. Throw after 8 turns. | Modified rate 51. | Modified rate 55. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_8_turns --> <!-- observed 55, expected 51 --> |
+| Gen3. Throw after 9 turns. | Modified rate 55. | Modified rate 60. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::after_9_turns --> <!-- observed 60, expected 55 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Play ten turns before throwing. | The multiplier reaches 4 and the rate is 60. |
+| Play one additional turn. | The rate stays 60. |
+| Throw a Poké Ball on the first turn. | 15. |
+
+## Timer Ball in long battles
+
+**Cause.** The [multiplier](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L257-L272) calculates three times the turn count plus ten in a byte, then caps it. On turn 82 this gives 256, which wraps to zero. [The minimum rate](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L138-L151) lifts it to 1. The [turn counter](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L141-L149) saturates at 255, where the wrapped multiplier stays at 7/10.
+
+**Possible correction.** Cap at ten completed turns before multiplying. Subtracting the active turn alone would only move the wrap points.
+
+**Evidence.** [the Timer Ball rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/9713e579a97622686a0144f4092236121162f132) and [タイマーボール](https://wiki.pokemonwiki.com/wiki/タイマーボール) 669505 both keep the cap at 4. Throw against the same full-health Eevee throughout. [The long battles](../tests/battles/bag/timer_ball.rs) play through the first boundary with three moves and no damage. The other checks initialize the number of turns already played.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Set the clock to 81 turns, then throw. | Modified rate 60. | Modified rate 1. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_81_turns --> <!-- observed 1, expected 60 --> |
+| Gen3. Set the clock to 82 turns, then throw. | Modified rate 60. | Modified rate 4. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_82_turns --> <!-- observed 4, expected 60 --> |
+| Gen3. Set the clock to 83 turns, then throw. | Modified rate 60. | Modified rate 9. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_83_turns --> <!-- observed 9, expected 60 --> |
+| Gen3. Set the clock to 84 turns, then throw. | Modified rate 60. | Modified rate 13. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_84_turns --> <!-- observed 13, expected 60 --> |
+| Gen3. Set the clock to 85 turns, then throw. | Modified rate 60. | Modified rate 18. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_85_turns --> <!-- observed 18, expected 60 --> |
+| Gen3. Set the clock to 86 turns, then throw. | Modified rate 60. | Modified rate 22. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_86_turns --> <!-- observed 22, expected 60 --> |
+| Gen3. Set the clock to 90 turns, then throw. | Modified rate 60. | Modified rate 40. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_90_turns --> <!-- observed 40, expected 60 --> |
+| Gen3. Set the clock to 91 turns, then throw. | Modified rate 60. | Modified rate 45. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_91_turns --> <!-- observed 45, expected 60 --> |
+| Gen3. Set the clock to 92 turns, then throw. | Modified rate 60. | Modified rate 49. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_92_turns --> <!-- observed 49, expected 60 --> |
+| Gen3. Set the clock to 93 turns, then throw. | Modified rate 60. | Modified rate 54. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_93_turns --> <!-- observed 54, expected 60 --> |
+| Gen3. Set the clock to 94 turns, then throw. | Modified rate 60. | Modified rate 58. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_94_turns --> <!-- observed 58, expected 60 --> |
+| Gen3. Set the clock to 167 turns, then throw. | Modified rate 60. | Modified rate 3. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_167_turns --> <!-- observed 3, expected 60 --> |
+| Gen3. Set the clock to 168 turns, then throw. | Modified rate 60. | Modified rate 7. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_168_turns --> <!-- observed 7, expected 60 --> |
+| Gen3. Set the clock to 169 turns, then throw. | Modified rate 60. | Modified rate 12. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_169_turns --> <!-- observed 12, expected 60 --> |
+| Gen3. Set the clock to 170 turns, then throw. | Modified rate 60. | Modified rate 16. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_170_turns --> <!-- observed 16, expected 60 --> |
+| Gen3. Set the clock to 171 turns, then throw. | Modified rate 60. | Modified rate 21. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_171_turns --> <!-- observed 21, expected 60 --> |
+| Gen3. Set the clock to 172 turns, then throw. | Modified rate 60. | Modified rate 25. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_172_turns --> <!-- observed 25, expected 60 --> |
+| Gen3. Set the clock to 173 turns, then throw. | Modified rate 60. | Modified rate 30. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_173_turns --> <!-- observed 30, expected 60 --> |
+| Gen3. Set the clock to 174 turns, then throw. | Modified rate 60. | Modified rate 34. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_174_turns --> <!-- observed 34, expected 60 --> |
+| Gen3. Set the clock to 175 turns, then throw. | Modified rate 60. | Modified rate 39. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_175_turns --> <!-- observed 39, expected 60 --> |
+| Gen3. Set the clock to 176 turns, then throw. | Modified rate 60. | Modified rate 43. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_176_turns --> <!-- observed 43, expected 60 --> |
+| Gen3. Set the clock to 177 turns, then throw. | Modified rate 60. | Modified rate 48. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_177_turns --> <!-- observed 48, expected 60 --> |
+| Gen3. Set the clock to 178 turns, then throw. | Modified rate 60. | Modified rate 52. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_178_turns --> <!-- observed 52, expected 60 --> |
+| Gen3. Set the clock to 179 turns, then throw. | Modified rate 60. | Modified rate 57. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_179_turns --> <!-- observed 57, expected 60 --> |
+| Gen3. Set the clock to 252 turns, then throw. | Modified rate 60. | Modified rate 1. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_252_turns --> <!-- observed 1, expected 60 --> |
+| Gen3. Set the clock to 253 turns, then throw. | Modified rate 60. | Modified rate 6. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_253_turns --> <!-- observed 6, expected 60 --> |
+| Gen3. Set the clock to 254 turns, then throw. | Modified rate 60. | Modified rate 10. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_254_turns --> <!-- observed 10, expected 60 --> |
+| Gen3. Set the clock to 255 turns, then throw. | Modified rate 60. | Modified rate 10. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::clock_after_255_turns --> <!-- observed 10, expected 60 --> |
+| Gen3. Play through 81 turns, then throw. | Modified rate 60. | Modified rate 1. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::full_battle_after_81_turns --> <!-- observed 1, expected 60 --> |
+| Gen3. Play through 82 turns, then throw. | Modified rate 60. | Modified rate 4. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::timer_ball::full_battle_after_82_turns --> <!-- observed 4, expected 60 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Play 80 turns, then throw. | The rate is still 60. |
+| Set the clock to 80, 95, 166, 180 or 251. | 60 at each neighboring boundary. |
+
+## One HP left with a large maximum
+
+**Cause.** [The division by maximum HP](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/poke_balls.asm#L115-L150) halves the divisor to fit in a byte, discarding the low bit of 461 or 651. The reduced divisor makes the quotient large enough to gain a point. That also raises the threshold for the [fourth check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle_anims/pokeball_wobble.asm#L17-L46).
+
+**Possible correction.** Divide by the full maximum HP. A separate build using the full divisor restored the rates and the outcome on the final byte.
+
+**Evidence.** At 1 HP, [CSE’s capture formula](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/1b6c691030cabe58b239a2cc96655a0be978ebef) and [捕獲処理](https://wiki.pokemonwiki.com/wiki/捕獲処理) 723649 give floor((3M − 2) × r / (3M)), just below r for both species. [Use a Poké Ball](../tests/battles/capture/rate.rs) with no status, and three initial rolls of zero for the outcome tests.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Blissey at 1 of 651 HP. | Modified rate 29. | Modified rate 30. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::rate::blissey_at_one_hp_level_100 --> <!-- observed 30, expected 29 --> |
+| Gen3. Blissey at 1 of 651 HP, final roll 148. | Broke free. | Caught. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::rate::blissey_at_one_of_651_last_roll_148 --> <!-- observed Caught, expected InProgress --> |
+| Gen3. Snorlax at 1 of 461 HP. | Modified rate 24. | Modified rate 25. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::rate::snorlax_at_one_hp_level_100 --> <!-- observed 25, expected 24 --> |
+| Gen3. Snorlax at 1 of 461 HP, final roll 141. | Broke free. | Caught. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::rate::snorlax_at_one_of_461_last_roll_141 --> <!-- observed Caught, expected InProgress --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Add four HP EVs, raising maximum HP by one. | Snorlax at 1/462 gives 24 and Blissey at 1/652 gives 29. The same last rolls fail. |
+| Keep the original maxima and change only the last roll. | 140 and 147 catch. 142 and 149 fail. |
+
+## Catch rates for Raticate and the two Hoenn legends
+
+**Cause.** [Raticate](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/kanto/raticate.asm#L8), [Kyogre](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/kyogre.asm#L8) and [Groudon](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/groudon.asm#L8) start with 90, 3 and 3. The [species data update](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d0ff6db2b6be8455add10d77e38b311fa152e2b3) does not establish a deliberate exception to Generation III. At full HP, both 3 and 5 reduce to 1. [One HP](../tests/battles/capture/low_hp.rs) separates them.
+
+**Rule to confirm.** Use 127, 5 and 5 for Generation III unless CSE intends to keep these exceptions. Core retains 90 for Raticate.
+
+**Evidence.** [ラッタ](https://wiki.pokemonwiki.com/wiki/ラッタ) 737339, [カイオーガ](https://wiki.pokemonwiki.com/wiki/カイオーガ) 728188 and [グラードン](https://wiki.pokemonwiki.com/wiki/グラードン) 728186 with the [generation notes](https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_catch_rate) and [capture rates by species](capture-sources.md). Use the historical values over the current 3 for the two legends. The first three rolls are zero.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Groudon at full HP, level 5. | Base and modified rates (5, 1). | Base and modified rates (3, 1). | [Gen3 a7d64730][game-a7d64730] <!-- test capture::species::hoenn::groudon --> <!-- observed (3, 1), expected (5, 1) --> |
+| Gen3. Kyogre at full HP, level 5. | Base and modified rates (5, 1). | Base and modified rates (3, 1). | [Gen3 a7d64730][game-a7d64730] <!-- test capture::species::hoenn::kyogre --> <!-- observed (3, 1), expected (5, 1) --> |
+| Gen3. Raticate at full HP, level 5. | Base and modified rates (127, 42). | Base and modified rates (90, 30). | [Gen3 a7d64730][game-a7d64730] <!-- test capture::species::kanto::raticate --> <!-- observed (90, 30), expected (127, 42) --> |
+| Gen3. Groudon at 1 HP. | Modified rate 4. | Modified rate 2. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::groudon_at_one_hp --> <!-- observed 2, expected 4 --> |
+| Gen3. Groudon at 1 HP, last roll 75. | Caught. | Broke free. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::groudon_with_last_roll_75 --> <!-- observed InProgress, expected Caught --> |
+| Gen3. Groudon at 1 HP, last roll 89. | Caught. | Broke free. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::groudon_with_last_roll_89 --> <!-- observed InProgress, expected Caught --> |
+| Gen3. Kyogre at 1 HP. | Modified rate 4. | Modified rate 2. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::kyogre_at_one_hp --> <!-- observed 2, expected 4 --> |
+| Gen3. Kyogre at 1 HP, last roll 75. | Caught. | Broke free. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::kyogre_with_last_roll_75 --> <!-- observed InProgress, expected Caught --> |
+| Gen3. Kyogre at 1 HP, last roll 89. | Caught. | Broke free. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::kyogre_with_last_roll_89 --> <!-- observed InProgress, expected Caught --> |
+| Gen3. Raticate at 1 HP. | Modified rate 126. | Modified rate 89. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::raticate_at_one_hp --> <!-- observed 89, expected 126 --> |
+| Gen3. Raticate at 1 HP, last roll 195. | Caught. | Broke free. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::raticate_with_last_roll_195 --> <!-- observed InProgress, expected Caught --> |
+| Gen3. Raticate at 1 HP, last roll 212. | Caught. | Broke free. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::low_hp::raticate_with_last_roll_212 --> <!-- observed InProgress, expected Caught --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change Raticate’s last roll to 194 or 213. | 194 catches and 213 fails. |
+| Change either legend’s last roll to 74 or 90. | 74 catches and 90 fails. |
+| Keep Raticate at level 5 and run Core. | The Generation II pair is (90, 30). |
 
 ## Repeat the checks
 

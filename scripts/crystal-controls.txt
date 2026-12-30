@@ -662,3 +662,456 @@ post_battle::pokerus::cured_lead_followed_by_strain_3_with_0_days
 post_battle::pokerus::cured_lead_followed_by_strain_3_with_4_days
 post_battle::pokerus::cured_lead_followed_by_strain_7_with_0_days
 post_battle::pokerus::cured_lead_followed_by_strain_7_with_4_days
+
+# Capture probabilities, the original ball effects and Pokédex flags.
+bag::fast_ball::a_trainer_blocks_the_throw
+bag::fast_ball::against_articuno = 1, expected 4
+bag::fast_ball::against_cubone = 63, expected 85
+bag::fast_ball::against_delibird = 15, expected 60
+bag::fast_ball::against_dragonair = 15, expected 60
+bag::fast_ball::against_dratini = 15, expected 60
+bag::fast_ball::against_eevee = 14, expected 59
+bag::fast_ball::against_entei = 1, expected 3
+bag::fast_ball::against_fearow
+bag::fast_ball::against_gengar
+bag::fast_ball::against_grimer
+bag::fast_ball::against_heracross = 15, expected 60
+bag::fast_ball::against_ho_oh
+bag::fast_ball::against_jolteon
+bag::fast_ball::against_lugia
+bag::fast_ball::against_magnemite
+bag::fast_ball::against_mew
+bag::fast_ball::against_mewtwo
+bag::fast_ball::against_moltres = 1, expected 4
+bag::fast_ball::against_mr_mime = 15, expected 60
+bag::fast_ball::against_persian
+bag::fast_ball::against_phanpy = 40, expected 85
+bag::fast_ball::against_pikachu
+bag::fast_ball::against_porygon = 15, expected 60
+bag::fast_ball::against_quagsire = 29, expected 84
+bag::fast_ball::against_raikou = 1, expected 4
+bag::fast_ball::against_rattata
+bag::fast_ball::against_scyther
+bag::fast_ball::against_sneasel
+bag::fast_ball::against_snubbull = 63, expected 85
+bag::fast_ball::against_squirtle
+bag::fast_ball::against_tangela
+bag::fast_ball::against_tauros
+bag::fast_ball::against_teddiursa = 40, expected 85
+bag::fast_ball::against_togetic = 24, expected 84
+bag::fast_ball::against_umbreon = 14, expected 59
+bag::fast_ball::against_unown = 75, expected 85
+bag::fast_ball::against_zapdos = 1, expected 4
+bag::fast_ball::eevee_leads_against_eevee = 14, expected 59
+bag::fast_ball::eevee_leads_against_mew
+bag::fast_ball::eevee_leads_against_scyther
+bag::fast_ball::eevee_leads_against_squirtle
+bag::fast_ball::jolteon_leads_against_eevee = 14, expected 59
+bag::fast_ball::jolteon_leads_against_mew
+bag::fast_ball::jolteon_leads_against_scyther
+bag::fast_ball::jolteon_leads_against_squirtle
+bag::fast_ball::mew_against_chansey_after_harden
+bag::fast_ball::mew_against_chansey_after_minimize
+bag::fast_ball::mew_against_clefairy_after_harden
+bag::fast_ball::mew_against_clefairy_after_minimize
+bag::fast_ball::mew_against_grimer_after_harden
+bag::fast_ball::mew_against_grimer_after_minimize
+bag::fast_ball::mew_against_muk_after_harden
+bag::fast_ball::mew_against_muk_after_minimize
+bag::fast_ball::mew_against_starmie_after_harden
+bag::fast_ball::mew_against_starmie_after_minimize
+bag::fast_ball::mew_against_staryu_after_harden
+bag::fast_ball::mew_against_staryu_after_minimize
+bag::fast_ball::mew_leads_against_eevee = 14, expected 59
+bag::fast_ball::mew_leads_against_mew
+bag::fast_ball::mew_leads_against_scyther
+bag::fast_ball::mew_leads_against_squirtle
+bag::fast_ball::pikachu_leads_against_eevee = 14, expected 59
+bag::fast_ball::pikachu_leads_against_mew
+bag::fast_ball::pikachu_leads_against_scyther
+bag::fast_ball::pikachu_leads_against_squirtle
+bag::fast_ball::slowpoke_against_chansey_after_harden
+bag::fast_ball::slowpoke_against_chansey_after_minimize
+bag::fast_ball::slowpoke_against_clefairy_after_harden
+bag::fast_ball::slowpoke_against_clefairy_after_minimize
+bag::fast_ball::slowpoke_against_grimer_after_harden
+bag::fast_ball::slowpoke_against_grimer_after_minimize
+bag::fast_ball::slowpoke_against_muk_after_harden
+bag::fast_ball::slowpoke_against_muk_after_minimize
+bag::fast_ball::slowpoke_against_starmie_after_harden
+bag::fast_ball::slowpoke_against_starmie_after_minimize
+bag::fast_ball::slowpoke_against_staryu_after_harden
+bag::fast_ball::slowpoke_against_staryu_after_minimize
+bag::fast_ball::slowpoke_leads_against_eevee = 14, expected 59
+bag::fast_ball::slowpoke_leads_against_mew
+bag::fast_ball::slowpoke_leads_against_scyther
+bag::fast_ball::slowpoke_leads_against_squirtle
+bag::fast_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::friend_ball::a_trainer_blocks_the_throw
+bag::friend_ball::full_hp_eevee
+bag::friend_ball::initial_friendship
+bag::friend_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::great_ball::a_trainer_blocks_the_throw
+bag::great_ball::full_hp_eevee
+bag::great_ball::full_hp_magikarp
+bag::great_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::heavy_ball::a_failed_throw_leaves_the_species_rate_alone
+bag::heavy_ball::a_trainer_blocks_the_throw
+bag::heavy_ball::against_donphan
+bag::heavy_ball::against_dragonite
+bag::heavy_ball::against_eevee
+bag::heavy_ball::against_gastly
+bag::heavy_ball::against_golem
+bag::heavy_ball::against_gyarados
+bag::heavy_ball::against_ho_oh
+bag::heavy_ball::against_lapras
+bag::heavy_ball::against_lugia
+bag::heavy_ball::against_machamp
+bag::heavy_ball::against_magnemite
+bag::heavy_ball::against_mantine
+bag::heavy_ball::against_mew
+bag::heavy_ball::against_mewtwo
+bag::heavy_ball::against_onix
+bag::heavy_ball::against_pikachu
+bag::heavy_ball::against_rhydon
+bag::heavy_ball::against_rhyhorn
+bag::heavy_ball::against_snorlax
+bag::heavy_ball::against_squirtle
+bag::heavy_ball::against_steelix
+bag::heavy_ball::against_tauros = 28, expected 8
+bag::heavy_ball::against_ursaring
+bag::heavy_ball::against_voltorb
+bag::heavy_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::level_ball::a_trainer_blocks_the_throw
+bag::level_ball::level_100_against_10
+bag::level_ball::level_100_against_100
+bag::level_ball::level_100_against_24
+bag::level_ball::level_100_against_25
+bag::level_ball::level_100_against_50
+bag::level_ball::level_10_against_10
+bag::level_ball::level_11_against_10
+bag::level_ball::level_19_against_10
+bag::level_ball::level_20_against_10
+bag::level_ball::level_21_against_10
+bag::level_ball::level_22_against_10
+bag::level_ball::level_23_against_10
+bag::level_ball::level_39_against_10
+bag::level_ball::level_40_against_10
+bag::level_ball::level_41_against_10
+bag::level_ball::level_42_against_10
+bag::level_ball::level_43_against_10
+bag::level_ball::level_44_against_10
+bag::level_ball::level_45_against_10
+bag::level_ball::level_47_against_24
+bag::level_ball::level_48_against_24
+bag::level_ball::level_49_against_24
+bag::level_ball::level_49_against_25
+bag::level_ball::level_50_against_24
+bag::level_ball::level_50_against_25
+bag::level_ball::level_50_against_50
+bag::level_ball::level_51_against_25
+bag::level_ball::level_51_against_50
+bag::level_ball::level_52_against_25
+bag::level_ball::level_94_against_24
+bag::level_ball::level_95_against_24
+bag::level_ball::level_96_against_24
+bag::level_ball::level_97_against_24
+bag::level_ball::level_98_against_24
+bag::level_ball::level_99_against_100
+bag::level_ball::level_99_against_24
+bag::level_ball::level_99_against_25
+bag::level_ball::level_99_against_50
+bag::level_ball::level_9_against_10
+bag::level_ball::poke_ball_at_10_against_10
+bag::level_ball::poke_ball_at_20_against_10
+bag::level_ball::poke_ball_at_22_against_10
+bag::level_ball::poke_ball_at_40_against_10
+bag::level_ball::poke_ball_at_44_against_10
+bag::level_ball::target_at_17_hp_healthy
+bag::level_ball::target_at_17_hp_poison
+bag::level_ball::target_at_17_hp_sleep
+bag::level_ball::target_at_1_hp_healthy
+bag::level_ball::target_at_1_hp_poison
+bag::level_ball::target_at_1_hp_sleep
+bag::level_ball::target_at_34_hp_healthy
+bag::level_ball::target_at_34_hp_poison
+bag::level_ball::target_at_34_hp_sleep
+bag::level_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::love_ball::a_trainer_blocks_the_throw
+bag::love_ball::female_eevee_against_female_eevee = 84, expected 14
+bag::love_ball::female_eevee_against_female_squirtle
+bag::love_ball::female_eevee_against_male_eevee = 14, expected 84
+bag::love_ball::female_eevee_against_male_squirtle
+bag::love_ball::female_squirtle_against_female_eevee
+bag::love_ball::female_squirtle_against_female_squirtle = 85, expected 15
+bag::love_ball::female_squirtle_against_male_eevee
+bag::love_ball::female_squirtle_against_male_squirtle = 15, expected 85
+bag::love_ball::genderless_pair
+bag::love_ball::male_eevee_against_female_eevee = 14, expected 84
+bag::love_ball::male_eevee_against_female_squirtle
+bag::love_ball::male_eevee_against_male_eevee = 84, expected 14
+bag::love_ball::male_eevee_against_male_squirtle
+bag::love_ball::male_squirtle_against_female_eevee
+bag::love_ball::male_squirtle_against_female_squirtle = 15, expected 85
+bag::love_ball::male_squirtle_against_male_eevee
+bag::love_ball::male_squirtle_against_male_squirtle = 85, expected 15
+bag::love_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::lure_ball::a_trainer_blocks_the_throw
+bag::lure_ball::fish_eevee
+bag::lure_ball::fish_gyarados
+bag::lure_ball::fish_magikarp
+bag::lure_ball::fish_squirtle
+bag::lure_ball::normal_eevee
+bag::lure_ball::normal_gyarados
+bag::lure_ball::normal_magikarp
+bag::lure_ball::normal_squirtle
+bag::lure_ball::roaming_eevee
+bag::lure_ball::roaming_gyarados
+bag::lure_ball::roaming_magikarp
+bag::lure_ball::roaming_squirtle
+bag::lure_ball::surfing_without_a_rod
+bag::lure_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::lure_ball::trap_eevee
+bag::lure_ball::trap_gyarados
+bag::lure_ball::trap_magikarp
+bag::lure_ball::trap_squirtle
+bag::lure_ball::tree_eevee
+bag::lure_ball::tree_gyarados
+bag::lure_ball::tree_magikarp
+bag::lure_ball::tree_squirtle
+bag::master_ball::a_trainer_blocks_the_throw
+bag::master_ball::catches_a_full_hp_legendary
+bag::moon_ball::a_trainer_blocks_the_throw
+bag::moon_ball::against_alakazam
+bag::moon_ball::against_clefable
+bag::moon_ball::against_clefairy = 50, expected 85
+bag::moon_ball::against_cleffa
+bag::moon_ball::against_eevee
+bag::moon_ball::against_exeggcute
+bag::moon_ball::against_gloom
+bag::moon_ball::against_growlithe
+bag::moon_ball::against_haunter
+bag::moon_ball::against_igglybuff
+bag::moon_ball::against_jigglypuff = 56, expected 84
+bag::moon_ball::against_jolteon
+bag::moon_ball::against_nidoking
+bag::moon_ball::against_nidoqueen
+bag::moon_ball::against_nidoran_f
+bag::moon_ball::against_nidoran_m
+bag::moon_ball::against_nidorina = 40, expected 85
+bag::moon_ball::against_nidorino = 40, expected 85
+bag::moon_ball::against_pichu
+bag::moon_ball::against_pikachu
+bag::moon_ball::against_poliwhirl
+bag::moon_ball::against_poliwrath
+bag::moon_ball::against_shellder
+bag::moon_ball::against_slowpoke
+bag::moon_ball::against_squirtle
+bag::moon_ball::against_staryu
+bag::moon_ball::against_sunkern
+bag::moon_ball::against_vulpix
+bag::moon_ball::against_weepinbell
+bag::moon_ball::against_wigglytuff
+bag::moon_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::poke_ball::a_trainer_blocks_the_throw
+bag::poke_ball::against_alakazam
+bag::poke_ball::against_clefable
+bag::poke_ball::against_clefairy
+bag::poke_ball::against_cleffa
+bag::poke_ball::against_donphan
+bag::poke_ball::against_dragonite
+bag::poke_ball::against_eevee
+bag::poke_ball::against_exeggcute
+bag::poke_ball::against_gastly
+bag::poke_ball::against_gloom
+bag::poke_ball::against_golem
+bag::poke_ball::against_growlithe
+bag::poke_ball::against_gyarados
+bag::poke_ball::against_haunter
+bag::poke_ball::against_ho_oh
+bag::poke_ball::against_igglybuff
+bag::poke_ball::against_jolteon
+bag::poke_ball::against_lapras
+bag::poke_ball::against_lugia
+bag::poke_ball::against_machamp
+bag::poke_ball::against_magnemite
+bag::poke_ball::against_mantine
+bag::poke_ball::against_mew
+bag::poke_ball::against_mewtwo
+bag::poke_ball::against_nidoking
+bag::poke_ball::against_nidoqueen
+bag::poke_ball::against_nidoran_f
+bag::poke_ball::against_nidoran_m
+bag::poke_ball::against_nidorina
+bag::poke_ball::against_nidorino
+bag::poke_ball::against_onix
+bag::poke_ball::against_pichu
+bag::poke_ball::against_pikachu
+bag::poke_ball::against_poliwhirl
+bag::poke_ball::against_poliwrath
+bag::poke_ball::against_rhydon
+bag::poke_ball::against_rhyhorn
+bag::poke_ball::against_shellder
+bag::poke_ball::against_slowpoke
+bag::poke_ball::against_snorlax
+bag::poke_ball::against_squirtle
+bag::poke_ball::against_staryu
+bag::poke_ball::against_steelix
+bag::poke_ball::against_sunkern
+bag::poke_ball::against_tauros
+bag::poke_ball::against_ursaring
+bag::poke_ball::against_voltorb
+bag::poke_ball::against_vulpix
+bag::poke_ball::against_weepinbell
+bag::poke_ball::against_wigglytuff
+bag::poke_ball::full_hp_eevee
+bag::poke_ball::full_hp_magikarp
+bag::poke_ball::initial_friendship
+bag::poke_ball::throwing_the_last_ball_leaves_other_stacks_alone
+bag::ultra_ball::a_trainer_blocks_the_throw
+bag::ultra_ball::full_hp_eevee
+bag::ultra_ball::full_hp_magikarp
+bag::ultra_ball::throwing_the_last_ball_leaves_other_stacks_alone
+capture::a_bad_first_shake_leaves_the_target_free
+capture::a_master_ball_catches_a_wild_target
+capture::a_poke_ball_catches_a_wild_target
+capture::a_trainer_can_block_a_ball
+capture::pokedex::a_duplicate_entry_counts_once
+capture::pokedex::blastoise_with_registered_wartortle
+capture::pokedex::blastoise_with_unseen_wartortle
+capture::pokedex::bulbasaur_new_with_dex_caught
+capture::pokedex::bulbasaur_new_with_dex_escaped
+capture::pokedex::bulbasaur_new_without_dex_caught
+capture::pokedex::bulbasaur_new_without_dex_escaped
+capture::pokedex::bulbasaur_repeat_with_dex_caught
+capture::pokedex::bulbasaur_repeat_with_dex_escaped
+capture::pokedex::bulbasaur_repeat_without_dex_caught
+capture::pokedex::bulbasaur_repeat_without_dex_escaped
+capture::pokedex::bulbasaur_with_registered_ivysaur
+capture::pokedex::bulbasaur_with_unseen_ivysaur
+capture::pokedex::celebi_new_with_dex_caught
+capture::pokedex::celebi_new_with_dex_escaped
+capture::pokedex::celebi_new_without_dex_caught
+capture::pokedex::celebi_new_without_dex_escaped
+capture::pokedex::celebi_repeat_with_dex_caught
+capture::pokedex::celebi_repeat_with_dex_escaped
+capture::pokedex::celebi_repeat_without_dex_caught
+capture::pokedex::celebi_repeat_without_dex_escaped
+capture::pokedex::celebi_with_registered_ho_oh
+capture::pokedex::celebi_with_unseen_ho_oh
+capture::pokedex::eevee_new_with_dex_caught
+capture::pokedex::eevee_new_with_dex_escaped
+capture::pokedex::eevee_new_without_dex_caught
+capture::pokedex::eevee_new_without_dex_escaped
+capture::pokedex::eevee_repeat_with_dex_caught
+capture::pokedex::eevee_repeat_with_dex_escaped
+capture::pokedex::eevee_repeat_without_dex_caught
+capture::pokedex::eevee_repeat_without_dex_escaped
+capture::pokedex::escape_before_a_throw
+capture::pokedex::ho_oh_with_registered_celebi
+capture::pokedex::ho_oh_with_unseen_celebi
+capture::pokedex::ivysaur_with_registered_bulbasaur
+capture::pokedex::ivysaur_with_unseen_bulbasaur
+capture::pokedex::reserve_seen_on_entry
+capture::pokedex::trainer_lead_seen_only
+capture::pokedex::two_species_count_twice
+capture::pokedex::wartortle_with_registered_blastoise
+capture::pokedex::wartortle_with_unseen_blastoise
+capture::rate::asleep_at_full_hp
+capture::rate::asleep_at_half_hp
+capture::rate::badly_poisoned_at_full_hp = 14, expected 19
+capture::rate::badly_poisoned_at_half_hp = 30, expected 35
+capture::rate::blissey_at_full_hp_level_100 = 21, expected 10
+capture::rate::blissey_at_full_hp_level_50
+capture::rate::blissey_at_one_hp_level_100
+capture::rate::blissey_at_one_hp_level_50
+capture::rate::burned_at_full_hp = 14, expected 19
+capture::rate::burned_at_half_hp = 30, expected 35
+capture::rate::eevee_at_128_hp
+capture::rate::eevee_at_129_hp
+capture::rate::eevee_at_1_hp
+capture::rate::eevee_at_2_hp
+capture::rate::eevee_at_3_hp
+capture::rate::eevee_at_4_hp
+capture::rate::eevee_at_5_hp
+capture::rate::eevee_at_62_hp
+capture::rate::eevee_at_63_hp
+capture::rate::eevee_at_64_hp
+capture::rate::eevee_at_66_hp
+capture::rate::eevee_at_67_hp
+capture::rate::eevee_at_68_hp
+capture::rate::eevee_at_6_hp
+capture::rate::eevee_at_7_hp
+capture::rate::eevee_at_8_hp
+capture::rate::frozen_at_full_hp
+capture::rate::frozen_at_half_hp
+capture::rate::healthy_at_full_hp
+capture::rate::healthy_at_half_hp
+capture::rate::last_turn_of_sleep_at_full_hp
+capture::rate::last_turn_of_sleep_at_half_hp
+capture::rate::magikarp_at_14_hp_healthy
+capture::rate::magikarp_at_14_hp_paralysis = 229, expected 234
+capture::rate::magikarp_at_14_hp_sleep
+capture::rate::magikarp_at_1_hp_healthy
+capture::rate::magikarp_at_1_hp_paralysis = 251, expected 255
+capture::rate::magikarp_at_1_hp_sleep
+capture::rate::magikarp_at_23_hp_healthy
+capture::rate::magikarp_at_23_hp_paralysis = 215, expected 220
+capture::rate::magikarp_at_23_hp_sleep
+capture::rate::magikarp_at_47_hp_healthy
+capture::rate::magikarp_at_47_hp_paralysis = 172, expected 177
+capture::rate::magikarp_at_47_hp_sleep
+capture::rate::magikarp_at_48_hp_healthy
+capture::rate::magikarp_at_48_hp_paralysis = 168, expected 173
+capture::rate::magikarp_at_48_hp_sleep
+capture::rate::magikarp_at_49_hp_healthy
+capture::rate::magikarp_at_49_hp_paralysis = 168, expected 173
+capture::rate::magikarp_at_49_hp_sleep
+capture::rate::magikarp_at_95_hp_healthy
+capture::rate::magikarp_at_95_hp_paralysis = 86, expected 91
+capture::rate::magikarp_at_95_hp_sleep
+capture::rate::mewtwo_has_a_minimum_rate_of_one
+capture::rate::moltres_has_a_minimum_rate_of_one
+capture::rate::paralyzed_at_full_hp = 14, expected 19
+capture::rate::paralyzed_at_half_hp = 30, expected 35
+capture::rate::poisoned_at_full_hp = 14, expected 19
+capture::rate::poisoned_at_half_hp = 30, expected 35
+capture::rate::raikou_has_a_minimum_rate_of_one
+capture::rate::snorlax_at_full_hp_level_100 = 32, expected 8
+capture::rate::snorlax_at_full_hp_level_50
+capture::rate::snorlax_at_one_hp_level_100
+capture::rate::snorlax_at_one_hp_level_50
+capture::rate::zapdos_has_a_minimum_rate_of_one
+capture::shakes::a_second_throw_can_catch_after_0_shakes
+capture::shakes::a_second_throw_can_catch_after_1_shakes
+capture::shakes::a_second_throw_can_catch_after_2_shakes
+capture::shakes::a_second_throw_can_catch_after_3_shakes
+capture::shakes::a_second_throw_can_miss_after_0_shakes
+capture::shakes::a_second_throw_can_miss_after_1_shakes
+capture::shakes::a_second_throw_can_miss_after_2_shakes
+capture::shakes::a_second_throw_can_miss_after_3_shakes
+capture::shakes::equality_is_a_catch
+capture::shakes::escape_after_0_good_checks
+capture::shakes::escape_after_1_good_checks
+capture::shakes::escape_after_2_good_checks
+capture::shakes::escape_after_3_good_checks
+capture::shakes::just_above_the_rate_is_a_miss
+capture::shakes::one_below_the_rate
+capture::shakes::replay_a_seeded_throw
+capture::shakes::replay_another_seed
+capture::shakes::roll_255_after_0_good_checks
+capture::shakes::roll_255_after_1_good_checks
+capture::shakes::roll_255_after_2_good_checks
+capture::species::johto::blissey
+capture::species::johto::celebi
+capture::species::johto::chikorita
+capture::species::johto::ho_oh
+capture::species::johto::lugia
+capture::species::johto::unown
+capture::species::kanto::bulbasaur
+capture::species::kanto::chansey
+capture::species::kanto::mew
+capture::species::kanto::mewtwo
+capture::species::kanto::pikachu
+capture::species::kanto::raticate
+capture::species::kanto::tauros
