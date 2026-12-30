@@ -25,3 +25,6 @@ mod type_chart;
 mod wild;
 
 mod rng;
+mod status;
+
+mod freeze;

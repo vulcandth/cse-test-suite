@@ -10,7 +10,7 @@ Each target builds a different game revision. Both targets run the [shared tests
 | [Core](tests/battles/core.rs) | [`5a45cbe7d`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7) | Generation II Hidden Power DVs and fixed-power Low Kick |
 | [Gen3](tests/battles/gen3.rs) | [`a7d64730b`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7d64730b8a0059f9d2730f31c9bee747aa19de4) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
-The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, berry timing and critical hits.
+The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage and cures.
 The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) list the failures, evidence and controls for each build.
 
 ## Run the tests

@@ -119,27 +119,79 @@ both_sides!(
 );
 
 gen3_only! {
-    both_sides!(fly_avoids_aerial_ace, reach(FLY,AERIAL_ACE,0,0,false));
-    both_sides!(fly_avoids_magical_leaf, reach(FLY,MAGICAL_LEAF,0,0,false));
-    both_sides!(fly_avoids_shadow_punch, reach(FLY,SHADOW_PUNCH,0,0,false));
-    both_sides!(fly_allows_sky_uppercut, reach(FLY,SKY_UPPERCUT,0,0,true), ignore_both = "The Gen3 airborne list omits Sky Uppercut. See docs/regressions.md.");
-    both_sides!(dig_avoids_aerial_ace, reach(DIG,AERIAL_ACE,0,0,false));
-    both_sides!(dig_avoids_magical_leaf, reach(DIG,MAGICAL_LEAF,0,0,false));
-    both_sides!(dig_avoids_shadow_punch, reach(DIG,SHADOW_PUNCH,0,0,false));
-    both_sides!(dig_avoids_sky_uppercut, reach(DIG,SKY_UPPERCUT,0,0,false));
-    both_sides!(dive_avoids_tackle, reach(DIVE,TACKLE,0,0,false), ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md.");
-    both_sides!(dive_avoids_swift, reach(DIVE,SWIFT,0,0,false), ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md.");
-    both_sides!(dive_avoids_thunder, reach(DIVE,THUNDER,0,0,false), ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md.");
-    both_sides!(dive_avoids_earthquake, reach(DIVE,EARTHQUAKE,0,0,false), ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md.");
-    both_sides!(dive_avoids_gust, reach(DIVE,GUST,0,0,false), ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md.");
-    both_sides!(dive_allows_surf, reach(DIVE,SURF,0,0,true));
-    both_sides!(dive_allows_whirlpool, reach(DIVE,WHIRLPOOL,0,0,true));
-    both_sides!(bounce_avoids_tackle, reach(BOUNCE,TACKLE,0,0,false), ignore_both = "Bounce resolves in one turn without going airborne. See docs/regressions.md.");
-    both_sides!(bounce_avoids_swift, reach(BOUNCE,SWIFT,0,0,false), ignore_both = "Bounce resolves in one turn without going airborne. See docs/regressions.md.");
-    both_sides!(bounce_allows_thunder, reach(BOUNCE,THUNDER,0,0,true));
-    both_sides!(bounce_allows_gust, reach(BOUNCE,GUST,0,0,true));
-    both_sides!(bounce_allows_twister, reach(BOUNCE,TWISTER,0,0,true));
-    both_sides!(bounce_allows_sky_uppercut, reach(BOUNCE,SKY_UPPERCUT,0,0,true));
+    both_sides!(fly_avoids_aerial_ace, reach(FLY, AERIAL_ACE, 0, 0, false));
+    both_sides!(
+        fly_avoids_magical_leaf,
+        reach(FLY, MAGICAL_LEAF, 0, 0, false)
+    );
+    both_sides!(
+        fly_avoids_shadow_punch,
+        reach(FLY, SHADOW_PUNCH, 0, 0, false)
+    );
+    both_sides!(
+        fly_allows_sky_uppercut,
+        reach(FLY, SKY_UPPERCUT, 0, 0, true),
+        ignore_both = "The Gen3 airborne list omits Sky Uppercut. See docs/regressions.md."
+    );
+    both_sides!(dig_avoids_aerial_ace, reach(DIG, AERIAL_ACE, 0, 0, false));
+    both_sides!(
+        dig_avoids_magical_leaf,
+        reach(DIG, MAGICAL_LEAF, 0, 0, false)
+    );
+    both_sides!(
+        dig_avoids_shadow_punch,
+        reach(DIG, SHADOW_PUNCH, 0, 0, false)
+    );
+    both_sides!(
+        dig_avoids_sky_uppercut,
+        reach(DIG, SKY_UPPERCUT, 0, 0, false)
+    );
+    both_sides!(
+        dive_avoids_tackle,
+        reach(DIVE, TACKLE, 0, 0, false),
+        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+    );
+    both_sides!(
+        dive_avoids_swift,
+        reach(DIVE, SWIFT, 0, 0, false),
+        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+    );
+    both_sides!(
+        dive_avoids_thunder,
+        reach(DIVE, THUNDER, 0, 0, false),
+        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+    );
+    both_sides!(
+        dive_avoids_earthquake,
+        reach(DIVE, EARTHQUAKE, 0, 0, false),
+        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+    );
+    both_sides!(
+        dive_avoids_gust,
+        reach(DIVE, GUST, 0, 0, false),
+        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+    );
+    both_sides!(dive_allows_surf, reach(DIVE, SURF, 0, 0, true));
+    both_sides!(dive_allows_whirlpool, reach(DIVE, WHIRLPOOL, 0, 0, true));
+    both_sides!(
+        bounce_avoids_tackle,
+        reach(BOUNCE, TACKLE, 0, 0, false),
+        ignore_both =
+            "Bounce resolves in one turn without going airborne. See docs/regressions.md."
+    );
+    both_sides!(
+        bounce_avoids_swift,
+        reach(BOUNCE, SWIFT, 0, 0, false),
+        ignore_both =
+            "Bounce resolves in one turn without going airborne. See docs/regressions.md."
+    );
+    both_sides!(bounce_allows_thunder, reach(BOUNCE, THUNDER, 0, 0, true));
+    both_sides!(bounce_allows_gust, reach(BOUNCE, GUST, 0, 0, true));
+    both_sides!(bounce_allows_twister, reach(BOUNCE, TWISTER, 0, 0, true));
+    both_sides!(
+        bounce_allows_sky_uppercut,
+        reach(BOUNCE, SKY_UPPERCUT, 0, 0, true)
+    );
 }
 
 fn rain(side: Side, setup: Move, hit: bool) -> Result<()> {
@@ -296,7 +348,10 @@ both_sides!(
 );
 
 gen3_only! {
-both_sides!(visible_target_takes_sky_uppercut, reach(SPLASH, SKY_UPPERCUT, 0, 0, true));
+    both_sides!(
+        visible_target_takes_sky_uppercut,
+        reach(SPLASH, SKY_UPPERCUT, 0, 0, true)
+    );
 }
 
 both_sides!(rain_lets_thunder_hit_a_visible_target, rain(HARDEN, true));

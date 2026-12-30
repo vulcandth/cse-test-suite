@@ -47,9 +47,18 @@ both_sides!(
 
 gen3_only! {
     // The CSE Hail change explicitly includes guaranteed Blizzard.
-    both_sides!(hail_skips_the_blizzard_check,strike(BLIZZARD,HAIL,255,true,false));
-    both_sides!(hail_does_not_guarantee_thunder,strike(THUNDER,HAIL,255,false,true));
-    both_sides!(hail_does_not_guarantee_hydro_pump,strike(HYDRO_PUMP,HAIL,255,false,true));
+    both_sides!(
+        hail_skips_the_blizzard_check,
+        strike(BLIZZARD, HAIL, 255, true, false)
+    );
+    both_sides!(
+        hail_does_not_guarantee_thunder,
+        strike(THUNDER, HAIL, 255, false, true)
+    );
+    both_sides!(
+        hail_does_not_guarantee_hydro_pump,
+        strike(HYDRO_PUMP, HAIL, 255, false, true)
+    );
 }
 
 both_sides!(

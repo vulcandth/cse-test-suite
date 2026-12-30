@@ -34,6 +34,14 @@ pub(crate) fn held(b: &Battle, side: Side, expected: Item) -> Result<()> {
 
 // Each side has a separate test name, battle, and test result.
 macro_rules! both_sides {
+    ($name:ident, $check:ident($($arg:expr),* $(,)?), ignore_gen3_player = $reason:literal $(,)?) => {
+        core_only! { both_sides!($name, $check($($arg),*)); }
+        gen3_only! { both_sides!($name, $check($($arg),*), ignore_player = $reason); }
+    };
+    ($name:ident, $check:ident($($arg:expr),* $(,)?), ignore_gen3_opponent = $reason:literal $(,)?) => {
+        core_only! { both_sides!($name, $check($($arg),*)); }
+        gen3_only! { both_sides!($name, $check($($arg),*), ignore_opponent = $reason); }
+    };
     ($name:ident, $check:ident($($arg:expr),* $(,)?), ignore_gen3 = $reason:literal $(,)?) => {
         core_only! { both_sides!($name, $check($($arg),*)); }
         gen3_only! { both_sides!($name, $check($($arg),*), ignore_both = $reason); }

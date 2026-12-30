@@ -26,16 +26,18 @@ both_sides!(faint_attack_respects_protect, always(FAINT_ATTACK, true));
 both_sides!(vital_throw_ignores_both_stages, always(VITAL_THROW, false));
 both_sides!(vital_throw_respects_protect, always(VITAL_THROW, true));
 gen3_only! {
-    both_sides!(aerial_ace_ignores_both_stages, always(AERIAL_ACE,false));
-    both_sides!(aerial_ace_respects_protect, always(AERIAL_ACE,true));
-}
-gen3_only! {
-    both_sides!(magical_leaf_ignores_both_stages, always(MAGICAL_LEAF,false));
-    both_sides!(magical_leaf_respects_protect, always(MAGICAL_LEAF,true));
-}
-gen3_only! {
-    both_sides!(shadow_punch_ignores_both_stages, always(SHADOW_PUNCH,false));
-    both_sides!(shadow_punch_respects_protect, always(SHADOW_PUNCH,true));
+    both_sides!(aerial_ace_ignores_both_stages, always(AERIAL_ACE, false));
+    both_sides!(aerial_ace_respects_protect, always(AERIAL_ACE, true));
+    both_sides!(
+        magical_leaf_ignores_both_stages,
+        always(MAGICAL_LEAF, false)
+    );
+    both_sides!(magical_leaf_respects_protect, always(MAGICAL_LEAF, true));
+    both_sides!(
+        shadow_punch_ignores_both_stages,
+        always(SHADOW_PUNCH, false)
+    );
+    both_sides!(shadow_punch_respects_protect, always(SHADOW_PUNCH, true));
 }
 
 fn lock(side: Side, setup: Move, first_hit: bool) -> Result<()> {

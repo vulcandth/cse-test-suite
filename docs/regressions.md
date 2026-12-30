@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**103 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 332 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**105 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 494 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 3,153 of 3,256 checks. Gen3 passed 3,293 of 3,625 checks.
-The tables below give the 435 failures in 41 groups.
+Core passed 3,995 of 4,100 checks. Gen3 passed 4,071 of 4,565 checks.
+The tables below give the 599 failures in 55 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/89ca2c4/docs/regressions.md) recorded 45 failures on Core and 192 on Gen3.
-Those checks still fail on the same revisions. The other 198 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/a0b7323/docs/regressions.md) recorded 103 failures on Core and 332 on Gen3.
+Those checks still fail on the same revisions. The other 164 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -59,6 +59,20 @@ The control tables show only tests that passed.
 | [Sky Uppercut against Fly](#sky-uppercut-against-fly) | 2 | Sky Uppercut misses an airborne target on Gen3. |
 | [Dive and Bounce on Gen3](#dive-and-bounce-on-gen3) | 14 | Mew remains vulnerable to ordinary attacks on the first turn. |
 | [Magnitude command dispatch on Gen3](#magnitude-command-dispatch-on-gen3) | 24 | Magnitude skips its power draw. Player and opponent attacks give different HP losses. |
+| [Maximum sleep duration on Gen3](#maximum-sleep-duration-on-gen3) | 24 | All six moves can block five or six actions. |
+| [Sleep turns spent using Snore or Sleep Talk](#sleep-turns-spent-using-snore-or-sleep-talk) | 4 | Gen3 keeps the reduced sleep count after a switch. |
+| [Sleep Talk selection on Gen3](#sleep-talk-selection-on-gen3) | 8 | Bounce and Focus Punch can be called. Depleted moves and Rest succeed. |
+| [Thaw timing on Gen3](#thaw-timing-on-gen3) | 6 | Natural thawing still uses the Core end-of-turn check. |
+| [Fire moves against a frozen target](#fire-moves-against-a-frozen-target) | 6 | Fire Spin, Overheat and Eruption leave the Gen3 target frozen. |
+| [Thawing on a miss or into Protect](#thawing-on-a-miss-or-into-protect) | 8 | Gen3 requires Flame Wheel and Sacred Fire to hit before the user thaws. |
+| [Attract and the opponent’s gender](#attract-and-the-opponents-gender) | 4 | Gen3 treats a female opponent with a variable gender ratio as male. |
+| [Status damage before a slower attack](#status-damage-before-a-slower-attack) | 6 | Burn and poison already lowered Gen3 HP when the slower hit arrived. |
+| [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 2 | A healthy Gen3 target becomes poisoned. |
+| [Fake Out on the first turn](#fake-out-on-the-first-turn) | 4 | The Gen3 target can act after a successful Fake Out. |
+| [Move flinches during sleep on Gen3](#move-flinches-during-sleep-on-gen3) | 6 | Headbutt cannot interrupt waking, Snore or Sleep Talk. |
+| [Thick Club during confusion on Core](#thick-club-during-confusion-on-core) | 2 | Cubone takes the same self-damage with and without Thick Club. |
+| [Gen3 confusion damage reads the wrong Attack](#gen3-confusion-damage-reads-the-wrong-attack) | 82 | Most self-hits deal 2 HP. A +6 boost gives different results on each side. |
+| [Focus Band and confusion on Gen3](#focus-band-and-confusion-on-gen3) | 2 | A lethal self-hit bypasses Focus Band. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -1195,6 +1209,409 @@ Use two [level 50 Mew](../tests/battles/moves/magnitude.rs) and one byte in each
 | Gen3. Change Magnitude to Earthquake. | Both sides dealt 46 HP. |
 | Core. Same seven power selections. | Both sides dealt 6, 15, 24, 32, 41, 50 and 68 HP. |
 | Core. Keep the same visibility inputs. | The command drew a magnitude once in each case. |
+
+## Maximum sleep duration on Gen3
+
+**Cause.** [Sleep induction](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L3544-L3637) keeps the low three bits, rejects 0 and 7, then adds one. The resulting counter spans 2–7, the ordinary Core range.
+
+**Possible correction.** Use counters from 2 through 5 in ordinary Gen3 battles. The last tick lets the sleeper act.
+
+In [the duration checks](../tests/battles/status/sleep.rs), Dodrio moves before Machop, so sleep starts with its full counter. Check the range before advancing through the blocked actions and wake turn. The maximum shown is a bound, not a prescribed random mapping. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Sing. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::sing_on_duration_roll_5::player --> <!-- observed 6, expected 5 --> |
+| Gen3. Opponent. Sing. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::sing_on_duration_roll_5::opponent --> <!-- observed 6, expected 5 --> |
+| Gen3. Player. Sing. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::sing_on_duration_roll_6::player --> <!-- observed 7, expected 5 --> |
+| Gen3. Opponent. Sing. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::sing_on_duration_roll_6::opponent --> <!-- observed 7, expected 5 --> |
+| Gen3. Player. Hypnosis. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::hypnosis_on_duration_roll_5::player --> <!-- observed 6, expected 5 --> |
+| Gen3. Opponent. Hypnosis. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::hypnosis_on_duration_roll_5::opponent --> <!-- observed 6, expected 5 --> |
+| Gen3. Player. Hypnosis. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::hypnosis_on_duration_roll_6::player --> <!-- observed 7, expected 5 --> |
+| Gen3. Opponent. Hypnosis. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::hypnosis_on_duration_roll_6::opponent --> <!-- observed 7, expected 5 --> |
+| Gen3. Player. Lovely Kiss. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::lovely_kiss_on_duration_roll_5::player --> <!-- observed 6, expected 5 --> |
+| Gen3. Opponent. Lovely Kiss. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::lovely_kiss_on_duration_roll_5::opponent --> <!-- observed 6, expected 5 --> |
+| Gen3. Player. Lovely Kiss. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::lovely_kiss_on_duration_roll_6::player --> <!-- observed 7, expected 5 --> |
+| Gen3. Opponent. Lovely Kiss. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::lovely_kiss_on_duration_roll_6::opponent --> <!-- observed 7, expected 5 --> |
+| Gen3. Player. Sleep Powder. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::sleep_powder_on_duration_roll_5::player --> <!-- observed 6, expected 5 --> |
+| Gen3. Opponent. Sleep Powder. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::sleep_powder_on_duration_roll_5::opponent --> <!-- observed 6, expected 5 --> |
+| Gen3. Player. Sleep Powder. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::sleep_powder_on_duration_roll_6::player --> <!-- observed 7, expected 5 --> |
+| Gen3. Opponent. Sleep Powder. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::sleep_powder_on_duration_roll_6::opponent --> <!-- observed 7, expected 5 --> |
+| Gen3. Player. Spore. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::spore_on_duration_roll_5::player --> <!-- observed 6, expected 5 --> |
+| Gen3. Opponent. Spore. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::spore_on_duration_roll_5::opponent --> <!-- observed 6, expected 5 --> |
+| Gen3. Player. Spore. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::spore_on_duration_roll_6::player --> <!-- observed 7, expected 5 --> |
+| Gen3. Opponent. Spore. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::spore_on_duration_roll_6::opponent --> <!-- observed 7, expected 5 --> |
+| Gen3. Player. GrassWhistle. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::grasswhistle_on_duration_roll_5::player --> <!-- observed 6, expected 5 --> |
+| Gen3. Opponent. GrassWhistle. Roll 5. | At most 5 ticks. | 6 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::grasswhistle_on_duration_roll_5::opponent --> <!-- observed 6, expected 5 --> |
+| Gen3. Player. GrassWhistle. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::grasswhistle_on_duration_roll_6::player --> <!-- observed 7, expected 5 --> |
+| Gen3. Opponent. GrassWhistle. Roll 6. | At most 5 ticks. | 7 ticks. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::grasswhistle_on_duration_roll_6::opponent --> <!-- observed 7, expected 5 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use byte 4 for each move. | 5 ticks, four blocked turns, then Swords Dance. |
+| Use byte 1. | 2 ticks, one blocked turn, then Swords Dance. |
+| Use the Core moves with bytes 5 and 6 on Core. | Both longer durations are valid and the wake turn matched. |
+
+## Sleep turns spent using Snore or Sleep Talk
+
+**Cause.** The [player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L104-L325) and [opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L361-L577) decrement sleep before checking the bypass list. [Switching out](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L5045-L5089) retains that reduced status with no adjustment for sleep-only moves.
+
+**Possible correction.** On Gen3 restore the sleep ticks spent using Snore or Sleep Talk when switching. Preserve ticks spent on ordinary blocked attempts.
+
+Give [Mew](../tests/battles/status/sleep.rs) four ticks of sleep. Spend one turn on the chosen move, switch to Eevee, then bring Mew back. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Snore before switching. | 4 ticks left. | 3 ticks left. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::switch_after_snore::player --> <!-- observed Sleep(3), expected Sleep(4) --> |
+| Gen3. Opponent. Snore before switching. | 4 ticks left. | 3 ticks left. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::switch_after_snore::opponent --> <!-- observed Sleep(3), expected Sleep(4) --> |
+| Gen3. Player. Sleep Talk before switching. | 4 ticks left. | 3 ticks left. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::switch_after_sleep_talk::player --> <!-- observed Sleep(3), expected Sleep(4) --> |
+| Gen3. Opponent. Sleep Talk before switching. | 4 ticks left. | 3 ticks left. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep::switch_after_sleep_talk::opponent --> <!-- observed Sleep(3), expected Sleep(4) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Select Splash before switching. | 3 ticks left. |
+| Switch out before trying a move with 3 ticks. | 3 ticks left. |
+| Same two moves on Core. | 3 ticks left. |
+
+## Sleep Talk selection on Gen3
+
+**Cause.** [The selection filter](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/sleep_talk.asm#L1-L138) accepts [Bounce](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L376) and [Focus Punch](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L302) as ordinary hits. It never checks the selected slot’s PP. [Rest](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5753-L5831) allows a fresh sleep count when HP is missing.
+
+**Possible correction.** Exclude Bounce and Focus Punch from the sample. Let the Gen3 selection fail on a zero-PP move or Rest while the caller is asleep.
+
+Try slot 2 before Swords Dance in the [filter cases](../tests/battles/status/sleep_talk.rs). The depleted case offers only one other move. In the [Rest case](../tests/battles/status/rest.rs) Eevee starts at 1 HP with three sleep ticks. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Bounce. | Attack stage 2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep_talk::bounce_is_skipped::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Bounce. | Attack stage 2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep_talk::bounce_is_skipped::opponent --> <!-- observed 0, expected 2 --> |
+| Gen3. Player. Focus Punch. | Attack stage 2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep_talk::focus_punch_is_skipped::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Focus Punch. | Attack stage 2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep_talk::focus_punch_is_skipped::opponent --> <!-- observed 0, expected 2 --> |
+| Gen3. Player. Swords Dance at zero PP. | Attack stage 0. | Attack stage 2. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep_talk::zero_pp_depends_on_generation::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Swords Dance at zero PP. | Attack stage 0. | Attack stage 2. | [Gen3 a7d64730][game-a7d64730] <!-- test status::sleep_talk::zero_pp_depends_on_generation::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Sleep Talk selects Rest. | 1 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::rest::sleep_talk_resets_rest_only_on_core::player --> <!-- observed 130, expected 1 --> |
+| Gen3. Opponent. Sleep Talk selects Rest. | 1 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::rest::sleep_talk_resets_rest_only_on_core::opponent --> <!-- observed 130, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Offer Dig or Dive in the same slot. | Swords Dance raised Attack by two stages. |
+| Use Swords Dance at one PP. | Attack rose by two stages and one PP remained. |
+| Choose Rest directly while asleep. | 1 HP. The sleep count fell by one. |
+| Use zero PP or Rest on Core. | Both calls succeeded as expected. |
+
+## Thaw timing on Gen3
+
+**Cause.** [The action check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L104-L325) blocks Swords Dance before [the end-of-turn routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L1527-L1585) compares the random byte with 25.
+
+**Possible correction.** On Gen3 check for a 20% thaw before the selected action. Allow that action and deduct PP if the user thaws.
+
+Choose [Swords Dance with a frozen Mew](../tests/battles/freeze.rs) against Snorlax using Splash. Both 25 and 49 are inside the Gen3 thaw range. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Thaw roll 25. | Healthy. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test freeze::first_core_failure::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Thaw roll 25. | Healthy. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test freeze::first_core_failure::opponent --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Player. Thaw roll 49. | Healthy. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test freeze::inside_the_gen3_thaw_range::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Thaw roll 49. | Healthy. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test freeze::inside_the_gen3_thaw_range::opponent --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Player. Thaw roll 0. | Attack stage 2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test freeze::thaw_allows_an_immediate_action_only_in_gen3::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Thaw roll 0. | Attack stage 2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test freeze::thaw_allows_an_immediate_action_only_in_gen3::opponent --> <!-- observed 0, expected 2 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Roll 24. | Healthy at the end of the turn. |
+| Roll 52. | Frozen at the end of the turn. |
+| Roll 255. | No action or PP loss. |
+| Roll 0 on Core. | Thawed after losing the action. |
+
+## Fire moves against a frozen target
+
+**Cause.** Gen3 checks for thawing in [the burn command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L3881-L3916). Fire Spin uses the trapping script. [Eruption](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L320) and [Overheat](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L351) use a plain hit.
+
+**Possible correction.** Test the type and actual hit when thawing Gen3 targets. Keep the Generation III exception for Fire-type Hidden Power.
+
+Use [a level 35 Mew](../tests/battles/status/thaw.rs) against frozen Snorlax. Inspect status immediately after the first action, before Snorlax’s turn. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Fire Spin. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::fire_spin_against_a_frozen_target::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Fire Spin. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::fire_spin_against_a_frozen_target::opponent --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Player. Overheat. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::overheat_against_a_frozen_target::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Overheat. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::overheat_against_a_frozen_target::opponent --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Player. Eruption. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::eruption_against_a_frozen_target::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Eruption. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::eruption_against_a_frozen_target::opponent --> <!-- observed Freeze, expected Healthy --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Fire Blast, Ember or Flamethrower. | Snorlax thawed and used Splash. |
+| Use Water Gun or Tackle. | Snorlax stayed frozen and kept its PP. |
+| Use Fire Spin on Core. | Snorlax stayed frozen under the earlier rule. |
+
+## Thawing on a miss or into Protect
+
+**Cause.** The [Flame Wheel script](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/effects.asm#L1461-L1481) and [Sacred Fire script](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/effects.asm#L1672-L1692) reach [the user thaw](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5974-L6018) only after the hit and failure checks.
+
+**Rule to confirm.** Check the Gen3 timing of the self-thaw. The Japanese Sacred Fire notes explicitly cover a missed or protected hit. Retain that expectation pending a matching cartridge test. Core uses the generation-specific GSC rule.
+
+A frozen Mew uses [either move](../tests/battles/status/thaw.rs) against Protect or at −1 accuracy with roll 255. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Flame Wheel, miss. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::flame_wheel_miss_thaws_only_on_gen3::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Flame Wheel, miss. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::flame_wheel_miss_thaws_only_on_gen3::opponent --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Player. Flame Wheel, Protect. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::frozen_user_chooses_flame_wheel_against_protect::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Flame Wheel, Protect. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::frozen_user_chooses_flame_wheel_against_protect::opponent --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Player. Sacred Fire, miss. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::sacred_fire_miss_thaws_only_on_gen3::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Sacred Fire, miss. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::sacred_fire_miss_thaws_only_on_gen3::opponent --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Player. Sacred Fire, Protect. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::frozen_user_chooses_sacred_fire_against_protect::player --> <!-- observed Freeze, expected Healthy --> |
+| Gen3. Opponent. Sacred Fire, Protect. | Thawed. | Frozen. | [Gen3 a7d64730][game-a7d64730] <!-- test status::thaw::frozen_user_chooses_sacred_fire_against_protect::opponent --> <!-- observed Freeze, expected Healthy --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the accuracy roll to 0. | Mew thawed and hit. |
+| Change Protect to Splash. | Mew thawed and hit. |
+| Use Ember against Splash. | Mew stayed frozen. |
+
+## Attract and the opponent’s gender
+
+**Cause.** After the [personality conversion](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/8e6e644374f1b3114e2f47c432f4c1245dc9a46d), [Attract](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/attract.asm#L23-L78) copies the opponent’s four IV bytes to a temporary record. [The gender routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/mon_stats.asm#L124-L225) uses the separate gender byte. That byte was not copied and is zero in this fixture.
+
+**Possible correction.** Supply the opponent’s gender to the temporary record as well as its IVs. Use the saved personality if the opponent has transformed.
+
+Pair [Raichu as the target with Pikachu as the user](../tests/battles/status/attraction.rs). The named side is the target. Compare fixed-gender species and verify the gender bits on both sides before and after Attract. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Female opponent target and male user. | Attracted. | Unaffected. | [Gen3 a7d64730][game-a7d64730] <!-- test status::attraction::attract_works_on_a_female::opponent --> <!-- observed false, expected true --> |
+| Gen3. Male player target and female user. | Attracted. | Unaffected. | [Gen3 a7d64730][game-a7d64730] <!-- test status::attraction::attract_works_on_a_male::player --> <!-- observed false, expected true --> |
+| Gen3. Female player target and female user. | Unaffected. | Attracted. | [Gen3 a7d64730][game-a7d64730] <!-- test status::attraction::two_females_cannot_attract::player --> <!-- observed true, expected false --> |
+| Gen3. Female opponent target and female user. | Unaffected. | Attracted. | [Gen3 a7d64730][game-a7d64730] <!-- test status::attraction::two_females_cannot_attract::opponent --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use a male opponent. | Opposite genders succeeded and two males failed. |
+| Use fixed-gender Nidoran and evolutions. | All four pairings matched. |
+| Read the party and active records around Attract. | Both preserved the supplied gender. |
+
+## Status damage before a slower attack
+
+**Cause.** Gen3 processes [status damage](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L992-L1126) immediately after each action, as on Core.
+
+**Possible correction.** On Gen3 schedule burn and poison damage after both actions. Keep the separate per-turn Toxic increase.
+
+Let [Mew use Splash before Snorlax uses Tackle](../tests/battles/status/damage.rs). Record HP at the hit before damage is subtracted. Mew has 175 maximum HP. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Burn. | 175 HP before Tackle. | 154 HP before Tackle. | [Gen3 a7d64730][game-a7d64730] <!-- test status::damage::burn_and_a_slower_attack::player --> <!-- observed 154, expected 175 --> |
+| Gen3. Opponent. Burn. | 175 HP before Tackle. | 154 HP before Tackle. | [Gen3 a7d64730][game-a7d64730] <!-- test status::damage::burn_and_a_slower_attack::opponent --> <!-- observed 154, expected 175 --> |
+| Gen3. Player. Poison. | 175 HP before Tackle. | 154 HP before Tackle. | [Gen3 a7d64730][game-a7d64730] <!-- test status::damage::poison_and_a_slower_attack::player --> <!-- observed 154, expected 175 --> |
+| Gen3. Opponent. Poison. | 175 HP before Tackle. | 154 HP before Tackle. | [Gen3 a7d64730][game-a7d64730] <!-- test status::damage::poison_and_a_slower_attack::opponent --> <!-- observed 154, expected 175 --> |
+| Gen3. Player. Toxic. | 175 HP before Tackle. | 165 HP before Tackle. | [Gen3 a7d64730][game-a7d64730] <!-- test status::damage::toxic_and_a_slower_attack::player --> <!-- observed 165, expected 175 --> |
+| Gen3. Opponent. Toxic. | 175 HP before Tackle. | 165 HP before Tackle. | [Gen3 a7d64730][game-a7d64730] <!-- test status::damage::toxic_and_a_slower_attack::opponent --> <!-- observed 165, expected 175 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove the condition. | 175 HP before Tackle. |
+| Use Splash on both sides for four turns. | The losses were 21 each for burn and poison, and 10, 20, 30 and 40 for Toxic. |
+| Keep the condition on Core. | 154 HP for burn and poison, 165 for Toxic. |
+
+## Will-O-Wisp inflicts poison
+
+**Cause.** The [move record](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L299) still selects [the poison script](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L3671-L3771). Its comment names a burn effect.
+
+**Possible correction.** Use a direct burn effect with the appropriate Fire immunity and existing-status checks.
+
+Use [Will-O-Wisp](../tests/battles/status/existing.rs) after a level 80 Eevee uses Splash. The attacker is level 10. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Healthy Eevee. | Burn. | Poison. | [Gen3 a7d64730][game-a7d64730] <!-- test status::existing::will_o_wisp_on_a_healthy_target::player --> <!-- observed Poison, expected Burn --> |
+| Gen3. Opponent. Healthy Eevee. | Burn. | Poison. | [Gen3 a7d64730][game-a7d64730] <!-- test status::existing::will_o_wisp_on_a_healthy_target::opponent --> <!-- observed Poison, expected Burn --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Ember with the secondary effect forced. | Eevee was burned. |
+| Use PoisonPowder. | Eevee was poisoned. |
+| Keep Will-O-Wisp but start burned. | The existing burn stayed. |
+
+## Fake Out on the first turn
+
+**Cause.** [Fake Out](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L290) has a 100% secondary chance but uses a normal hit with no flinch command.
+
+**Possible correction.** Apply a first-turn flinch on a successful eligible hit. Check the priority entry separately.
+
+Have [Mew attack Slowbro](../tests/battles/status/flinch.rs) before Swords Dance. This attacker is naturally faster, isolating flinching from the priority discrepancy. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Roll 0. | Attack stage 0. | Attack stage 2. | [Gen3 a7d64730][game-a7d64730] <!-- test status::flinch::fake_out_flinches_on_entry::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Roll 0. | Attack stage 0. | Attack stage 2. | [Gen3 a7d64730][game-a7d64730] <!-- test status::flinch::fake_out_flinches_on_entry::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Roll 255. | Attack stage 0. | Attack stage 2. | [Gen3 a7d64730][game-a7d64730] <!-- test status::flinch::fake_out_flinches_on_a_high_roll::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Roll 255. | Attack stage 0. | Attack stage 2. | [Gen3 a7d64730][game-a7d64730] <!-- test status::flinch::fake_out_flinches_on_a_high_roll::opponent --> <!-- observed 2, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Tackle on roll 0. | Slowbro acted and reached +2. |
+| Use Headbutt below its flinch threshold. | Slowbro stayed at 0 and kept its PP. |
+
+## Move flinches during sleep on Gen3
+
+**Cause.** [The move flinch check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5262-L5279) rejects a sleeping target before it has a chance to wake or to use a sleep-only move. [King’s Rock](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5297-L5324) has no such restriction.
+
+**Possible correction.** On Gen3 let a successful move flinch interrupt a legal action after the sleep countdown.
+
+Use a faster Raichu against [a sleeping Eevee](../tests/battles/status/order.rs). Force the successful effect with byte 0 and check for a flinch message. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Waking into Swords Dance. | Flinched. | No flinch. | [Gen3 a7d64730][game-a7d64730] <!-- test status::order::headbutt_on_0_with_the_wake_turn::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Waking into Swords Dance. | Flinched. | No flinch. | [Gen3 a7d64730][game-a7d64730] <!-- test status::order::headbutt_on_0_with_the_wake_turn::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Snore. | Flinched. | No flinch. | [Gen3 a7d64730][game-a7d64730] <!-- test status::order::headbutt_against_snore_on_0::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Snore. | Flinched. | No flinch. | [Gen3 a7d64730][game-a7d64730] <!-- test status::order::headbutt_against_snore_on_0::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Sleep Talk. | Flinched. | No flinch. | [Gen3 a7d64730][game-a7d64730] <!-- test status::order::headbutt_against_sleep_talk_on_0::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Sleep Talk. | Flinched. | No flinch. | [Gen3 a7d64730][game-a7d64730] <!-- test status::order::headbutt_against_sleep_talk_on_0::opponent --> <!-- observed false, expected true --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Headbutt on byte 255. | The action succeeded in each case. |
+| Use a healthy target for Headbutt on byte 0. | The target flinched. |
+| Use Tackle with King’s Rock on byte 0. | The target flinched in all three scenarios. |
+
+## Thick Club during confusion on Core
+
+**Cause.** [The self-hit setup](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2947-L2984) reads Cubone’s Attack directly. It bypasses the species item adjustment used by [ordinary damage](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2593-L2674).
+
+**Rule to confirm.** Confirm whether [the CSE fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/37251ba807a5321c81c210d95d2f16562892932a) is meant to exclude stat-changing items as well as type items. The current expectation doubles Cubone’s Attack as described in the confusion article.
+
+Give [level 50 Cubone](../tests/battles/status/self_damage.rs) Thick Club and choose Splash while confused. Base Attack is 70 and Defense is 115 in this battle. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player. Cubone holds Thick Club. | Lose 23 HP. | Lost 12 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test status::self_damage::thick_club_boosts_cubones_attack::player --> <!-- observed 12, expected 23 --> |
+| Core. Opponent. Cubone holds Thick Club. | Lose 23 HP. | Lost 12 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test status::self_damage::thick_club_boosts_cubones_attack::opponent --> <!-- observed 12, expected 23 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove Thick Club. | Lost 12 HP. |
+| Keep the item and use confusion roll 128. | No self-damage. |
+
+## Gen3 confusion damage reads the wrong Attack
+
+**Cause.** The [pointer change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/fd38888a9f26bce1bc3e5ca0d22542fb05f1b380) writes H before [the self-hit setup](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2851-L2888) has read the low byte through HL. For Attack below 256 the second read goes to `0045` or `0024`, both zero in this build. At Attack 480 it goes to `0145` or `0124`. The bytes 49 and 187 yield Attack 305 and 443, explaining the 46 and 66 HP results.
+
+**Possible correction.** Read the low byte before replacing H. Then check Gen3 variation, Reflect and the species item separately. The bad address masks those distinctions.
+
+Set up [Confuse Ray](../tests/battles/status/self_damage.rs) after Splash or a screen, then force a self-hit. At level 50, equal stats and maximum variation give `floor(22 × 40 / 50) + 2 = 19`. Check the first action before poison or burn residuals. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Neutral stages. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::neutral_stages::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Neutral stages. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::neutral_stages::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew with Attack +2. | Lose 37 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_2_attack::player --> <!-- observed 2, expected 37 --> |
+| Gen3. Opponent. Mew with Attack +2. | Lose 37 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_2_attack::opponent --> <!-- observed 2, expected 37 --> |
+| Gen3. Player. Mew with Attack −2. | Lose 10 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_2_attack::player --> <!-- observed 2, expected 10 --> |
+| Gen3. Opponent. Mew with Attack −2. | Lose 10 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_2_attack::opponent --> <!-- observed 2, expected 10 --> |
+| Gen3. Player. Mew with Attack +6. | Lose 72 HP. | Lost 46 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_6_attack::player --> <!-- observed 46, expected 72 --> |
+| Gen3. Opponent. Mew with Attack +6. | Lose 72 HP. | Lost 66 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_6_attack::opponent --> <!-- observed 66, expected 72 --> |
+| Gen3. Player. Mew with Attack −6. | Lose 6 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_6_attack::player --> <!-- observed 2, expected 6 --> |
+| Gen3. Opponent. Mew with Attack −6. | Lose 6 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_6_attack::opponent --> <!-- observed 2, expected 6 --> |
+| Gen3. Player. Mew with Defense +2. | Lose 10 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_2_defense::player --> <!-- observed 2, expected 10 --> |
+| Gen3. Opponent. Mew with Defense +2. | Lose 10 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_2_defense::opponent --> <!-- observed 2, expected 10 --> |
+| Gen3. Player. Mew with Defense −2. | Lose 37 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_2_defense::player --> <!-- observed 2, expected 37 --> |
+| Gen3. Opponent. Mew with Defense −2. | Lose 37 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_2_defense::opponent --> <!-- observed 2, expected 37 --> |
+| Gen3. Player. Mew with Defense +6. | Lose 6 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_6_defense::player --> <!-- observed 2, expected 6 --> |
+| Gen3. Opponent. Mew with Defense +6. | Lose 6 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_6_defense::opponent --> <!-- observed 2, expected 6 --> |
+| Gen3. Player. Mew with Defense −6. | Lose 72 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_6_defense::player --> <!-- observed 2, expected 72 --> |
+| Gen3. Opponent. Mew with Defense −6. | Lose 72 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_6_defense::opponent --> <!-- observed 2, expected 72 --> |
+| Gen3. Player. Mew with Special Attack +2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_2_special_attack::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew with Special Attack +2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_2_special_attack::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew with Special Attack −2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_2_special_attack::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew with Special Attack −2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_2_special_attack::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew with Special Attack +6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_6_special_attack::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew with Special Attack +6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_6_special_attack::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew with Special Attack −6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_6_special_attack::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew with Special Attack −6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_6_special_attack::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew with Special Defense +2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_2_special_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew with Special Defense +2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_2_special_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew with Special Defense −2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_2_special_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew with Special Defense −2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_2_special_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew with Special Defense +6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_6_special_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew with Special Defense +6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::plus_6_special_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew with Special Defense −6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_6_special_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew with Special Defense −6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::minus_6_special_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Snorlax with Attack +2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_plus_2_attack::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Snorlax with Attack +2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_plus_2_attack::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Snorlax with Attack −2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_minus_2_attack::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Snorlax with Attack −2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_minus_2_attack::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Snorlax with Attack +6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_plus_6_attack::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Snorlax with Attack +6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_plus_6_attack::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Snorlax with Attack −6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_minus_6_attack::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Snorlax with Attack −6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_minus_6_attack::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Snorlax with Defense +2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_plus_2_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Snorlax with Defense +2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_plus_2_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Snorlax with Defense −2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_minus_2_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Snorlax with Defense −2. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_minus_2_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Snorlax with Defense +6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_plus_6_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Snorlax with Defense +6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_plus_6_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Snorlax with Defense −6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_minus_6_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Snorlax with Defense −6. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::other_member_minus_6_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Burn. | Lose 10 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::burn_reduces_self_damage::player --> <!-- observed 2, expected 10 --> |
+| Gen3. Opponent. Burn. | Lose 10 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::burn_reduces_self_damage::opponent --> <!-- observed 2, expected 10 --> |
+| Gen3. Player. Poison. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::poison_damage_is_separate::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Poison. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::poison_damage_is_separate::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Mew chooses Psychic. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::no_psychic_type_bonus::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Mew chooses Psychic. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::no_psychic_type_bonus::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Tauros chooses Tackle. | Lose 20 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::no_normal_type_bonus::player --> <!-- observed 2, expected 20 --> |
+| Gen3. Opponent. Tauros chooses Tackle. | Lose 20 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::no_normal_type_bonus::opponent --> <!-- observed 2, expected 20 --> |
+| Gen3. Player. Low damage roll. | Lose 16 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::low_damage_roll_applies_only_on_gen3::player --> <!-- observed 2, expected 16 --> |
+| Gen3. Opponent. Low damage roll. | Lose 16 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::low_damage_roll_applies_only_on_gen3::opponent --> <!-- observed 2, expected 16 --> |
+| Gen3. Player. Maximum damage roll. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::maximum_damage_roll::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Maximum damage roll. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::maximum_damage_roll::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Explosion. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::explosion_preserves_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Explosion. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::explosion_preserves_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Selfdestruct. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::selfdestruct_preserves_defense::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Selfdestruct. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::selfdestruct_preserves_defense::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Tackle with Pink Bow. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::pink_bow_cannot_boost_a_normal_choice::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Tackle with Pink Bow. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::pink_bow_cannot_boost_a_normal_choice::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Tackle without Pink Bow. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::ordinary_normal_choice::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Tackle without Pink Bow. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::ordinary_normal_choice::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Water Gun with Mystic Water. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::mystic_water_cannot_boost_a_water_choice::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Water Gun with Mystic Water. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::mystic_water_cannot_boost_a_water_choice::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Water Gun without Mystic Water. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::ordinary_water_choice::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Water Gun without Mystic Water. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::ordinary_water_choice::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Cubone without Thick Club. | Lose 12 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::cubone_without_a_club::player --> <!-- observed 2, expected 12 --> |
+| Gen3. Opponent. Cubone without Thick Club. | Lose 12 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::cubone_without_a_club::opponent --> <!-- observed 2, expected 12 --> |
+| Gen3. Player. Cubone with Thick Club. | Lose 23 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::thick_club_boosts_cubones_attack::player --> <!-- observed 2, expected 23 --> |
+| Gen3. Opponent. Cubone with Thick Club. | Lose 23 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::thick_club_boosts_cubones_attack::opponent --> <!-- observed 2, expected 23 --> |
+| Gen3. Player. Reflect. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::reflect_reduces_self_damage_only_on_core::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Reflect. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::reflect_reduces_self_damage_only_on_core::opponent --> <!-- observed 2, expected 19 --> |
+| Gen3. Player. Light Screen. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::light_screen_allows_self_damage::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Light Screen. | Lose 19 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test status::self_damage::light_screen_allows_self_damage::opponent --> <!-- observed 2, expected 19 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change only the self-hit roll to 128. | No self-damage with neutral stages, ±2 Attack or Defense, Reflect or Light Screen. |
+| Roll 128 on Cubone or Tauros. | Neither lost HP. |
+| Same neutral hit on Core. | Mew lost 19 HP. |
+| Same +6 Attack on Core. | Mew lost 72 HP on either side. |
+
+## Focus Band and confusion on Gen3
+
+**Cause.** The [player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L597-L621) and [opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L361-L577) use direct HP subtraction, bypassing the Focus Band check in [ordinary damage](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2116-L2205).
+
+**Possible correction.** Check Focus Band on lethal confusion damage in Gen3. Preserve the Generation II exclusion on Core.
+
+Give [a 2 HP Mew](../tests/battles/status/survival.rs) Focus Band and force a self-hit. Even the current 2 HP self-hit is lethal. Supply byte 0 for survival. [Status sources](sources.md#status-conditions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Roll 0. | 1 HP left. | 0 HP left. | [Gen3 a7d64730][game-a7d64730] <!-- test status::survival::band_stops_confusion_only_on_gen3::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Roll 0. | 1 HP left. | 0 HP left. | [Gen3 a7d64730][game-a7d64730] <!-- test status::survival::band_stops_confusion_only_on_gen3::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change to roll 255. | Mew fainted. |
+| Remove Focus Band. | Mew fainted. |
+| Replace the self-hit with Dragon Rage. | Mew survived on roll 0 with 1 HP. |
 
 ## Repeat the checks
 
