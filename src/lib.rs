@@ -12,6 +12,7 @@ mod messages;
 mod rom;
 mod setup;
 mod state;
+mod storage;
 mod team;
 mod turn;
 
@@ -21,18 +22,19 @@ pub use emulator::Emulator;
 pub use messages::Messages;
 pub use rom::{Rom, Symbol};
 pub use state::{Active, Member, Outcome, SIDES, Side, Stat, State, Weather};
+pub use storage::BoxedMon;
 pub use team::{Mon, Status, Team, egg, mon};
 pub use turn::{
-    AccuracyCheck, Action, AfterBattle, Capture, EscapeCheck, Evolution, FightMenu, Hit, MoveOrder,
-    MoveRestriction, RandomCheck, ShakeCheck, Survival, Turn, switch,
+    AccuracyCheck, Action, AfterBattle, Capture, Entry, EscapeCheck, Evolution, FightMenu, Hit,
+    MoveOrder, MoveRestriction, RandomCheck, ShakeCheck, Survival, Turn, switch,
 };
 
 pub mod prelude {
     pub use crate::{
         AccuracyCheck, Action,
         Action::{Auto, Continue, Run},
-        Active, AfterBattle, BattleStyle, Capture, EscapeCheck, Evolution, FightMenu, Hit, Item,
-        ItemUse, Member, Messages, Mon, Move, MoveOrder, MoveRestriction, Nature, Outcome,
+        Active, AfterBattle, BattleStyle, Capture, Entry, EscapeCheck, Evolution, FightMenu, Hit,
+        Item, ItemUse, Member, Messages, Mon, Move, MoveOrder, MoveRestriction, Nature, Outcome,
         RandomCheck, Result, ShakeCheck, Side,
         Side::{Opponent, Player},
         Species, Stat,

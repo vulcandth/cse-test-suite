@@ -5,6 +5,7 @@ use crate::support::{
 
 use item::{BERRY, EVERSTONE, FLOWER_MAIL, LEFTOVERS, METAL_COAT, NO_ITEM, PINK_BOW};
 
+mod capture;
 mod retention;
 mod substitute;
 mod thief;

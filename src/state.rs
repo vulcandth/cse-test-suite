@@ -97,6 +97,7 @@ pub struct Member {
     pub sp_defense: u16,
     pub status: Status,
     pub moves: [Move; 4],
+    pub happiness: u8,
     pub remaining_pp: [u8; 4],
     pub pp_up_counts: [u8; 4],
 }
@@ -134,6 +135,7 @@ impl Member {
             sp_defense: word("SpclDef")?,
             status: Status::decode(byte("Status")?)?,
             moves,
+            happiness: byte("Happiness")?,
             remaining_pp: pp.map(|byte| byte & 0x3f),
             pp_up_counts: pp.map(|byte| byte >> 6),
         })

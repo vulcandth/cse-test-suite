@@ -13,6 +13,7 @@ fn payment(side: Side, level: u8) -> u32 {
         _ => unreachable!(),
     }
 }
+mod capture;
 mod coins;
 mod reward;
 mod wallet;

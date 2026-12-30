@@ -1,14 +1,13 @@
 # Separate regression tests
 
-**228 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,553 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**238 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,634 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 11,111 of 11,339 checks. Gen3 passed 12,100 of 13,653 checks.
-The tables below give the 1,781 failures in 147 groups.
+Core passed 11,594 of 11,832 checks. Gen3 passed 12,637 of 14,271 checks.
+The tables below give the 1,872 failures in 150 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/1e77971/docs/regressions.md) recorded 228 failures on Core and 1447 on Gen3.
-All 228 Core failures and 1,443 previous Gen3 failures still reproduce. The new capture tests add 110 Gen3 failures.
-The four previous Gen3 Attract failures came from a harness shortcut. The [battle menu](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L4773-L4791) calls [DrawEnemyHUD](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L4620-L4668) through the HUD update. Restoring that path supplies the missing gender byte. All four [unchanged assertions](../tests/battles/status/attraction.rs) now pass.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/d0ac6ac/docs/regressions.md) recorded 228 failures on Core and 1553 on Gen3.
+Those checks still fail on the same revisions. The other 91 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -21,7 +20,7 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | Test group | Failed checks | Difference on the reference game |
 | --- | ---: | --- |
 | [Flail and Reversal with more than 255 HP](#flail-and-reversal-with-more-than-255-hp) | 12 | Gen3 changes to a lower power one HP early at three limits. |
-| [Link and Battle Tower opponent data](#link-and-battle-tower-opponent-data) | 2 | Gen3 reads the opponent's caught location as its level and shifts the following fields. |
+| [Link and Battle Tower opponent data](#link-and-battle-tower-opponent-data) | 26 | Gen3 reads the opponent's caught location as its level and shifts the following fields. |
 | [Stockpile PP and the power of Dive and Leaf Blade](#stockpile-pp-and-the-power-of-dive-and-leaf-blade) | 7 | Gen3 uses later values for all three moves. |
 | [Bounce attacks on the first turn](#bounce-attacks-on-the-first-turn) | 5 | Gen3 deals damage during the turn that should only charge Bounce. |
 | [Minimum roll at 67 damage](#minimum-roll-at-67-damage) | 2 | Two Gen3 attacks deal one more HP of damage at the lowest roll. |
@@ -120,10 +119,10 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Doom Desire attack turn](#doom-desire-attack-turn) | 4 | Gen3 applies all 54 HP immediately. |
 | [Weather, Leftovers, Leech Seed and status damage](#weather-leftovers-leech-seed-and-status-damage) | 20 | Gen3 uses the Generation II order. The wrong effect can take the last HP. |
 | [Future Sight relative to weather and Leftovers](#future-sight-relative-to-weather-and-leftovers) | 6 | Gen3 takes the delayed hit before the weather tick or item recovery. |
-| [Opposing Thief and Covet in ordinary battles](#opposing-thief-and-covet-in-ordinary-battles) | 53 | Gen3 lets opponents steal the player’s items. |
-| [Trick exchanges and received items](#trick-exchanges-and-received-items) | 29 | Trick spends PP without transferring either item. |
+| [Opposing Thief and Covet in ordinary battles](#opposing-thief-and-covet-in-ordinary-battles) | 61 | Gen3 lets opponents steal the player’s items. |
+| [Trick exchanges and received items](#trick-exchanges-and-received-items) | 41 | Trick spends PP without transferring either item. |
 | [Recycle after a held item is consumed](#recycle-after-a-held-item-is-consumed) | 16 | Recycle leaves the position empty. |
-| [Knock Off and held effects](#knock-off-and-held-effects) | 14 | Knock Off deals damage but leaves items usable. |
+| [Knock Off and held effects](#knock-off-and-held-effects) | 16 | Knock Off deals damage but leaves items usable. |
 | [Thick Club and Light Ball below the stat cap](#thick-club-and-light-ball-below-the-stat-cap) | 68 | A doubled stat can jump to 999 while still below the limit. |
 | [Thick Club and Light Ball after Transform](#thick-club-and-light-ball-after-transform) | 12 | Gen3 uses the original species for the damage bonus. |
 | [Transform on the first turn of Dive](#transform-on-the-first-turn-of-dive) | 2 | Transform copies a target that is underwater. |
@@ -167,6 +166,9 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Timer Ball in long battles](#timer-ball-in-long-battles) | 30 | The bonus drops below its maximum in three ranges, including after the turn counter stops increasing. |
 | [One HP left with a large maximum](#one-hp-left-with-a-large-maximum) | 4 | The Gen3 rate can reach the full species rate and let a borderline roll catch. |
 | [Catch rates for Raticate and the two Hoenn legends](#catch-rates-for-raticate-and-the-two-hoenn-legends) | 12 | Raticate uses its earlier rate, while Kyogre and Groudon use a later rate. |
+| [Seeing opponents in the Tower and Colosseum](#seeing-opponents-in-the-tower-and-colosseum) | 20 | Both builds register opponents in battles excluded from the Pokédex. |
+| [Pay Day after a capture](#pay-day-after-a-capture) | 20 | Gen3 collects scattered coins when the player catches the opponent. |
+| [Capturing a transformed Pokémon](#capturing-a-transformed-pokémon) | 5 | Gen3 refills spent PP when a transformed target joins the party. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -216,15 +218,42 @@ Multiply current HP by 48 and divide by maximum HP. Discard the fraction.
 
 The [party tests](../tests/battles/link/party.rs) compare copies of one party record with caught location 12 and happiness 70. The species and happiness survive on both sides. These checks begin after party selection or transfer. They do not exercise a serial connection.
 
+The [room checks](../tests/battles/link/opening.rs) use the game’s sampler and `ReadBTTrainerParty` to build real teams, then run `DoBattle` to the start of the first turn. Each level is the room limit. Stats are Attack, Defense, Speed, Special Attack and Special Defense, in order. The shifted status can further penalize Attack or Speed. See the [level 50 lineup](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/battle_tower/parties.asm#L1950-L2018). The game loads Kingdra with 179 HP, then sends it out with zero. All 36 room checks and all four party checks passed with the symbolic skip in a temporary build.
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Link battle. Opponent enters the field. | Level 43, healthy, 61 of 120 HP. | Level 12, status byte 43, 0 of 15,616 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::party::link_entry_keeps_level_status_and_hp::opponent --> <!-- observed (12, 43, 0, 15616), expected (43, 0, 61, 120) --> |
 | Battle Tower. Opponent enters the field. | Level 43, healthy, 61 of 120 HP. | Level 12, status byte 43, 0 of 15,616 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::party::tower_entry_keeps_level_status_and_hp::opponent --> <!-- observed (12, 43, 0, 15616), expected (43, 0, 61, 120) --> |
+| Room 10, lead Jolteon. | Level 10, healthy, 41 of 41 HP. | Level 0, status byte 10, 0 of 10,496 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_10_health --> <!-- observed (0, 10, 0, 10496), expected (10, 0, 41, 41) --> |
+| Room 10, lead Jolteon. | Stats `[25, 24, 37, 34, 31]`. | Stats `[10496, 6400, 6144, 9472, 8704]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_10_stats --> <!-- observed [10496, 6400, 6144, 9472, 8704], expected [25, 24, 37, 34, 31] --> |
+| Room 20, lead Umbreon. | Level 20, healthy, 81 of 81 HP. | Level 0, status byte 20, 0 of 20,736 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_20_health --> <!-- observed (0, 20, 0, 20736), expected (20, 0, 81, 81) --> |
+| Room 20, lead Umbreon. | Stats `[46, 66, 46, 44, 72]`. | Stats `[10368, 11776, 16896, 11776, 11264]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_20_stats --> <!-- observed [10368, 11776, 16896, 11776, 11264], expected [46, 66, 46, 44, 72] --> |
+| Room 30, lead Jolteon. | Level 30, healthy, 103 of 103 HP. | Level 0, status byte 30, 0 of 26,368 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_30_health --> <!-- observed (0, 30, 0, 26368), expected (30, 0, 103, 103) --> |
+| Room 30, lead Jolteon. | Stats `[68, 64, 107, 96, 87]`. | Stats `[13184, 17408, 16384, 27392, 24576]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_30_stats --> <!-- observed [13184, 17408, 16384, 27392, 24576], expected [68, 64, 107, 96, 87] --> |
+| Room 40, lead Tauros. | Level 40, healthy, 143 of 143 HP. | Level 0, status byte 40, 0 of 36,608 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_40_health --> <!-- observed (0, 40, 0, 36608), expected (40, 0, 143, 143) --> |
+| Room 40, lead Tauros. | Stats `[119, 113, 127, 70, 94]`. | Stats `[36608, 30464, 28928, 32512, 17920]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_40_stats --> <!-- observed [36608, 30464, 28928, 32512, 17920], expected [119, 113, 127, 70, 94] --> |
+| Room 50, lead Kingdra. | Level 50, healthy, 179 of 179 HP. | Level 0, status byte 50, 0 of 45,824 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_50_health --> <!-- observed (0, 50, 0, 45824), expected (50, 0, 179, 179) --> |
+| Room 50, lead Kingdra. | Stats `[142, 143, 132, 144, 144]`. | Stats `[22912, 36352, 36608, 33792, 36864]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_50_stats --> <!-- observed [22912, 36352, 36608, 33792, 36864], expected [142, 143, 132, 144, 144] --> |
+| Room 50, switch Houndoom. | Level 50, healthy, 178 of 178 HP. | Level 0, status byte 50, 0 of 45,568 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_50_slot_2_health --> <!-- observed (0, 50, 0, 45568), expected (50, 0, 178, 178) --> |
+| Room 50, switch Houndoom. | Stats `[135, 98, 145, 157, 127]`. | Stats `[22784, 34560, 25088, 37120, 40192]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_50_slot_2_stats --> <!-- observed [22784, 34560, 25088, 37120, 40192], expected [135, 98, 145, 157, 127] --> |
+| Room 50, replacement Shuckle. | Level 50, healthy, 123 of 123 HP. | Level 0, status byte 50, 0 of 31,488 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_50_slot_3_health --> <!-- observed (0, 50, 0, 31488), expected (50, 0, 123, 123) --> |
+| Room 50, replacement Shuckle. | Stats `[60, 278, 52, 59, 279]`. | Stats `[15744, 15361, 5632, 13312, 15105]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_50_slot_3_stats --> <!-- observed [15744, 15361, 5632, 13312, 15105], expected [60, 278, 52, 59, 279] --> |
+| Room 60, lead Kingdra. | Level 60, healthy, 211 of 211 HP. | Level 0, status byte 60, 0 of 54,016 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_60_health --> <!-- observed (0, 60, 0, 54016), expected (60, 0, 211, 211) --> |
+| Room 60, lead Kingdra. | Stats `[169, 167, 161, 172, 172]`. | Stats `[27008, 43264, 42752, 41216, 44032]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_60_stats --> <!-- observed [27008, 43264, 42752, 41216, 44032], expected [169, 167, 161, 172, 172] --> |
+| Room 70, lead Jolteon. | Level 70, healthy, 231 of 231 HP. | Level 0, status byte 70, 0 of 59,136 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_70_health --> <!-- observed (0, 70, 0, 59136), expected (70, 0, 231, 231) --> |
+| Room 70, lead Jolteon. | Stats `[158, 145, 245, 222, 201]`. | Stats `[59136, 40448, 9280, 62720, 56832]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_70_stats --> <!-- observed [59136, 40448, 9280, 62720, 56832], expected [158, 145, 245, 222, 201] --> |
+| Room 80, lead Jolteon. | Level 80, healthy, 263 of 263 HP. | Level 0, status byte 80, 1 of 1,793 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_80_health --> <!-- observed (0, 80, 1, 1793), expected (80, 0, 263, 263) --> |
+| Room 80, lead Jolteon. | Stats `[179, 170, 281, 245, 221]`. | Stats `[896, 45824, 10880, 6400, 62720]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_80_stats --> <!-- observed [896, 45824, 10880, 6400, 62720], expected [179, 170, 281, 245, 221] --> |
+| Room 90, lead Umbreon. | Level 90, healthy, 349 of 349 HP. | Level 0, status byte 90, 1 of 23,809 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_90_health --> <!-- observed (0, 90, 1, 23809), expected (90, 0, 349, 349) --> |
+| Room 90, lead Umbreon. | Stats `[203, 278, 202, 188, 314]`. | Stats `[11904, 51969, 1408, 51712, 48129]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_90_stats --> <!-- observed [11904, 51969, 1408, 51712, 48129], expected [203, 278, 202, 188, 314] --> |
+| Room 100, lead Houndoom. | Level 100, healthy, 347 of 347 HP. | Level 0, status byte 100, 1 of 23,297 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_100_health --> <!-- observed (0, 100, 1, 23297), expected (100, 0, 347, 347) --> |
+| Room 100, lead Houndoom. | Stats `[276, 192, 284, 312, 252]`. | Stats `[23297, 5120, 12288, 7169, 14336]`. | [Gen3 a7d64730][game-a7d64730] <!-- test link::opening::room_100_stats --> <!-- observed [23297, 5120, 12288, 7169, 14336], expected [276, 192, 284, 312, 252] --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
 | Gen3. Load the same record on the player side in each mode. | Level 43, healthy, 61 of 120 HP. |
 | Core. Repeat both modes on each side. | Level 43, healthy, 61 of 120 HP. |
+| All ten rooms and the two reserves in room 50. | The active species, item, moves and PP still match the selected record. Core preserves the health and all five stats too. |
 
 ## Stockpile PP and the power of Dive and Leaf Blade
 
@@ -3060,6 +3089,8 @@ The [Tower specification](https://github.com/fellowship-of-the-roms/pokecrystal1
 
 [どろぼう](https://wiki.pokemonwiki.com/wiki/どろぼう) 739286 gives the change for wild opponents. The [Emerald opponent check](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L2738-L2780) also covers ordinary trainers. The [source notes](sources.md#held-item-ownership) distinguish these from link battles. All 104 shared ownership checks passed on Core and on original Crystal. A failed attack and an occupied slot have separate controls.
 
+The [capture tests](../tests/battles/ownership/capture.rs) follow both items through battle exit. “Player” means the original lead. “Catch” means the captured Snorlax, read from the party or decoded from storage. Neither stack in the Bag changes. The same Thief transfer is expected in Generation II and passes on Core, PC16 and original Crystal for direct party additions.
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Opponent. Opponent uses Thief. Metal Coat and an empty slot. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::an_empty_slot_permits_theft::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
@@ -3115,6 +3146,14 @@ The [Tower specification](https://github.com/fellowship-of-the-roms/pokecrystal1
 | Gen3. Opponent. Opponent uses Covet. The attacker switches out. | Attacker’s party record has NO_ITEM. | Attacker’s party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::covet_user_returns_after_an_open_slot_attempt::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
 | Gen3. Opponent. Opponent uses Covet. The target switches out. | Attacker’s party record has NO_ITEM. | Attacker’s party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::covet_target_returns_after_an_open_slot_attempt::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
 | Gen3. Run after a wild opponent uses Covet. | Player’s party keeps METAL_COAT. | Player’s party has NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::escape_after_facing_covet_with_an_open_slot --> <!-- observed NO_ITEM, expected METAL_COAT --> |
+| Box 1, slot 1. Empty-handed wild Covet user against Berry. | Player Berry, catch empty. | Player empty, catch Berry. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_wild_covet_with_an_empty_slot_and_berry --> <!-- observed (NO_ITEM, BERRY), expected (BERRY, NO_ITEM) --> |
+| Box 1, slot 1. Empty-handed wild Covet user against Metal Coat. | Player Metal Coat, catch empty. | Player empty, catch Metal Coat. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_wild_covet_with_an_empty_slot_and_metal_coat --> <!-- observed (NO_ITEM, METAL_COAT), expected (METAL_COAT, NO_ITEM) --> |
+| Box 1, slot 1. Empty-handed wild Thief user against Berry. | Player Berry, catch empty. | Player empty, catch Berry. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_wild_thief_with_an_empty_slot_and_berry --> <!-- observed (NO_ITEM, BERRY), expected (BERRY, NO_ITEM) --> |
+| Box 1, slot 1. Empty-handed wild Thief user against Metal Coat. | Player Metal Coat, catch empty. | Player empty, catch Metal Coat. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_wild_thief_with_an_empty_slot_and_metal_coat --> <!-- observed (NO_ITEM, METAL_COAT), expected (METAL_COAT, NO_ITEM) --> |
+| Party slot 6. Empty-handed wild Covet user against Berry. | Player Berry, catch empty. | Player empty, catch Berry. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_wild_covet_with_an_empty_slot_and_berry --> <!-- observed (NO_ITEM, BERRY), expected (BERRY, NO_ITEM) --> |
+| Party slot 6. Empty-handed wild Covet user against Metal Coat. | Player Metal Coat, catch empty. | Player empty, catch Metal Coat. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_wild_covet_with_an_empty_slot_and_metal_coat --> <!-- observed (NO_ITEM, METAL_COAT), expected (METAL_COAT, NO_ITEM) --> |
+| Party slot 6. Empty-handed wild Thief user against Berry. | Player Berry, catch empty. | Player empty, catch Berry. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_wild_thief_with_an_empty_slot_and_berry --> <!-- observed (NO_ITEM, BERRY), expected (BERRY, NO_ITEM) --> |
+| Party slot 6. Empty-handed wild Thief user against Metal Coat. | Player Metal Coat, catch empty. | Player empty, catch Metal Coat. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_wild_thief_with_an_empty_slot_and_metal_coat --> <!-- observed (NO_ITEM, METAL_COAT), expected (METAL_COAT, NO_ITEM) --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -3123,6 +3162,7 @@ The [Tower specification](https://github.com/fellowship-of-the-roms/pokecrystal1
 | Change only the BrightPowder roll from 0 to 255. | The move misses and the target keeps BrightPowder. |
 | Put up Substitute before the same hit at level 25 or 100. | The target keeps Metal Coat whether the substitute survives or breaks. |
 | Use Thief or Covet from the player’s side with an empty slot. | The player can take the wild or trainer item. |
+| Give the wild Thief or Covet user a Pink Bow before it attacks. | Neither item changes owner, including after capture. |
 
 ## Trick exchanges and received items
 
@@ -3131,6 +3171,8 @@ The [Tower specification](https://github.com/fellowship-of-the-roms/pokecrystal1
 **Possible correction.** Exchange the eligible items in battle and in the party. Report success even for identical items. Check immediate status cures and turn-end HP recovery at their respective times.
 
 CSE’s [Trick description](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/descriptions.asm#L1451-L1453) specifies an exchange. See [トリック](https://wiki.pokemonwiki.com/wiki/トリック) 739283 and the [Gen III eligibility checks](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L9189-L9243). The tests check PP and both holders, then use a second action or escape to distinguish immediate effects from persistence. The unchanged inventory on a blocked attempt establishes a control only.
+
+The [capture tests](../tests/battles/ownership/capture.rs) check both holders after the wild encounter ends. [Trick](https://wiki.pokemonwiki.com/wiki/トリック) 739283 specifically describes getting a transferred item back by catching the recipient. The Bag counts do not change.
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
@@ -3163,6 +3205,18 @@ CSE’s [Trick description](https://github.com/fellowship-of-the-roms/CrystalShi
 | Gen3. Escape after a wild gift, user active. | Party record has NO_ITEM. | Party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::escape_active_after_gift --> <!-- observed METAL_COAT, expected NO_ITEM --> |
 | Gen3. Escape after a wild exchange, user benched. | Party record has PINK_BOW. | Party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::escape_benched_after_swap --> <!-- observed METAL_COAT, expected PINK_BOW --> |
 | Gen3. Escape after a wild gift, user benched. | Party record has NO_ITEM. | Party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::escape_benched_after_gift --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Box 1, slot 1. Player uses Trick to exchange Pink Bow for Berry. | Player and catch hold Berry, Pink Bow. | Player and catch hold Pink Bow, Berry. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_trick_exchanges_items_with_berry --> <!-- observed (PINK_BOW, BERRY), expected (BERRY, PINK_BOW) --> |
+| Box 1, slot 1. Player uses Trick to exchange Pink Bow for Metal Coat. | Player and catch hold Metal Coat, Pink Bow. | Player and catch hold Pink Bow, Metal Coat. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_trick_exchanges_items_with_metal_coat --> <!-- observed (PINK_BOW, METAL_COAT), expected (METAL_COAT, PINK_BOW) --> |
+| Box 1, slot 1. Player uses Trick to give Berry. | Player empty, catch Berry. | Player Berry, catch empty. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_trick_gives_the_berry --> <!-- observed (BERRY, NO_ITEM), expected (NO_ITEM, BERRY) --> |
+| Box 1, slot 1. Player uses Trick to give Metal Coat. | Player empty, catch Metal Coat. | Player Metal Coat, catch empty. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_trick_gives_the_metal_coat --> <!-- observed (METAL_COAT, NO_ITEM), expected (NO_ITEM, METAL_COAT) --> |
+| Box 1, slot 1. Player uses Trick to take Berry. | Player Berry, catch empty. | Player empty, catch Berry. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_trick_takes_the_berry --> <!-- observed (NO_ITEM, BERRY), expected (BERRY, NO_ITEM) --> |
+| Box 1, slot 1. Player uses Trick to take Metal Coat. | Player Metal Coat, catch empty. | Player empty, catch Metal Coat. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_trick_takes_the_metal_coat --> <!-- observed (NO_ITEM, METAL_COAT), expected (METAL_COAT, NO_ITEM) --> |
+| Party slot 6. Player uses Trick to exchange Pink Bow for Berry. | Player and catch hold Berry, Pink Bow. | Player and catch hold Pink Bow, Berry. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_trick_exchanges_items_with_berry --> <!-- observed (PINK_BOW, BERRY), expected (BERRY, PINK_BOW) --> |
+| Party slot 6. Player uses Trick to exchange Pink Bow for Metal Coat. | Player and catch hold Metal Coat, Pink Bow. | Player and catch hold Pink Bow, Metal Coat. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_trick_exchanges_items_with_metal_coat --> <!-- observed (PINK_BOW, METAL_COAT), expected (METAL_COAT, PINK_BOW) --> |
+| Party slot 6. Player uses Trick to give Berry. | Player empty, catch Berry. | Player Berry, catch empty. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_trick_gives_the_berry --> <!-- observed (BERRY, NO_ITEM), expected (NO_ITEM, BERRY) --> |
+| Party slot 6. Player uses Trick to give Metal Coat. | Player empty, catch Metal Coat. | Player Metal Coat, catch empty. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_trick_gives_the_metal_coat --> <!-- observed (METAL_COAT, NO_ITEM), expected (NO_ITEM, METAL_COAT) --> |
+| Party slot 6. Player uses Trick to take Berry. | Player Berry, catch empty. | Player empty, catch Berry. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_trick_takes_the_berry --> <!-- observed (NO_ITEM, BERRY), expected (BERRY, NO_ITEM) --> |
+| Party slot 6. Player uses Trick to take Metal Coat. | Player Metal Coat, catch empty. | Player empty, catch Metal Coat. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_trick_takes_the_metal_coat --> <!-- observed (NO_ITEM, METAL_COAT), expected (METAL_COAT, NO_ITEM) --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -3171,6 +3225,7 @@ CSE’s [Trick description](https://github.com/fellowship-of-the-roms/CrystalShi
 | Have the wild opponent attempt the same trade, gift or theft. | Neither item changes hands. |
 | Compare two copies of Flower Mail with two empty slots. | Both attempts give the same feedback. |
 | Run after an attempt to trade for wild Mail. | The active or benched user retains Metal Coat. |
+| Make the wild Pokémon use Trick in the same encounter. | The player and wild Pokémon keep their items. |
 
 ## Recycle after a held item is consumed
 
@@ -3213,6 +3268,8 @@ CSE’s [Recycle description](https://github.com/fellowship-of-the-roms/CrystalS
 
 The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/descriptions.asm#L1495-L1497) specifies preventing use. [はたきおとす](https://wiki.pokemonwiki.com/wiki/はたきおとす) 739284 and [はたきおとす (状態変化)](https://wiki.pokemonwiki.com/wiki/はたきおとす_(状態変化)) 614513 distinguish suppression in Generations III and IV from later item removal. The tests check actual healing and transfers so a flag can implement the effect.
 
+The [capture tests](../tests/battles/ownership/capture.rs) distinguish temporary suppression from permanent loss. The section of [Knock Off](https://wiki.pokemonwiki.com/wiki/はたきおとす) 739284 about losing an item on capture starts with Generation V. In Generation III [the item remains in the party record](https://bulbapedia.bulbagarden.net/wiki/Knock_Off#Generations_III_and_IV). Compare [Emerald’s battle-only suppression](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L2878-L2886) and [handoff of the party record](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L10055-L10058). A Snorlax at 80 HP survives the hit below the Berry threshold. Only an unsuppressed Berry can be consumed.
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Berry holder starts at 66 HP. | 52 HP. | 62 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::stops_the_berry_before_recovery::player --> <!-- observed 62, expected 52 --> |
@@ -3229,6 +3286,8 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | Gen3. Opponent. Recall and return the holder, then wait a turn. | 97 HP. | 105 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_survives_a_switch::opponent --> <!-- observed 105, expected 97 --> |
 | Gen3. Follow Knock Off with Thief. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_blocks_thief --> <!-- observed METAL_COAT, expected NO_ITEM --> |
 | Gen3. Follow Knock Off with Covet. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_blocks_covet --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Box 1, slot 1. Knock Off hits a low-HP Snorlax before capture. | Snorlax still holds the Berry. | Snorlax has no held item. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::box_low_hp_after_knock_off --> <!-- observed NO_ITEM, expected BERRY --> |
+| Party slot 6. Knock Off hits a low-HP Snorlax before capture. | Snorlax still holds the Berry. | Snorlax has no held item. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::capture::party_low_hp_after_knock_off --> <!-- observed NO_ITEM, expected BERRY --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -3236,6 +3295,7 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | Use Pound with the same held item. | Berry restores 10 HP or Leftovers restores 8 HP, including after return for Leftovers. |
 | Use Pound before Thief or Covet. | The player can take Metal Coat. |
 | Change only the target’s item to Mail. | Thief and Covet leave it in place. |
+| Use Pound at 80 HP or keep the target above half after Knock Off. | Pound allows the Berry to heal and consumes it. Above half HP both the party and the box retain the Berry. |
 
 ## Thick Club and Light Ball below the stat cap
 
@@ -4504,6 +4564,112 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | Change Raticate’s last roll to 194 or 213. | 194 catches and 213 fails. |
 | Change either legend’s last roll to 74 or 90. | 74 catches and 90 fails. |
 | Keep Raticate at level 5 and run Core. | The Generation II pair is (90, 30). |
+
+## Seeing opponents in the Tower and Colosseum
+
+**Cause.** [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L3461-L3467) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L3496-L3502) set the seen bit when they draw the opponent. The [16-bit Pokédex change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/761319eb30a909fe4ef48470d5f000f58180f20d) put this second write after the [exemption for link and Tower battles](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L5854-L5876). [Ordinary opponents](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L6316-L6330) already set the flag when loaded.
+
+**Possible correction.** Leave registration to the encounter loader. Remove the extra `SetSeenMon` call from `ShowSetEnemyMonAndSendOutAnimation`.
+
+**Evidence.** [Pokédex](https://wiki.pokemonwiki.com/wiki/ポケモンずかん) 722172 excludes opponents in link battles and battle facilities. In the [entry checks](../tests/battles/capture/tower.rs), Eevee is new, Vulpix occupies the other slot and Marill stays in reserve. The link tests start with the two rosters in memory. External and internal clocks reverse which trainer sends out first.
+
+**Crystal.** All 28 checks passed. [Crystal’s loader](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L5963-L5986) bypasses registration and the [send-out](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L3549-L3557) leaves the flag alone. <!-- crystal passes -->
+
+**PC16.** The [same change](https://github.com/fellowship-of-the-roms/pokecrystal16/commit/94a807937b5d4dfca73d8e6ea961bdd07ed6c840) predates both CSE branches. PC16 sets all ten flags and passes the same 18 controls. <!-- pc16 matches -->
+
+**Local check.** Removing the extra call in isolated builds left all 28 checks passing on each branch. Gen3 also had the [party offset adjustment](#link-and-battle-tower-opponent-data). The table records the unmodified builds.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Colosseum, external clock, lead. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::link_external_lead_unseen --> <!-- observed true, expected false --> |
+| Core. Colosseum, external clock, replacement. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::link_external_replacement_unseen --> <!-- observed true, expected false --> |
+| Core. Colosseum, external clock, switch. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::link_external_switch_unseen --> <!-- observed true, expected false --> |
+| Core. Colosseum, internal clock, lead. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::link_internal_lead_unseen --> <!-- observed true, expected false --> |
+| Core. Colosseum, internal clock, replacement. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::link_internal_replacement_unseen --> <!-- observed true, expected false --> |
+| Core. Colosseum, internal clock, switch. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::link_internal_switch_unseen --> <!-- observed true, expected false --> |
+| Core. Battle Tower, forced switch. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::tower_forced_unseen --> <!-- observed true, expected false --> |
+| Core. Battle Tower, lead. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::tower_lead_unseen --> <!-- observed true, expected false --> |
+| Core. Battle Tower, replacement. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::tower_replacement_unseen --> <!-- observed true, expected false --> |
+| Core. Battle Tower, switch. | Eevee remains unseen. | Eevee is marked seen. | [Core 5a45cbe7][game-5a45cbe7] <!-- test capture::tower::tower_switch_unseen --> <!-- observed true, expected false --> |
+| Gen3. Colosseum, external clock, lead. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::link_external_lead_unseen --> <!-- observed true, expected false --> |
+| Gen3. Colosseum, external clock, replacement. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::link_external_replacement_unseen --> <!-- observed true, expected false --> |
+| Gen3. Colosseum, external clock, switch. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::link_external_switch_unseen --> <!-- observed true, expected false --> |
+| Gen3. Colosseum, internal clock, lead. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::link_internal_lead_unseen --> <!-- observed true, expected false --> |
+| Gen3. Colosseum, internal clock, replacement. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::link_internal_replacement_unseen --> <!-- observed true, expected false --> |
+| Gen3. Colosseum, internal clock, switch. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::link_internal_switch_unseen --> <!-- observed true, expected false --> |
+| Gen3. Battle Tower, forced switch. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::tower_forced_unseen --> <!-- observed true, expected false --> |
+| Gen3. Battle Tower, lead. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::tower_lead_unseen --> <!-- observed true, expected false --> |
+| Gen3. Battle Tower, replacement. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::tower_replacement_unseen --> <!-- observed true, expected false --> |
+| Gen3. Battle Tower, switch. | Eevee remains unseen. | Eevee is marked seen. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::tower::tower_switch_unseen --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Same new Eevee in a normal trainer battle, on each entry path. | Seen, never caught. |
+| Start with Eevee already owned at every venue. | Both flags stay set. |
+| Leave Marill on the bench. | Marill stays unseen. |
+
+## Pay Day after a capture
+
+**Cause.** [ExitBattle](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L8211-L8234) calls `CheckPayDay` for any local battle whose low result bits indicate victory. A successful capture takes that path. [The amount](#collecting-pay-day-money) is a separate issue.
+
+**Possible correction.** On Gen3, skip the payment and its message when the player caught the opponent. Keep the other end-of-battle work and Core’s capture payout.
+
+[Pay Day](https://wiki.pokemonwiki.com/wiki/ネコにこばん) 695179 explicitly exempts Generation II from the rule against collecting coins on a capture. The [capture cases](../tests/battles/pay_day/capture.rs) start with 700. The level 30 player and level 25 opponent can each use Pay Day once. All 32 cases pass on Core and PC16, and the 16 direct party additions pass on original Crystal. The table gives the change in the wallet after battle exit.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Box 1, slot 1. Pay Day against Pay Day, Amulet Coin. | No money collected. | Collected 220. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_pay_day_against_pay_day_with_amulet_coin --> <!-- observed 220, expected 0 --> |
+| Box 1, slot 1. Pay Day against Pay Day, no item. | No money collected. | Collected 110. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_pay_day_against_pay_day_with_no_item --> <!-- observed 110, expected 0 --> |
+| Box 1, slot 1. Pay Day against Splash, Amulet Coin. | No money collected. | Collected 120. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_pay_day_against_splash_with_amulet_coin --> <!-- observed 120, expected 0 --> |
+| Box 1, slot 1. Pay Day against Splash, no item. | No money collected. | Collected 60. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_pay_day_against_splash_with_no_item --> <!-- observed 60, expected 0 --> |
+| Box 1, slot 1. Pay Day against Tackle, Amulet Coin. | No money collected. | Collected 120. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_pay_day_against_tackle_with_amulet_coin --> <!-- observed 120, expected 0 --> |
+| Box 1, slot 1. Pay Day against Tackle, no item. | No money collected. | Collected 60. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_pay_day_against_tackle_with_no_item --> <!-- observed 60, expected 0 --> |
+| Box 1, slot 1. Splash against Pay Day, Amulet Coin. | No money collected. | Collected 100. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_splash_against_pay_day_with_amulet_coin --> <!-- observed 100, expected 0 --> |
+| Box 1, slot 1. Splash against Pay Day, no item. | No money collected. | Collected 50. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_splash_against_pay_day_with_no_item --> <!-- observed 50, expected 0 --> |
+| Box 1, slot 1. Tackle against Pay Day, Amulet Coin. | No money collected. | Collected 100. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_tackle_against_pay_day_with_amulet_coin --> <!-- observed 100, expected 0 --> |
+| Box 1, slot 1. Tackle against Pay Day, no item. | No money collected. | Collected 50. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::box_tackle_against_pay_day_with_no_item --> <!-- observed 50, expected 0 --> |
+| Party slot 6. Pay Day against Pay Day, Amulet Coin. | No money collected. | Collected 220. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_pay_day_against_pay_day_with_amulet_coin --> <!-- observed 220, expected 0 --> |
+| Party slot 6. Pay Day against Pay Day, no item. | No money collected. | Collected 110. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_pay_day_against_pay_day_with_no_item --> <!-- observed 110, expected 0 --> |
+| Party slot 6. Pay Day against Splash, Amulet Coin. | No money collected. | Collected 120. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_pay_day_against_splash_with_amulet_coin --> <!-- observed 120, expected 0 --> |
+| Party slot 6. Pay Day against Splash, no item. | No money collected. | Collected 60. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_pay_day_against_splash_with_no_item --> <!-- observed 60, expected 0 --> |
+| Party slot 6. Pay Day against Tackle, Amulet Coin. | No money collected. | Collected 120. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_pay_day_against_tackle_with_amulet_coin --> <!-- observed 120, expected 0 --> |
+| Party slot 6. Pay Day against Tackle, no item. | No money collected. | Collected 60. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_pay_day_against_tackle_with_no_item --> <!-- observed 60, expected 0 --> |
+| Party slot 6. Splash against Pay Day, Amulet Coin. | No money collected. | Collected 100. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_splash_against_pay_day_with_amulet_coin --> <!-- observed 100, expected 0 --> |
+| Party slot 6. Splash against Pay Day, no item. | No money collected. | Collected 50. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_splash_against_pay_day_with_no_item --> <!-- observed 50, expected 0 --> |
+| Party slot 6. Tackle against Pay Day, Amulet Coin. | No money collected. | Collected 100. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_tackle_against_pay_day_with_amulet_coin --> <!-- observed 100, expected 0 --> |
+| Party slot 6. Tackle against Pay Day, no item. | No money collected. | Collected 50. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::capture::party_tackle_against_pay_day_with_no_item --> <!-- observed 50, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Catch the same opponent after Tackle or Splash without Pay Day. | The balance stays at 700 with or without Amulet Coin. |
+| Check before exit, just after the successful throw. | Both branches still have 700. |
+
+## Capturing a transformed Pokémon
+
+**Cause.** The [capture handler](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/item_effects.asm#L352-L420) reloads the original species. After restoring the Transform flag it jumps over the saved move and PP slots. The fresh level-up moves have full PP.
+
+**Possible correction.** Use the original wild moves and remaining PP on Gen3 even after a successful Transform. Leave the box’s normal recovery in place.
+
+**Evidence.** [PP](https://wiki.pokemonwiki.com/wiki/PP) 651777 and [Transform](https://wiki.pokemonwiki.com/wiki/へんしん_(状態変化)) 711977 distinguish the user’s moves from temporary copies. [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Power_point) identifies the Generation II exception. In [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/data/battle_scripts_1.s#L947-L956) PP is deducted before Transform and [the capture](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L10055-L10058) passes the original party record to [party or PC storage](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/pokemon.c#L4425-L4464). Only the latter restores PP.
+
+The [copying tests](../tests/battles/capture/copying.rs) include the [Route 34 encounter](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/wild/johto_grass.asm#L1377-L1386). The saved wild PP is already nine before the throw. CSE [preserves the actual species](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7382255cc7ec69c1605872527be797f7ddf5235) where Crystal can turn Mew into Ditto. Mew’s species is tested separately.
+
+**Local check.** Taking the saved-move path in a temporary Gen3 build passed all 76 copying checks.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Ditto copies Jolteon. | Transform has 9 PP. | Transform has 10 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::copying::party_ditto_uses_after_transform --> <!-- observed 10, expected 9 --> |
+| Mew copies Jolteon. | Transform has 9 PP. | Transform has 10 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::copying::party_mew_uses_after_transform --> <!-- observed 10, expected 9 --> |
+| Mew uses Pound before transforming. | Pound has 34 PP. | Pound has 35 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::copying::party_pound_after_transform --> <!-- observed 35, expected 34 --> |
+| A level 10 Route 34 Ditto transforms. | Transform has 9 PP. | Transform has 10 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::copying::party_route_34_after_transform --> <!-- observed 10, expected 9 --> |
+| Ditto copies Mew after Defense Curl. | Transform has 9 PP. | Transform has 10 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test capture::copying::party_transform_against_a_regular_target --> <!-- observed 10, expected 9 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Let Mew transform first, so Ditto fails to transform. | Ditto keeps nine PP on joining the party in both generations. |
+| Use Pound without transforming, then catch Mew. | Pound has 34 PP. |
+| Fill the party first. | The PC restores both moves to full PP. |
+| Capture the transformed Ditto on Core. | Transform has ten PP, as it does in Crystal. |
 
 ## Repeat the checks
 

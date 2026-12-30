@@ -58,7 +58,9 @@ pub struct BattleBuilder<const GEN: u8> {
     pub(crate) goldenrod: bool,
     pub(crate) tower: bool,
     pub(crate) pokedex: bool,
+    pub(crate) unown: Vec<u8>,
     pub(crate) surfing: Option<crate::Species>,
+    pub(crate) storage: Option<(u8, u16)>,
     pub(crate) elapsed_turns: u8,
     pub(crate) registered: Vec<crate::Species>,
 }
@@ -118,6 +120,11 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         self.registered.extend(species);
         self
     }
+    /// Prior Unown catches, in order. A is 1 and Z is 26.
+    pub fn unown_forms(mut self, forms: impl IntoIterator<Item = u8>) -> Self {
+        self.unown.extend(forms);
+        self
+    }
     /// The opposing lead has been caught before.
     pub fn caught_before(mut self) -> Self {
         if let Some(mon) = self.teams[1].0.first() {
@@ -145,7 +152,13 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         self.tower = true;
         self
     }
-    pub fn start(self) -> Result<Battle<GEN>> {
+    /// Select a one-based box. Fill the first `occupied` slots, counting
+    /// from Box 1, with copies of the lead before the encounter.
+    pub fn storage(mut self, current_box: u8, occupied: u16) -> Self {
+        self.storage = Some((current_box, occupied));
+        self
+    }
+    fn validate(&self) -> Result<()> {
         ensure!(!self.wild || !self.tower, "Battle Tower requires a trainer");
         ensure!(
             !self.wild || self.teams[1].0.len() == 1,
@@ -154,6 +167,19 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         for team in &self.teams {
             team.validate()?;
         }
+        Ok(())
+    }
+    /// Stop with both parties in memory before either lead enters. Useful for
+    /// testing the ROM's own send-out code, including malformed results that
+    /// would be rejected by `State`.
+    pub fn roster(self) -> Result<Emulator> {
+        self.validate()?;
+        setup::roster(&self)
+    }
+    /// Start with the specified leads already active. Use `roster` followed
+    /// by `Emulator::send_out` to test the opening itself.
+    pub fn start(self) -> Result<Battle<GEN>> {
+        self.validate()?;
         let emu = setup::start(&self)?;
         let state = State::read(&emu, Outcome::InProgress, u32::from(self.elapsed_turns))?;
         Ok(Battle {
@@ -339,7 +365,9 @@ impl<const GEN: u8> Battle<GEN> {
             goldenrod: false,
             tower: false,
             pokedex: false,
+            unown: Vec::new(),
             surfing: None,
+            storage: None,
             elapsed_turns: 0,
             registered: Vec::new(),
         }
@@ -385,6 +413,10 @@ impl<const GEN: u8> Battle<GEN> {
     pub fn party(&self, side: Side, slot: u8) -> Result<Member> {
         state::party(&self.emu, side, slot)
     }
+    /// Read a PC slot (both arguments one-based) without advancing the battle.
+    pub fn boxed(&self, number: u8, slot: u8) -> Result<Option<crate::BoxedMon>> {
+        crate::storage::read(&self.emu, number, slot)
+    }
     pub fn money(&self) -> Result<u32> {
         turn::money(&self.emu, "wMoney")
     }
@@ -405,7 +437,7 @@ impl<const GEN: u8> Battle<GEN> {
     /// six EVs. Original Crystal awards five 16-bit stat experience values,
     /// with Special shared between both special stats.
     pub fn training(&self, side: Side, slot: u8) -> Result<Vec<u16>> {
-        if self.emu.rom.crystal.is_some() {
+        if self.emu.rom.stat_exp {
             let label = self.party_label(side, slot, "HPExp")?;
             return Ok(self
                 .emu
@@ -419,25 +451,20 @@ impl<const GEN: u8> Battle<GEN> {
         }
         Ok(self.evs(side, slot)?.map(u16::from).to_vec())
     }
-    /// Read the national number's bit, independently of CSE's RAM ID.
-    fn dex_bit(&self, species: crate::Species, label: &str) -> Result<bool> {
-        let bit = usize::from(species.id()) - 1;
-        ensure!(
-            self.emu.gen3 || species.id() <= crate::dex::CORE_NUM_POKEMON,
-            "species missing from Core"
-        );
-        let byte = if self.emu.gen3 {
-            self.emu.read::<49>(label)?[bit / 8]
-        } else {
-            self.emu.read::<32>(label)?[bit / 8]
-        };
-        Ok(byte & (1 << (bit % 8)) != 0)
-    }
     pub fn seen(&self, species: crate::Species) -> Result<bool> {
-        self.dex_bit(species, "wPokedexSeen")
+        self.emu.seen(species)
     }
     pub fn caught(&self, species: crate::Species) -> Result<bool> {
-        self.dex_bit(species, "wPokedexCaught")
+        self.emu.caught(species)
+    }
+    /// Every occupied entry of the Unown Pokédex, in capture order.
+    pub fn unown_dex(&self) -> Result<Vec<u8>> {
+        let data = if GEN == 2 {
+            self.emu.read::<26>("wUnownDex")?.to_vec()
+        } else {
+            self.emu.read::<28>("wUnownDex")?.to_vec()
+        };
+        Ok(data.into_iter().filter(|&form| form != 0).collect())
     }
     pub fn party_count(&self) -> Result<u8> {
         self.emu.byte("wPartyCount")
@@ -455,5 +482,28 @@ impl<const GEN: u8> Battle<GEN> {
     }
     pub fn emulator(&self) -> &Emulator {
         &self.emu
+    }
+}
+
+impl Emulator {
+    /// Read the national number's bit, independently of CSE's RAM ID.
+    fn dex_bit(&self, species: crate::Species, label: &str) -> Result<bool> {
+        let bit = usize::from(species.id()) - 1;
+        ensure!(
+            self.gen3 || species.id() <= crate::dex::CORE_NUM_POKEMON,
+            "species missing from Core"
+        );
+        let byte = if self.gen3 {
+            self.read::<49>(label)?[bit / 8]
+        } else {
+            self.read::<32>(label)?[bit / 8]
+        };
+        Ok(byte & (1 << (bit % 8)) != 0)
+    }
+    pub fn seen(&self, species: crate::Species) -> Result<bool> {
+        self.dex_bit(species, "wPokedexSeen")
+    }
+    pub fn caught(&self, species: crate::Species) -> Result<bool> {
+        self.dex_bit(species, "wPokedexCaught")
     }
 }

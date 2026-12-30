@@ -153,6 +153,7 @@ const DISPLAY: &[&str] = &[
     "GetAnimatedFrontpic",
     "GetEnemyMonFrontpic_DoAnim",
     "NewPokedexEntry",
+    "LoadStandardFont",
 ];
 const EVENTS: &[&str] = &[
     "BattleTurn",
@@ -673,3 +674,5 @@ fn answer(emu: &mut Emulator, yes: bool) -> Result<()> {
 
     Ok(())
 }
+mod opening;
+pub use opening::Entry;

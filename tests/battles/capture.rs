@@ -62,10 +62,19 @@ fn a_trainer_can_block_a_ball() -> Result<()> {
     assert_eq!(b.quantity(POKE_BALL)?, 1);
     Ok(())
 }
+mod boxes;
+mod copying;
+mod indexes;
+mod metadata;
+mod pokedex;
 mod rate;
 mod shakes;
 mod species;
+mod storage;
+mod tower;
+mod unown;
 
-gen3_only! {mod low_hp;}
-
-mod pokedex;
+gen3_only! {
+    mod low_hp;
+}
+mod names;

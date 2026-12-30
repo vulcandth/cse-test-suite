@@ -4,7 +4,7 @@ use crate::{BattleBuilder, Emulator, Mon, SIDES, Side, Status, dex, nature};
 use anyhow::{Context, Result, bail, ensure};
 use vibe_emu_core::debug::Register;
 
-pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emulator> {
+pub(crate) fn roster<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emulator> {
     let profile = match GEN {
         2 => "core",
         3 => "gen3",
@@ -63,6 +63,17 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
     if options.pokedex {
         emu.set("wStatusFlags", emu.byte("wStatusFlags")? | 1)?;
     }
+    if let Some(&first) = options.unown.first() {
+        let id = emu.allocate("Pokemon", crate::species::UNOWN.id())?;
+        register(&mut emu, id, "SetSeenAndCaughtMon")?;
+        emu.set("wFirstUnownSeen", first)?;
+        let last = if emu.gen3 { 28 } else { 26 };
+        for &form in &options.unown {
+            ensure!((1..=last).contains(&form), "unknown Unown form");
+            emu.set("wUnownLetter", form)?;
+            emu.call("UpdateUnownDex")?;
+        }
+    }
     for &species in &options.registered {
         ensure!(
             emu.gen3 || species.id() <= dex::CORE_NUM_POKEMON,
@@ -107,14 +118,40 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
         species.push(0xff);
         emu.write(&format!("{party}Species"), &species)?;
     }
+    if options.storage.is_some() || options.wild {
+        emu.write("wPlayerName", &[0x80, 0x50])?;
+        let (number, count) = options.storage.unwrap_or((1, 0));
+        crate::storage::initialize(&mut emu, number, count)?;
+    }
     crate::bag::prepare(&mut emu, &options.bag)?;
     emu.set("wCurPartyMon", 0)?;
+    Ok(emu)
+}
+
+pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emulator> {
+    let mut emu = roster(options)?;
     opponent(&mut emu, 1)?;
-    // The fixture supplies the lead directly, bypassing LoadEnemyMon.
-    // Run the same dex flag operation as an ordinary encounter.
-    let species = emu.byte("wTempEnemyMonSpecies")?;
-    register(&mut emu, species, "SetSeenMon")?;
+    if !options.tower {
+        // The fixture supplies the lead directly, bypassing LoadEnemyMon.
+        // Run the same dex flag operation as an ordinary encounter.
+        let species = emu.byte("wTempEnemyMonSpecies")?;
+        register(&mut emu, species, "SetSeenMon")?;
+    }
     if options.wild {
+        // InitEnemyWildmon records the first glyph even if the player
+        // does not catch it. Let the ROM extract it from the enemy record.
+        if options.teams[1].0[0].species == crate::species::UNOWN {
+            let label = if emu.gen3 {
+                "wEnemyMonForm"
+            } else {
+                "wEnemyMonDVs"
+            };
+            let addr = emu.rom.symbol(label)?.address;
+            emu.call_with("GetUnownLetter", &[(Register::HL, addr)])?;
+            if emu.byte("wFirstUnownSeen")? == 0 {
+                emu.set("wFirstUnownSeen", emu.byte("wUnownLetter")?)?;
+            }
+        }
         emu.write("wWildMonMoves", &emu.read::<4>("wEnemyMonMoves")?)?;
         emu.write("wWildMonPP", &emu.read::<4>("wEnemyMonPP")?)?;
     }
@@ -250,7 +287,7 @@ fn member(emu: &mut Emulator, prefix: &str, mon: &Mon) -> Result<u8> {
         ensure!((0x200..0x23f).contains(&index), "expected a ball");
         emu.set(&field("CaughtBall"), (index as u8) + 1)?;
     }
-    let effort = if emu.rom.crystal.is_some() {
+    let effort = if emu.rom.stat_exp {
         ensure!(
             mon.evs == [0; 6],
             "only zero EVs are comparable to zero stat experience"
