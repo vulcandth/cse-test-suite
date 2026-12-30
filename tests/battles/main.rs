@@ -17,6 +17,7 @@ mod link;
 mod locks;
 mod moves;
 gen3_only! { mod natures; }
+mod copying;
 mod end_turn;
 mod order;
 mod ownership;

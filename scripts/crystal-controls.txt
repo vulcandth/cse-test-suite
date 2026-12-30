@@ -171,3 +171,124 @@ moves::rock_smash::an_intact_substitute_protects_defense::*
 # Battle Tower selections shared with both PC16 and Crystal.
 pc16::tower::accept_umbreon
 pc16::tower::reject_jolteon_again
+
+# Compare below the 999 cap. Original Crystal has no CSE cap at 999.
+items::stat_cap::pikachu_at_115_no_item::*
+items::stat_cap::pikachu_at_115_light_ball::*
+items::stat_cap::pikachu_at_116_no_item::*
+items::stat_cap::pikachu_at_120_no_item::*
+items::stat_cap::pikachu_at_127_no_item::*
+items::stat_cap::pikachu_at_128_no_item::*
+items::stat_cap::pikachu_at_128_light_ball::*
+items::stat_cap::pikachu_at_240_no_item::*
+items::stat_cap::pikachu_at_240_light_ball::*
+items::stat_cap::pikachu_at_244_no_item::*
+items::stat_cap::pikachu_at_254_no_item::*
+items::stat_cap::pikachu_at_256_no_item::*
+items::stat_cap::pikachu_at_256_light_ball::*
+items::stat_cap::pikachu_at_369_no_item::*
+items::stat_cap::pikachu_at_369_light_ball::*
+items::stat_cap::pikachu_at_372_no_item::*
+items::stat_cap::pikachu_at_381_no_item::*
+items::stat_cap::pikachu_at_384_no_item::*
+items::stat_cap::pikachu_at_384_light_ball::*
+items::stat_cap::pikachu_at_496_no_item::*
+items::stat_cap::pikachu_at_496_light_ball::*
+items::stat_cap::pikachu_at_500_no_item::*
+items::stat_cap::pikachu_at_500_light_ball::player = 136, expected 135
+items::stat_cap::pikachu_at_500_light_ball::opponent = 136, expected 135
+items::stat_cap::pikachu_at_512_no_item::*
+items::stat_cap::pikachu_at_512_light_ball::player = 148, expected 139
+items::stat_cap::pikachu_at_512_light_ball::opponent = 148, expected 139
+items::stat_cap::cubone_at_115_no_item::*
+items::stat_cap::cubone_at_115_thick_club::*
+items::stat_cap::cubone_at_116_no_item::*
+items::stat_cap::cubone_at_120_no_item::*
+items::stat_cap::cubone_at_127_no_item::*
+items::stat_cap::cubone_at_128_no_item::*
+items::stat_cap::cubone_at_128_thick_club::*
+items::stat_cap::cubone_at_240_no_item::*
+items::stat_cap::cubone_at_240_thick_club::*
+items::stat_cap::cubone_at_244_no_item::*
+items::stat_cap::cubone_at_254_no_item::*
+items::stat_cap::cubone_at_256_no_item::*
+items::stat_cap::cubone_at_256_thick_club::*
+items::stat_cap::cubone_at_369_no_item::*
+items::stat_cap::cubone_at_369_thick_club::*
+items::stat_cap::cubone_at_372_no_item::*
+items::stat_cap::cubone_at_381_no_item::*
+items::stat_cap::cubone_at_384_no_item::*
+items::stat_cap::cubone_at_384_thick_club::*
+items::stat_cap::cubone_at_496_no_item::*
+items::stat_cap::cubone_at_496_thick_club::*
+items::stat_cap::cubone_at_500_no_item::*
+items::stat_cap::cubone_at_500_thick_club::player = 136, expected 135
+items::stat_cap::cubone_at_500_thick_club::opponent = 136, expected 135
+items::stat_cap::cubone_at_512_no_item::*
+items::stat_cap::cubone_at_512_thick_club::player = 148, expected 139
+items::stat_cap::cubone_at_512_thick_club::opponent = 148, expected 139
+items::stat_cap::marowak_at_115_no_item::*
+items::stat_cap::marowak_at_115_thick_club::*
+items::stat_cap::marowak_at_117_no_item::*
+items::stat_cap::marowak_at_120_no_item::*
+items::stat_cap::marowak_at_126_no_item::*
+items::stat_cap::marowak_at_128_no_item::*
+items::stat_cap::marowak_at_128_thick_club::*
+
+# Active and party species give different item checks after Transform.
+copying::defense_and_speed::copying_jolteon_overtakes_eevee::*
+copying::defense_and_speed::ditto_stays_slower_than_eevee::*
+copying::defense_and_speed::copying_snorlax_stays_slower_than_eevee::*
+copying::defense_and_speed::mew_as_machop_against_pound_no_item::*
+copying::defense_and_speed::mew_as_machop_against_pound_metal_powder::*
+copying::defense_and_speed::ditto_as_machop_against_pound_no_item::*
+copying::defense_and_speed::mew_as_machop_against_water_gun_no_item::*
+copying::defense_and_speed::mew_as_machop_against_water_gun_metal_powder::*
+copying::defense_and_speed::ditto_as_machop_against_water_gun_no_item::*
+copying::hidden_power::transform_dark_into_dark::*
+copying::hidden_power::transform_dark_into_fighting::*
+copying::hidden_power::transform_fighting_into_dark::*
+copying::hidden_power::transform_fighting_into_fighting::*
+copying::hidden_power::splash_dark_into_dark::*
+copying::hidden_power::splash_dark_into_fighting::*
+copying::hidden_power::splash_fighting_into_dark::*
+copying::hidden_power::splash_fighting_into_fighting::*
+copying::offense::pikachu_using_water_gun::*
+copying::offense::pikachu_using_headbutt::*
+copying::offense::pikachu_without_an_item::*
+copying::offense::mew_as_pikachu_using_water_gun::*
+copying::offense::mew_as_pikachu_using_headbutt::*
+copying::offense::mew_as_pikachu_without_an_item::*
+copying::offense::pikachu_as_mew_using_water_gun::*
+copying::offense::pikachu_as_mew_using_headbutt::*
+copying::offense::pikachu_as_mew_without_an_item::*
+copying::offense::cubone_using_water_gun::*
+copying::offense::cubone_using_headbutt::*
+copying::offense::cubone_without_an_item::*
+copying::offense::mew_as_cubone_using_water_gun::*
+copying::offense::mew_as_cubone_using_headbutt::*
+copying::offense::mew_as_cubone_without_an_item::*
+copying::offense::cubone_as_mew_using_water_gun::*
+copying::offense::cubone_as_mew_using_headbutt::*
+copying::offense::cubone_as_mew_without_an_item::*
+copying::offense::marowak_using_water_gun::*
+copying::offense::marowak_using_headbutt::*
+copying::offense::marowak_without_an_item::*
+copying::offense::mew_as_marowak_using_water_gun::*
+copying::offense::mew_as_marowak_using_headbutt::*
+copying::offense::mew_as_marowak_without_an_item::*
+copying::offense::marowak_as_mew_using_water_gun::*
+copying::offense::marowak_as_mew_using_headbutt::*
+copying::offense::marowak_as_mew_without_an_item::*
+copying::offense::chansey_with_lucky_punch::*
+copying::offense::chansey_without_an_item::*
+copying::offense::mew_as_chansey_with_lucky_punch::*
+copying::offense::mew_as_chansey_without_an_item::*
+copying::offense::chansey_as_mew_with_lucky_punch::*
+copying::offense::chansey_as_mew_without_an_item::*
+copying::offense::farfetch_d_with_stick::*
+copying::offense::farfetch_d_without_an_item::*
+copying::offense::mew_as_farfetch_d_with_stick::*
+copying::offense::mew_as_farfetch_d_without_an_item::*
+copying::offense::farfetch_d_as_mew_with_stick::*
+copying::offense::farfetch_d_as_mew_without_an_item::*

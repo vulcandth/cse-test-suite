@@ -41,6 +41,8 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo core moves::tackle` | One move |
 | `cargo core locks::disable` | Disable, PP Ups and forced Struggle |
 | `cargo gen3 locks::rampage` | Forced turns, interruptions and fatigue |
+| `cargo core items::stat_cap -- --include-ignored` | Light Ball and Thick Club around each cap boundary |
+| `cargo gen3 copying::` | Transform, copied moves and species-specific items |
 | `cargo gen3 ownership::` | Thief, Covet, Trick, Knock Off and Recycle |
 | `cargo core weather::` | Weather, move power and HP loss |
 | `cargo gen3 end_turn::` | Residual order, delayed attacks and timers |

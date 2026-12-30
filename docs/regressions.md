@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**135 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,120 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**173 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,172 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 8,064 of 8,199 checks. Gen3 passed 8,238 of 9,358 checks.
-The tables below give the 1,255 failures in 105 groups.
+Core passed 8,372 of 8,545 checks. Gen3 passed 8,542 of 9,714 checks.
+The tables below give the 1,345 failures in 108 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/09e35c9/docs/regressions.md) recorded 135 failures on Core and 1008 on Gen3.
-Those checks still fail on the same revisions. The other 112 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/9338eb3/docs/regressions.md) recorded 135 failures on Core and 1120 on Gen3.
+Those checks still fail on the same revisions. The other 90 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -41,7 +41,7 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Roaming Pokémon with sleep or freeze](#roaming-pokémon-with-sleep-or-freeze) | 2 | Sleep and freeze stop a roaming Raikou from fleeing on Gen3. |
 | [Roar and Whirlwind against a higher level](#roar-and-whirlwind-against-a-higher-level) | 4 | Gen3 uses the Core draw for the level check. |
 | [Player Teleport below the wild level](#player-teleport-below-the-wild-level) | 1 | A lower-level player can fail to Teleport on Gen3. |
-| [Metal Powder and the damage calculation](#metal-powder-and-the-damage-calculation) | 14 | A Ditto holding Metal Powder takes just 2 HP from both attacks. |
+| [Metal Powder and the damage calculation](#metal-powder-and-the-damage-calculation) | 22 | A Ditto holding Metal Powder takes just 2 HP from both attacks. |
 | [Rounding a type item bonus](#rounding-a-type-item-bonus) | 14 | Gen3 applies a ten-percent boost at the Core step. |
 | [Quick Claw activation](#quick-claw-activation) | 4 | Quick Claw moves a slow Gen3 holder first beyond the 20% range. |
 | [Focus Band and King’s Rock activation](#focus-band-and-kings-rock-activation) | 8 | Both Gen3 item effects trigger above ten percent. |
@@ -124,6 +124,9 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Trick exchanges and received items](#trick-exchanges-and-received-items) | 29 | Trick spends PP without transferring either item. |
 | [Recycle after a held item is consumed](#recycle-after-a-held-item-is-consumed) | 16 | Recycle leaves the position empty. |
 | [Knock Off and held effects](#knock-off-and-held-effects) | 14 | Knock Off deals damage but leaves items usable. |
+| [Thick Club and Light Ball below the stat cap](#thick-club-and-light-ball-below-the-stat-cap) | 68 | A doubled stat can jump to 999 while still below the limit. |
+| [Thick Club and Light Ball after Transform](#thick-club-and-light-ball-after-transform) | 12 | Gen3 uses the original species for the damage bonus. |
+| [Transform on the first turn of Dive](#transform-on-the-first-turn-of-dive) | 2 | Transform copies a target that is underwater. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -637,11 +640,13 @@ Use [Teleport](../tests/battles/wild/restrictions.rs) at level 59 against a leve
 
 **Cause.** The attack paths in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2593-L2674) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2499-L2580) pack offense into B and defense into C before calling Metal Powder. The [Core routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2527-L2585) and [Gen3 routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2433-L2491) then treat BC as one 16-bit defense. Its cap of 999 becomes 3 Attack and 231 Defense. The Gen3 check also uses the original species and accepts special attacks.
 
-**Crystal.** Introduced in CSE. The [original routine](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/effect_commands.asm#L2488-L2520) passes all six checks. The [CSE overflow fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d260b366d38c537397fa49e6e236d40b27259070) changed the arithmetic to a 16-bit operation while the callers still pass two separate operands. The fixtures are below the original overflow boundary. <!-- crystal passes -->
+**Crystal.** Introduced in CSE. The [original routine](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/effect_commands.asm#L2488-L2520) passes all ten checks. The [CSE overflow fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d260b366d38c537397fa49e6e236d40b27259070) changed the arithmetic to a 16-bit operation while the callers still pass two separate operands. The fixtures are below the original overflow boundary. <!-- crystal passes -->
 
 **Possible correction.** Apply the defense multiplier to the full defensive stat before packing the two operands. Use both defenses and a factor of 1.5 on Core. On Gen3 double only the physical Defense of an untransformed Ditto.
 
 [The tests](../tests/battles/items/metal_powder.rs) use a level 41 Raichu, a level 50 Ditto and maximum damage. The transformed control copies Raichu’s stats. A comparison that only asks whether damage decreased misses the magnitude. The [previous overflow fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d260b366d38c537397fa49e6e236d40b27259070) targeted high Defense. [Held item sources](sources.md#held-modifiers).
+
+[Machop controls](../tests/battles/copying/defense_and_speed.rs) add both damage categories after Transform. The original species check on Core still applies the multiplier to the copied defenses. On Gen3 neither defense receives a bonus.
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
@@ -659,6 +664,14 @@ Use [Teleport](../tests/battles/wild/restrictions.rs) at level 59 against a leve
 | Gen3. Opponent holds Metal Powder. Tackle after Transform. | Lose 20 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::transformed_defense_with_powder::opponent --> <!-- observed 2, expected 20 --> |
 | Compare Water Gun with and without Metal Powder. | Both lose 21 HP. | 2 HP with the item and 21 without. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::special_damage_is_reduced_only_on_core --> <!-- observed Less, expected Equal --> |
 | Compare Tackle after Transform. | Both lose 20 HP. | 2 HP with the item and 20 without. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::transformed_ditto_retains_the_boost_only_on_core --> <!-- observed Less, expected Equal --> |
+| Core. Player. Ditto copies Machop. Pound. | 18 HP. | 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test copying::defense_and_speed::ditto_as_machop_against_pound_metal_powder::player --> <!-- observed 2, expected 18 --> |
+| Core. Opponent. Ditto copies Machop. Pound. | 18 HP. | 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test copying::defense_and_speed::ditto_as_machop_against_pound_metal_powder::opponent --> <!-- observed 2, expected 18 --> |
+| Gen3. Player. Ditto copies Machop. Pound. | 27 HP. | 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::defense_and_speed::ditto_as_machop_against_pound_metal_powder::player --> <!-- observed 2, expected 27 --> |
+| Gen3. Opponent. Ditto copies Machop. Pound. | 27 HP. | 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::defense_and_speed::ditto_as_machop_against_pound_metal_powder::opponent --> <!-- observed 2, expected 27 --> |
+| Core. Player. Ditto copies Machop. Water Gun. | 13 HP. | 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test copying::defense_and_speed::ditto_as_machop_against_water_gun_metal_powder::player --> <!-- observed 2, expected 13 --> |
+| Core. Opponent. Ditto copies Machop. Water Gun. | 13 HP. | 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test copying::defense_and_speed::ditto_as_machop_against_water_gun_metal_powder::opponent --> <!-- observed 2, expected 13 --> |
+| Gen3. Player. Ditto copies Machop. Water Gun. | 19 HP. | 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::defense_and_speed::ditto_as_machop_against_water_gun_metal_powder::player --> <!-- observed 2, expected 19 --> |
+| Gen3. Opponent. Ditto copies Machop. Water Gun. | 19 HP. | 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::defense_and_speed::ditto_as_machop_against_water_gun_metal_powder::opponent --> <!-- observed 2, expected 19 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -666,6 +679,7 @@ Use [Teleport](../tests/battles/wild/restrictions.rs) at level 59 against a leve
 | Both. Remove it before Water Gun. | Ditto lost 21 HP. |
 | Both. Remove it before Transform. | Tackle dealt 20 HP. |
 | Both. Replace Ditto with Eevee. | Tackle damage was unchanged by the item. |
+| Both. Remove the powder or use Mew to copy Machop. | Pound dealt 27 HP and Water Gun dealt 19 HP. |
 
 ## Rounding a type item bonus
 
@@ -3199,6 +3213,143 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | Use Pound with the same held item. | Berry restores 10 HP or Leftovers restores 8 HP, including after return for Leftovers. |
 | Use Pound before Thief or Covet. | The player can take Metal Coat. |
 | Change only the target’s item to Mail. | Thief and Covet leave it in place. |
+
+## Thick Club and Light Ball below the stat cap
+
+**Cause.** [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2815-L2859) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2721-L2765) compare the high byte of the doubled stat with 3, then check its low byte against 231 even when the high byte was smaller. The [overflow correction](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/4266c4f81b4a84b2b085fda0e74d358ca3c01da5) introduced this comparison. For example, 116 doubled is `$00e8`. The low byte exceeds `$e7` and triggers the cap at `$03e7`. The same mistake affects stats of 116–127, 244–255 and 372–383 before doubling.
+
+**Possible correction.** Return the doubled stat if its high byte is less than 3. Check the low byte only on equality. Keep the 999 limit when the full value exceeds it.
+
+**Crystal.** Introduced in CSE. The [original multiplier](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/effect_commands.asm#L2736-L2774) passes all 34 Core failures here. Original Crystal [could overflow at high stats](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/docs/bugs_and_glitches.md#L174-L193). Keep the CSE cap in the 500 and 512 controls. Original Crystal deals 136 and 148 HP in those controls against CSE’s intended 135 and 139. The comparison records all eight original-only differences. <!-- crystal passes -->
+
+[Stat cap tests](../tests/battles/items/stat_cap.rs) use maximum noncritical damage against a level 100 Mew. Change only the held item at each input. [Item and stage sources](sources.md#transform-and-species-specific-items) explain the expected calculation.
+
+**Local experiment.** In separate builds of the two pinned games, insert `ret nz` immediately after `jr c, .cap` in `DoubleStatIfSpeciesHoldingItem`. The same executables passed 114 of 148 checks per original build and all 148 per experimental build. The report and CI use the unmodified games.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player. Pikachu at 116 before Light Ball. Water Gun. | 30 HP. | 125 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_116_light_ball::player --> <!-- observed 125, expected 30 --> |
+| Core. Opponent. Pikachu at 116 before Light Ball. Water Gun. | 30 HP. | 125 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_116_light_ball::opponent --> <!-- observed 125, expected 30 --> |
+| Gen3. Player. Pikachu at 116 before Light Ball. Water Gun. | 30 HP. | 123 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_116_light_ball::player --> <!-- observed 123, expected 30 --> |
+| Gen3. Opponent. Pikachu at 116 before Light Ball. Water Gun. | 30 HP. | 123 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_116_light_ball::opponent --> <!-- observed 123, expected 30 --> |
+| Core. Player. Pikachu at 120 before Light Ball. Water Gun. | 32 HP. | 129 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_120_light_ball::player --> <!-- observed 129, expected 32 --> |
+| Core. Opponent. Pikachu at 120 before Light Ball. Water Gun. | 32 HP. | 129 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_120_light_ball::opponent --> <!-- observed 129, expected 32 --> |
+| Gen3. Player. Pikachu at 120 before Light Ball. Water Gun. | 32 HP. | 126 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_120_light_ball::player --> <!-- observed 126, expected 32 --> |
+| Gen3. Opponent. Pikachu at 120 before Light Ball. Water Gun. | 32 HP. | 126 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_120_light_ball::opponent --> <!-- observed 126, expected 32 --> |
+| Core. Player. Pikachu at 127 before Light Ball. Water Gun. | 35 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_127_light_ball::player --> <!-- observed 135, expected 35 --> |
+| Core. Opponent. Pikachu at 127 before Light Ball. Water Gun. | 35 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_127_light_ball::opponent --> <!-- observed 135, expected 35 --> |
+| Gen3. Player. Pikachu at 127 before Light Ball. Water Gun. | 35 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_127_light_ball::player --> <!-- observed 133, expected 35 --> |
+| Gen3. Opponent. Pikachu at 127 before Light Ball. Water Gun. | 35 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_127_light_ball::opponent --> <!-- observed 133, expected 35 --> |
+| Core. Player. Pikachu at 244 before Light Ball. Water Gun. | 65 HP. | 132 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_244_light_ball::player --> <!-- observed 132, expected 65 --> |
+| Core. Opponent. Pikachu at 244 before Light Ball. Water Gun. | 65 HP. | 132 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_244_light_ball::opponent --> <!-- observed 132, expected 65 --> |
+| Gen3. Player. Pikachu at 244 before Light Ball. Water Gun. | 64 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_244_light_ball::player --> <!-- observed 130, expected 64 --> |
+| Gen3. Opponent. Pikachu at 244 before Light Ball. Water Gun. | 64 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_244_light_ball::opponent --> <!-- observed 130, expected 64 --> |
+| Core. Player. Pikachu at 254 before Light Ball. Water Gun. | 70 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_254_light_ball::player --> <!-- observed 135, expected 70 --> |
+| Core. Opponent. Pikachu at 254 before Light Ball. Water Gun. | 70 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_254_light_ball::opponent --> <!-- observed 135, expected 70 --> |
+| Gen3. Player. Pikachu at 254 before Light Ball. Water Gun. | 69 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_254_light_ball::player --> <!-- observed 133, expected 69 --> |
+| Gen3. Opponent. Pikachu at 254 before Light Ball. Water Gun. | 69 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_254_light_ball::opponent --> <!-- observed 133, expected 69 --> |
+| Core. Player. Pikachu at 372 before Light Ball. Water Gun. | 99 HP. | 132 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_372_light_ball::player --> <!-- observed 132, expected 99 --> |
+| Core. Opponent. Pikachu at 372 before Light Ball. Water Gun. | 99 HP. | 132 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_372_light_ball::opponent --> <!-- observed 132, expected 99 --> |
+| Gen3. Player. Pikachu at 372 before Light Ball. Water Gun. | 97 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_372_light_ball::player --> <!-- observed 130, expected 97 --> |
+| Gen3. Opponent. Pikachu at 372 before Light Ball. Water Gun. | 97 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_372_light_ball::opponent --> <!-- observed 130, expected 97 --> |
+| Core. Player. Pikachu at 381 before Light Ball. Water Gun. | 104 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_381_light_ball::player --> <!-- observed 135, expected 104 --> |
+| Core. Opponent. Pikachu at 381 before Light Ball. Water Gun. | 104 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::pikachu_at_381_light_ball::opponent --> <!-- observed 135, expected 104 --> |
+| Gen3. Player. Pikachu at 381 before Light Ball. Water Gun. | 102 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_381_light_ball::player --> <!-- observed 133, expected 102 --> |
+| Gen3. Opponent. Pikachu at 381 before Light Ball. Water Gun. | 102 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::pikachu_at_381_light_ball::opponent --> <!-- observed 133, expected 102 --> |
+| Core. Player. Cubone at 116 before Thick Club. Pound. | 30 HP. | 125 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_116_thick_club::player --> <!-- observed 125, expected 30 --> |
+| Core. Opponent. Cubone at 116 before Thick Club. Pound. | 30 HP. | 125 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_116_thick_club::opponent --> <!-- observed 125, expected 30 --> |
+| Gen3. Player. Cubone at 116 before Thick Club. Pound. | 30 HP. | 123 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_116_thick_club::player --> <!-- observed 123, expected 30 --> |
+| Gen3. Opponent. Cubone at 116 before Thick Club. Pound. | 30 HP. | 123 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_116_thick_club::opponent --> <!-- observed 123, expected 30 --> |
+| Core. Player. Cubone at 120 before Thick Club. Pound. | 32 HP. | 129 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_120_thick_club::player --> <!-- observed 129, expected 32 --> |
+| Core. Opponent. Cubone at 120 before Thick Club. Pound. | 32 HP. | 129 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_120_thick_club::opponent --> <!-- observed 129, expected 32 --> |
+| Gen3. Player. Cubone at 120 before Thick Club. Pound. | 32 HP. | 126 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_120_thick_club::player --> <!-- observed 126, expected 32 --> |
+| Gen3. Opponent. Cubone at 120 before Thick Club. Pound. | 32 HP. | 126 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_120_thick_club::opponent --> <!-- observed 126, expected 32 --> |
+| Core. Player. Cubone at 127 before Thick Club. Pound. | 35 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_127_thick_club::player --> <!-- observed 135, expected 35 --> |
+| Core. Opponent. Cubone at 127 before Thick Club. Pound. | 35 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_127_thick_club::opponent --> <!-- observed 135, expected 35 --> |
+| Gen3. Player. Cubone at 127 before Thick Club. Pound. | 35 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_127_thick_club::player --> <!-- observed 133, expected 35 --> |
+| Gen3. Opponent. Cubone at 127 before Thick Club. Pound. | 35 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_127_thick_club::opponent --> <!-- observed 133, expected 35 --> |
+| Core. Player. Cubone at 244 before Thick Club. Pound. | 65 HP. | 132 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_244_thick_club::player --> <!-- observed 132, expected 65 --> |
+| Core. Opponent. Cubone at 244 before Thick Club. Pound. | 65 HP. | 132 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_244_thick_club::opponent --> <!-- observed 132, expected 65 --> |
+| Gen3. Player. Cubone at 244 before Thick Club. Pound. | 64 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_244_thick_club::player --> <!-- observed 130, expected 64 --> |
+| Gen3. Opponent. Cubone at 244 before Thick Club. Pound. | 64 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_244_thick_club::opponent --> <!-- observed 130, expected 64 --> |
+| Core. Player. Cubone at 254 before Thick Club. Pound. | 70 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_254_thick_club::player --> <!-- observed 135, expected 70 --> |
+| Core. Opponent. Cubone at 254 before Thick Club. Pound. | 70 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_254_thick_club::opponent --> <!-- observed 135, expected 70 --> |
+| Gen3. Player. Cubone at 254 before Thick Club. Pound. | 69 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_254_thick_club::player --> <!-- observed 133, expected 69 --> |
+| Gen3. Opponent. Cubone at 254 before Thick Club. Pound. | 69 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_254_thick_club::opponent --> <!-- observed 133, expected 69 --> |
+| Core. Player. Cubone at 372 before Thick Club. Pound. | 99 HP. | 132 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_372_thick_club::player --> <!-- observed 132, expected 99 --> |
+| Core. Opponent. Cubone at 372 before Thick Club. Pound. | 99 HP. | 132 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_372_thick_club::opponent --> <!-- observed 132, expected 99 --> |
+| Gen3. Player. Cubone at 372 before Thick Club. Pound. | 97 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_372_thick_club::player --> <!-- observed 130, expected 97 --> |
+| Gen3. Opponent. Cubone at 372 before Thick Club. Pound. | 97 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_372_thick_club::opponent --> <!-- observed 130, expected 97 --> |
+| Core. Player. Cubone at 381 before Thick Club. Pound. | 104 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_381_thick_club::player --> <!-- observed 135, expected 104 --> |
+| Core. Opponent. Cubone at 381 before Thick Club. Pound. | 104 HP. | 135 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::cubone_at_381_thick_club::opponent --> <!-- observed 135, expected 104 --> |
+| Gen3. Player. Cubone at 381 before Thick Club. Pound. | 102 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_381_thick_club::player --> <!-- observed 133, expected 102 --> |
+| Gen3. Opponent. Cubone at 381 before Thick Club. Pound. | 102 HP. | 133 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::cubone_at_381_thick_club::opponent --> <!-- observed 133, expected 102 --> |
+| Core. Player. Marowak at 117 before Thick Club. Pound. | 21 HP. | 87 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::marowak_at_117_thick_club::player --> <!-- observed 87, expected 21 --> |
+| Core. Opponent. Marowak at 117 before Thick Club. Pound. | 21 HP. | 87 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::marowak_at_117_thick_club::opponent --> <!-- observed 87, expected 21 --> |
+| Gen3. Player. Marowak at 117 before Thick Club. Pound. | 21 HP. | 86 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::marowak_at_117_thick_club::player --> <!-- observed 86, expected 21 --> |
+| Gen3. Opponent. Marowak at 117 before Thick Club. Pound. | 21 HP. | 86 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::marowak_at_117_thick_club::opponent --> <!-- observed 86, expected 21 --> |
+| Core. Player. Marowak at 120 before Thick Club. Pound. | 23 HP. | 91 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::marowak_at_120_thick_club::player --> <!-- observed 91, expected 23 --> |
+| Core. Opponent. Marowak at 120 before Thick Club. Pound. | 23 HP. | 91 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::marowak_at_120_thick_club::opponent --> <!-- observed 91, expected 23 --> |
+| Gen3. Player. Marowak at 120 before Thick Club. Pound. | 23 HP. | 89 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::marowak_at_120_thick_club::player --> <!-- observed 89, expected 23 --> |
+| Gen3. Opponent. Marowak at 120 before Thick Club. Pound. | 23 HP. | 89 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::marowak_at_120_thick_club::opponent --> <!-- observed 89, expected 23 --> |
+| Core. Player. Marowak at 126 before Thick Club. Pound. | 25 HP. | 94 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::marowak_at_126_thick_club::player --> <!-- observed 94, expected 25 --> |
+| Core. Opponent. Marowak at 126 before Thick Club. Pound. | 25 HP. | 94 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::stat_cap::marowak_at_126_thick_club::opponent --> <!-- observed 94, expected 25 --> |
+| Gen3. Player. Marowak at 126 before Thick Club. Pound. | 25 HP. | 93 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::marowak_at_126_thick_club::player --> <!-- observed 93, expected 25 --> |
+| Gen3. Opponent. Marowak at 126 before Thick Club. Pound. | 25 HP. | 93 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stat_cap::marowak_at_126_thick_club::opponent --> <!-- observed 93, expected 25 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove Light Ball or Thick Club at each affected stat. | All 34 corresponding checks per branch give the ordinary damage. |
+| Keep the item at 115 and 128. | Doubling to 230 or 256 uses the ordinary calculation. |
+| Keep the item at 240, 256, 369 or 384. | Neither side caps the result early. |
+| Raise the stat to 496, 500 and 512 before doubling. | The effective values are 992, 999 and 999. |
+
+## Thick Club and Light Ball after Transform
+
+**Cause.** [The Gen3 item check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2721-L2765) looks at the player’s party species or the temporary enemy species. Both are the original holder. The [copy](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/transform.asm#L1-L149) changes the active species.
+
+**Possible correction.** Use the active species for Gen3’s Thick Club and Light Ball damage checks. Retain the original species rules on Core.
+
+[でんきだま](https://wiki.pokemonwiki.com/wiki/でんきだま) 671080 and [ふといホネ](https://wiki.pokemonwiki.com/wiki/ふといホネ) 667479 specify the change in Generation III. The [attacker](../tests/battles/copying/offense.rs) uses the same defender every time. Mew’s relevant stat is 115 before any item, just below the first bad cap interval. This isolates eligibility from the cap defect.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Mew as Pikachu. Water Gun. | 46 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::mew_as_pikachu_using_water_gun::player --> <!-- observed 24, expected 46 --> |
+| Gen3. Opponent. Mew as Pikachu. Water Gun. | 46 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::mew_as_pikachu_using_water_gun::opponent --> <!-- observed 24, expected 46 --> |
+| Gen3. Player. Pikachu as Mew. Water Gun. | 38 HP. | 75 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::pikachu_as_mew_using_water_gun::player --> <!-- observed 75, expected 38 --> |
+| Gen3. Opponent. Pikachu as Mew. Water Gun. | 38 HP. | 75 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::pikachu_as_mew_using_water_gun::opponent --> <!-- observed 75, expected 38 --> |
+| Gen3. Player. Mew as Cubone. Headbutt. | 63 HP. | 32 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::mew_as_cubone_using_headbutt::player --> <!-- observed 32, expected 63 --> |
+| Gen3. Opponent. Mew as Cubone. Headbutt. | 63 HP. | 32 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::mew_as_cubone_using_headbutt::opponent --> <!-- observed 32, expected 63 --> |
+| Gen3. Player. Cubone as Mew. Headbutt. | 52 HP. | 103 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::cubone_as_mew_using_headbutt::player --> <!-- observed 103, expected 52 --> |
+| Gen3. Opponent. Cubone as Mew. Headbutt. | 52 HP. | 103 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::cubone_as_mew_using_headbutt::opponent --> <!-- observed 103, expected 52 --> |
+| Gen3. Player. Mew as Marowak. Headbutt. | 90 HP. | 46 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::mew_as_marowak_using_headbutt::player --> <!-- observed 46, expected 90 --> |
+| Gen3. Opponent. Mew as Marowak. Headbutt. | 90 HP. | 46 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::mew_as_marowak_using_headbutt::opponent --> <!-- observed 46, expected 90 --> |
+| Gen3. Player. Marowak as Mew. Headbutt. | 52 HP. | 103 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::marowak_as_mew_using_headbutt::player --> <!-- observed 103, expected 52 --> |
+| Gen3. Opponent. Marowak as Mew. Headbutt. | 52 HP. | 103 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::offense::marowak_as_mew_using_headbutt::opponent --> <!-- observed 103, expected 52 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove the item after choosing the same pair of species. | The held-item multiplier disappears in both directions. |
+| Use Headbutt with Light Ball or Water Gun with Thick Club. | No bonus applies to the other damage category. |
+| Use the matching species without Transform. | Pikachu gets the special bonus. Cubone and Marowak get the physical bonus. |
+
+## Transform on the first turn of Dive
+
+**Cause.** [Transform](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/transform.asm#L1-L149) calls [the hidden-target check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L6155-L6166) for Fly and Dig. [Charging](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5380-L5517) sets no equivalent flag for [Dive](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L327).
+
+**Possible correction.** Include the underwater state in the hidden-target check and keep the separate rules for moves that can hit it.
+
+[へんしん](https://wiki.pokemonwiki.com/wiki/へんしん) 711340 and [ダイビング (状態変化)](https://wiki.pokemonwiki.com/wiki/ダイビング_(状態変化)) 614565 cover this turn. The [test](../tests/battles/copying/transform.rs) checks move order, PP payment and the target’s charge flag before observing the copy.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Transform after the faster target starts Dive. | The user stays unchanged. | The user copies the diving target. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::transform::cannot_copy_a_diving_target::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Transform after the faster target starts Dive. | The user stays unchanged. | The user copies the diving target. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::transform::cannot_copy_a_diving_target::opponent --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change Dive to Fly or Dig. | The user stays unchanged. |
+| Change Dive to Splash. | The user transforms. |
 
 ## Repeat the checks
 

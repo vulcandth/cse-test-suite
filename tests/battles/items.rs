@@ -37,6 +37,7 @@ mod silverpowder;
 mod smoke_ball;
 mod soft_sand;
 mod spell_tag;
+mod stat_cap;
 mod stick;
 mod thick_club;
 mod twistedspoon;
