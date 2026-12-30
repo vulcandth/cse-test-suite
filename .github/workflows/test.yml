@@ -46,8 +46,9 @@ jobs:
       - name: Recheck Gen3 discrepancies
         if: matrix.profile == 'gen3'
         run: python3 scripts/check-regressions.py gen3
-      - name: Compare Core discrepancies with original Crystal
+      - name: Compare Core discrepancies with original Crystal and PC16
         if: matrix.profile == 'core'
         run: |
           JOBS=$(nproc) bash scripts/build-rom.sh crystal
+          JOBS=$(nproc) bash scripts/build-rom.sh pc16
           python3 scripts/check-regressions.py core --crystal

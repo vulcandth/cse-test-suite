@@ -14,7 +14,7 @@ vibe-emu-core = { version = "=1.0.0", default-features = false }
 
 [features]
 rom = []
-# Used only by the optional original Crystal comparison.
+# Used only for the original Crystal and PC16 comparisons.
 crystal-reference = ["rom"]
 
 [[test]]

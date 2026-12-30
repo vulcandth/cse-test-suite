@@ -111,6 +111,13 @@ impl Emulator {
         );
         Ok(())
     }
+    /// Read a one-byte species field through the active game's ID mapping.
+    pub fn species_at(&self, label: &str) -> Result<crate::Species> {
+        let index = self.index("Pokemon", self.byte(label)?)?;
+        crate::Species::from_id(index)
+            .with_context(|| format!("{label} has unknown species {index}"))
+    }
+
     pub fn species(&mut self, side: Side, index: u16) -> Result<()> {
         let id = self.allocate("Pokemon", index)?;
         ensure!(id != 0, "could not allocate species {index}");
@@ -241,6 +248,27 @@ impl Emulator {
         )
     }
 
+    /// Call a game routine with CPU inputs. Select the bank before loading A
+    /// because Bankswitch itself uses A. Leave stack and return setup to call.
+    pub fn call_with(&mut self, label: &str, inputs: &[(Register, u16)]) -> Result<CpuSnapshot> {
+        let target = self.rom.symbol(label)?.breakpoint()?;
+        if self.gb.inspect().rom_mapping(target.address) != Some(target.bank) {
+            let BankMatch::Rom(bank @ 1..=127) = target.bank else {
+                bail!("invalid bank for {label}")
+            };
+            self.reg(Register::AF, bank << 8);
+            self.call("Bankswitch")?;
+        }
+        for &(reg, value) in inputs {
+            ensure!(
+                !matches!(reg, Register::SP | Register::PC),
+                "call controls SP and PC"
+            );
+            self.reg(reg, value);
+        }
+        self.call(label)
+    }
+
     pub fn call(&mut self, label: &str) -> Result<CpuSnapshot> {
         let sp = self.begin(label)?;
         self.until(&[RETURN])
@@ -248,6 +276,45 @@ impl Emulator {
         let cpu = self.gb.inspect().cpu();
         ensure!(cpu.sp == sp, "unbalanced stack in {label}");
         Ok(cpu)
+    }
+
+    /// Offer trainer and party candidates to the Battle Tower. The sampler
+    /// adds B to hRandomAdd after each Random call. Control that sum and leave
+    /// rejection, conversion, retries and party generation to the game.
+    pub fn tower_draws(&mut self, candidates: &[u8]) -> Result<usize> {
+        let random = self.rom.symbol("Random")?.breakpoint()?;
+        let sp = self.begin("LoadOpponentTrainerAndPokemon")?;
+        let mut draws = 0;
+        while self.until(&[random, RETURN])? != RETURN {
+            let candidate = *candidates
+                .get(draws)
+                .context("ran out of Tower candidates")?;
+            let address = self.return_address();
+            let bank = self
+                .gb
+                .inspect()
+                .rom_mapping(address)
+                .context("Tower sampler outside ROM")?;
+            let resume = Breakpoint { address, bank };
+            ensure!(
+                self.until(&[resume, RETURN])? == resume,
+                "lost the Tower sampler"
+            );
+            let mut next = [0; 3];
+            self.gb.inspect().read(address, &mut next);
+            let add = self.rom.symbol("hRandomAdd")?;
+            ensure!(
+                next == [0xf0, add.address as u8, 0x80],
+                "expected hRandomAdd + B"
+            );
+            self.set(
+                "hRandomAdd",
+                candidate.wrapping_sub(self.gb.inspect().cpu().b),
+            )?;
+            draws += 1;
+        }
+        ensure!(self.gb.inspect().cpu().sp == sp, "unbalanced Tower stack");
+        Ok(draws)
     }
 
     /// Observe the loaded power just before damage arithmetic consumes it.

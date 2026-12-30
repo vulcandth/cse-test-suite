@@ -104,13 +104,17 @@ impl Rom {
     }
 
     fn open(profile: &str) -> Result<Self> {
-        // Only scripts/check-regressions.py --crystal opts into the historical
-        // comparison. The ordinary Core build cannot select another game.
-        let profile = if profile == "core"
-            && cfg!(feature = "crystal-reference")
-            && std::env::var("CSE_COMPARE_CRYSTAL").as_deref() == Ok("1")
-        {
-            "crystal"
+        // Only the explicit reference build can select a historical game.
+        // Original Crystal has no conversion tables. Compare those with PC16.
+        let profile = if profile == "core" && cfg!(feature = "crystal-reference") {
+            let original = std::env::var("CSE_COMPARE_CRYSTAL").as_deref() == Ok("1");
+            let tables = std::env::var("CSE_COMPARE_PC16").as_deref() == Ok("1");
+            match (original, tables) {
+                (true, true) => bail!("select a single comparison game"),
+                (true, false) => "crystal",
+                (false, true) => "pc16",
+                (false, false) => profile,
+            }
         } else {
             profile
         };
@@ -155,7 +159,7 @@ impl Rom {
             "unexpected game header"
         );
         let field = match profile {
-            "core" | "crystal" => "wBattleMonDVs",
+            "core" | "crystal" | "pc16" => "wBattleMonDVs",
             "gen3" => "wBattleMonIVs",
             _ => bail!("unknown profile {profile}"),
         };

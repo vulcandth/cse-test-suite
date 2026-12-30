@@ -167,3 +167,7 @@ moves::iron_tail::an_intact_substitute_protects_defense::*
 moves::rock_smash::a_direct_hit_can_lower_defense::*
 moves::rock_smash::a_break_with_an_unsuccessful_roll::*
 moves::rock_smash::an_intact_substitute_protects_defense::*
+
+# Battle Tower selections shared with both PC16 and Crystal.
+pc16::tower::accept_umbreon
+pc16::tower::reject_jolteon_again

@@ -18,6 +18,8 @@ mod locks;
 mod moves;
 gen3_only! { mod natures; }
 mod order;
+#[path = "../pc16/mod.rs"]
+mod pc16;
 mod power;
 mod protection;
 mod rng;

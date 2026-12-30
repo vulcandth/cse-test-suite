@@ -75,46 +75,72 @@ def observed(log, status, passing=0):
     return results
 
 
-def crystal_cases(expected):
-    """Require an explicit original-game result for each Core group."""
+def reference_cases(expected, reference):
+    """Check every Core group against the game that implements the interaction."""
     rev = (ROOT / "scripts/core.rev").read_text().strip()[:8]
-    matches = {}
-    passes = set()
+    title = {"crystal": "Crystal", "pc16": "PC16"}[reference]
+    results = {}
     for section in REPORT.read_text(encoding="utf8").split("\n## ")[1:]:
-        names = {name for pin, name, _ in ROW.findall(section) if pin == rev}
-        if not names:
+        rows = {match[2]: line for line in section.splitlines()
+                if (match := ROW.search(line)) and match[1] == rev}
+        if not rows:
             continue
-        # A group can have both Gen3 and Core failures. Only compare Core.
-        decisions = re.findall(r"^\*\*Crystal\.\*\* .*?<!-- crystal (passes|matches) -->", section, re.M)
-        if len(decisions) != 1:
-            raise ValueError(f"missing or ambiguous Crystal result in {section.splitlines()[0]}")
-        if decisions == ["passes"]:
-            passes.update(names)
-        else:
-            matches.update({name: expected[name] for name in names})
-    if passes & matches.keys() or passes | matches.keys() != expected.keys():
-        raise ValueError("each Core discrepancy needs one Crystal result")
-    return passes, matches
-
-
-def compare_crystal(expected):
-    """Compare the same fixtures with the verified original Crystal game."""
-    game = ROOT / ".local/crystal"
-    data = (game / "pokecrystal.gbc").read_bytes()
-    if hashlib.sha1(data, usedforsecurity=False).hexdigest() != "f4cd194bdee0d04ca4eac29e09b8e4e9d818c133":
-        sys.exit("Crystal v1.0 checksum mismatch. See pret/pokecrystal roms.sha1.")
-    passes, matches = crystal_cases(expected)
-    controls = set()
-    for line in (ROOT / "scripts/crystal-controls.txt").read_text().splitlines():
-        name = line.partition("#")[0].strip()
-        if name:
-            if name.endswith("::*"):
-                controls.update(name[:-1] + side for side in ("player", "opponent"))
+        group = section.splitlines()[0]
+        # PC16 added runtime tables to Crystal. Some tests, e.g. selection
+        # of a Tower opponent, also have a meaningful retail comparison.
+        lines = [line for line in section.splitlines() if line.startswith(f"**{title}.**")]
+        required = any(name.startswith("pc16::") == (reference == "pc16") for name in rows)
+        if not required and not lines:
+            continue
+        if len(lines) != 1:
+            raise ValueError(f"missing or ambiguous {title} comparison in {group}")
+        tag = rf"<!-- {reference} (passes|matches|observed .+?) -->"
+        default = re.findall(tag, lines[0])
+        if len(default) != 1 or default[0].startswith("observed "):
+            raise ValueError(f"missing or ambiguous {title} result in {group}")
+        for name, line in rows.items():
+            override = re.findall(tag, line)
+            if len(override) > 1:
+                raise ValueError(f"ambiguous {title} override for {name}")
+            decision, = override or default
+            if decision == "passes":
+                results[name] = None
+            elif decision == "matches":
+                results[name] = expected[name]
             else:
-                controls.add(name)
-    if not controls or controls & expected.keys():
-        sys.exit("expected non-regression controls for Crystal")
-    cases = sorted(controls | expected.keys())
+                results[name] = decision.removeprefix("observed ")
+    return results
+
+
+def compare_reference(expected, reference):
+    """Re-run each applicable Core check, including passing controls."""
+    if reference == "crystal":
+        title = "Crystal v1.0"
+        data = (ROOT / ".local/crystal/pokecrystal.gbc").read_bytes()
+        if hashlib.sha1(data, usedforsecurity=False).hexdigest() != "f4cd194bdee0d04ca4eac29e09b8e4e9d818c133":
+            sys.exit("Crystal v1.0 checksum mismatch. See pret/pokecrystal roms.sha1.")
+    else:
+        title = "PC16"
+    results = reference_cases(expected, reference)
+    extra = {}
+    path = ROOT / f"scripts/{reference}-controls.txt"
+    for line in path.read_text(encoding="utf8").splitlines():
+        entry = line.partition("#")[0].strip()
+        if not entry:
+            continue
+        name, _, observation = entry.partition(" = ")
+        if name.endswith("::*"):
+            extra.update({name[:-1] + side: None for side in ("player", "opponent")})
+        else:
+            extra[name] = observation or None
+    if not results or not extra or extra.keys() & expected.keys():
+        sys.exit(f"expected separate Core discrepancies and controls for {title}")
+    combined = results | extra
+    cases = sorted(combined)
+    env = dict(os.environ)
+    env.pop("CSE_COMPARE_CRYSTAL", None)
+    env.pop("CSE_COMPARE_PC16", None)
+    env[f"CSE_COMPARE_{reference.upper()}"] = "1"
     # Bound command lengths on Windows. --exact also catches stale names.
     for start in range(0, len(cases), 120):
         batch = cases[start:start + 120]
@@ -124,9 +150,9 @@ def compare_crystal(expected):
              "--exact", *batch],
             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             encoding="utf8", errors="replace", check=False,
-            env={**os.environ, "CSE_COMPARE_CRYSTAL": "1"},
+            env=env,
         )
-        required = {key: matches[key] for key in batch if key in matches}
+        required = {key: combined[key] for key in batch if combined[key] is not None}
         try:
             actual = observed(run.stdout, run.returncode, len(batch) - len(required))
         except ValueError:
@@ -134,16 +160,20 @@ def compare_crystal(expected):
             raise
         if actual != required:
             print(run.stdout)
-            sys.exit("Crystal comparison changed. Check each assertion and its evidence.")
-    print(f"Crystal v1.0 passed {len(passes)} Core discrepancies and reproduced "
-          f"{len(matches)} with identical values. All {len(controls)} controls passed.")
+            sys.exit(f"{title} comparison changed. Check each assertion and its evidence.")
+    passed = sum(value is None for value in results.values())
+    same = sum(value == expected[name] for name, value in results.items())
+    controls = sum(value is None for value in extra.values())
+    print(f"{title} passed {passed} Core discrepancies, reproduced {same} exactly "
+          f"and differed on {len(results) - passed - same}. "
+          f"{controls} controls passed and {len(extra) - controls} upstream-only failures matched.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", choices=["core", "gen3"])
     parser.add_argument("--crystal", action="store_true",
-                        help="also verify each Core group against original Crystal")
+                        help="also verify each Core group against original Crystal or PC16")
     args = parser.parse_args()
     profile = args.profile
     if args.crystal and profile != "core":
@@ -164,7 +194,8 @@ def main():
     message = f"{profile} reproduced {len(actual)} documented failures with unchanged values."
     print(message)
     if args.crystal:
-        compare_crystal(expected)
+        compare_reference(expected, "crystal")
+        compare_reference(expected, "pc16")
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
             print(message, file=summary)

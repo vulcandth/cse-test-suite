@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 874 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**135 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 916 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 7,247 of 7,339 checks. Gen3 passed 7,217 of 8,091 checks.
-The tables below give the 966 failures in 84 groups.
-A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
+Core passed 7,516 of 7,651 checks. Gen3 passed 7,488 of 8,404 checks.
+The tables below give the 1,051 failures in 92 groups.
+A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/2939656/docs/regressions.md) recorded 92 failures on Core and 814 on Gen3.
-Those checks still fail on the same revisions. The other 60 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/4bf4aeb/docs/regressions.md) recorded 92 failures on Core and 874 on Gen3.
+Those checks still fail on the same revisions. The other 85 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -15,7 +15,7 @@ The failure tables give results from unmodified CSE builds.
 Each row shows one failed check. **Expected** gives the rule from the [source index](sources.md).
 **Actual** gives the measured result. **Game commit** links to the exact source for that observation.
 The control tables show only tests that passed.
-Each Core group also records a [comparison with original Crystal](sources.md#original-crystal-comparison).
+Each Core group records a comparison with [original Crystal](sources.md#original-crystal-comparison), [PC16](sources.md#pc16-conversion-tables-and-save-data) or both.
 
 | Test group | Failed checks | Difference on the reference game |
 | --- | ---: | --- |
@@ -103,6 +103,14 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Brick Break against screens on Gen3](#brick-break-against-screens-on-gen3) | 16 | The target keeps both screens and Reflect reduces Brick Break damage. |
 | [Boosted critical hits against screens on Gen3](#boosted-critical-hits-against-screens-on-gen3) | 4 | Reflect and Light Screen still reduce critical hits when offense is higher. |
 | [Damage after a Defense drop on Gen3](#damage-after-a-defense-drop-on-gen3) | 12 | Defense and Special Defense drops use Gen II integer percentages. |
+| [Locked and recently allocated moves](#locked-and-recently-allocated-moves) | 26 | Both games free moves that are still locked or in the last 16 allocations. |
+| [Old marks in the move collector](#old-marks-in-the-move-collector) | 4 | Both games keep unused moves when species or an earlier collection left a mark. |
+| [Held items in the Day Care and PC buffer](#held-items-in-the-day-care-and-pc-buffer) | 12 | Leftovers becomes Thick Club on Core or Charcoal on Gen3 when an item ID is reused. |
+| [Battle Tower rewards and unclaimed Mystery Gifts](#battle-tower-rewards-and-unclaimed-mystery-gifts) | 6 | After eight newer items the saved reward ID no longer identifies its item. |
+| [Primary item table and Hall of Fame records](#primary-item-table-and-hall-of-fame-records) | 17 | The primary save overwrites 256 bytes in the Hall of Fame. Loading reads those same bytes. |
+| [Save validation for the item table](#save-validation-for-the-item-table) | 4 | Changing the item count leaves both save copies marked valid. |
+| [Battle Tower held item locks](#battle-tower-held-item-locks) | 8 | Only the third item survives through a lock. It occupies the first slot. |
+| [Battle Tower duplicate species and held items](#battle-tower-duplicate-species-and-held-items) | 8 | The opponent can repeat the second species or a held item. A different item may be rejected. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -2529,13 +2537,237 @@ In [stages/damage](../tests/battles/stages/damage.rs), two level 50 Mew start at
 | Set either matching defense to −6, −3 or −2. | Damage was 142, 90 or 72 HP respectively. |
 | Repeat on Core and original Crystal. | The two Gen II defense tables matched across all 13 stages. |
 
+## Locked and recently allocated moves
+
+**Cause.** The move collector on [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/16/table_functions.asm#L61-L95) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/16/table_functions.asm#L61-L95) begins scanning party moves without initializing the set of IDs to keep. This skips all 18 locks and all 16 recent entries. The Tower writes all twelve move locks correctly. The first lost move on this team is Roar. Species IDs 1–3 still mark the first three move slots.
+
+**Possible correction.** Apply the [initialization rule](https://github.com/fellowship-of-the-roms/pokecrystal16/wiki/Garbage-collector#initialization) to moves before scanning live references. Check both a forced collection and a full table. Tackle and Iron Tail demonstrate the effect using only ordinary moves.
+
+**PC16.** The [same omission](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/16/table_functions.asm#L61-L95) reproduces every result. It dates to the [move table addition](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/4b05f19afcf503ad623c2a65134a76a2419e0895). Original Crystal has no move collector. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Force collection. Check the first lock. | Move index 4353. | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::forced_first_lock --> <!-- observed 0, expected 4353 --> |
+| Gen3. Force collection. Check the first lock. | Move index 4353. | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::forced_first_lock --> <!-- observed 0, expected 4353 --> |
+| Core. Force collection. Check the last lock. | Move index 4353. | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::forced_last_lock --> <!-- observed 0, expected 4353 --> |
+| Gen3. Force collection. Check the last lock. | Move index 4353. | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::forced_last_lock --> <!-- observed 0, expected 4353 --> |
+| Core. Force collection. Check the newest of 16 recent moves. | Move index 4369. | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::forced_newest --> <!-- observed 0, expected 4369 --> |
+| Gen3. Force collection. Check the newest of 16 recent moves. | Move index 4369. | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::forced_newest --> <!-- observed 0, expected 4369 --> |
+| Core. Force collection. Check the oldest of 16 recent moves. | Move index 4354. | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::forced_oldest_recent --> <!-- observed 0, expected 4354 --> |
+| Gen3. Force collection. Check the oldest of 16 recent moves. | Move index 4354. | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::forced_oldest_recent --> <!-- observed 0, expected 4354 --> |
+| Core. Force collection. Count occupied slots. | 16 moves. | 0 moves. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::forced_recounts_occupied_slots --> <!-- observed 0, expected 16 --> |
+| Gen3. Force collection. Count occupied slots. | 16 moves. | 0 moves. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::forced_recounts_occupied_slots --> <!-- observed 0, expected 16 --> |
+| Core. Allocate one more move at capacity. Check the first lock. | Move index 4353. | Index 8705. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::full_first_lock --> <!-- observed 8705, expected 4353 --> |
+| Gen3. Allocate one more move at capacity. Check the first lock. | Move index 4353. | Index 8705. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::full_first_lock --> <!-- observed 8705, expected 4353 --> |
+| Core. Allocate one more move at capacity. Check the last lock. | Move index 4353. | Index 8705. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::full_last_lock --> <!-- observed 8705, expected 4353 --> |
+| Gen3. Allocate one more move at capacity. Check the last lock. | Move index 4353. | Index 8705. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::full_last_lock --> <!-- observed 8705, expected 4353 --> |
+| Core. Allocate one more move at capacity. Check the newest of 16 recent moves. | Move index 4582. | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::full_newest --> <!-- observed 0, expected 4582 --> |
+| Gen3. Allocate one more move at capacity. Check the newest of 16 recent moves. | Move index 4582. | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::full_newest --> <!-- observed 0, expected 4582 --> |
+| Core. Allocate one more move at capacity. Check the oldest of 16 recent moves. | Move index 4567. | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::full_oldest_recent --> <!-- observed 0, expected 4567 --> |
+| Gen3. Allocate one more move at capacity. Check the oldest of 16 recent moves. | Move index 4567. | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::full_oldest_recent --> <!-- observed 0, expected 4567 --> |
+| Core. Allocate one more move at capacity. Count occupied slots. | 17 moves. | 1 moves. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::full_recounts_occupied_slots --> <!-- observed 1, expected 17 --> |
+| Gen3. Allocate one more move at capacity. Count occupied slots. | 17 moves. | 1 moves. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::full_recounts_occupied_slots --> <!-- observed 1, expected 17 --> |
+| Core. Tackle is locked. Request Iron Tail as move 231. | Tackle (33). | Iron Tail (231). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::tackle_in_tower_lock --> <!-- observed 231, expected 33 --> |
+| Gen3. Tackle is locked. Request Iron Tail as move 231. | Tackle (33). | Iron Tail (231). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::tackle_in_tower_lock --> <!-- observed 231, expected 33 --> |
+| Core. Collect immediately after generating the level 10 team. | Jolteon keeps Roar (46). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::retain_moves_immediately --> <!-- observed 0, expected 46 --> |
+| Gen3. Collect immediately after generating the level 10 team. | Jolteon keeps Roar (46). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::retain_moves_immediately --> <!-- observed 0, expected 46 --> |
+| Core. Collect after 16 more allocations after generating the level 10 team. | Jolteon keeps Roar (46). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::retain_moves_after_aging --> <!-- observed 0, expected 46 --> |
+| Gen3. Collect after 16 more allocations after generating the level 10 team. | Jolteon keeps Roar (46). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::retain_moves_after_aging --> <!-- observed 0, expected 46 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Put the locked Tackle in one party move slot. | The first slot still resolves to Tackle after allocating Iron Tail. |
+| Copy the same Tower moves to the party. | All twelve IDs still identify their original moves. |
+| Release the lock or advance one allocation past the recent list. | The old index is collectible. Species and item tables also keep locks and recent entries until released or displaced. |
+
+## Old marks in the move collector
+
+**Cause.** On [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/16/table_functions.asm#L1-L95) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/16/table_functions.asm#L1-L95) species and moves share a scratch bitmap. Without a fresh move bitmap, a live species can protect the same numeric move ID. The shorter species bitmap also leaves high move slots marked from previous sweeps.
+
+**Possible correction.** Clear the entire move bitmap and seed it from the move locks and recent entries at the start of every pass.
+
+**PC16.** Both cases reproduce in the [upstream collectors](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/16/table_functions.asm#L27-L95). The [initialization rule](https://github.com/fellowship-of-the-roms/pokecrystal16/wiki/Garbage-collector#initialization) requires a clean bitmap for each table. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Only the species using ID 1 is live. | Free move slot 1. | Kept move 4353. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::same_id_in_species_does_not_keep_an_entry --> <!-- observed 4353, expected 0 --> |
+| Gen3. Only the species using ID 1 is live. | Free move slot 1. | Kept move 4353. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::same_id_in_species_does_not_keep_an_entry --> <!-- observed 4353, expected 0 --> |
+| Core. Remove the last party reference to move ID 230 before collecting again. | Free slot 230. | Kept move 4582. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::collection::moves::release_the_last_slot_once_unused --> <!-- observed 4582, expected 0 --> |
+| Gen3. Remove the last party reference to move ID 230 before collecting again. | Free slot 230. | Kept move 4582. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::collection::moves::release_the_last_slot_once_unused --> <!-- observed 4582, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Keep the party move through both passes. | The last move is retained. |
+| Keep the same numeric ID in the item table instead of the species table. | The unused move is released. |
+
+## Held items in the Day Care and PC buffer
+
+**Cause.** The live item scan on [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/16/table_functions.asm#L118-L141) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/16/table_functions.asm#L118-L141) covers the party and temporary summary, but omits `wBreedMon1Item`, `wBreedMon2Item` and `wBufferMonItem`. The collector releases the old ID. The next allocation assigns it to index 100. The game then returns the wrong held item from either Day Care slot or writes the wrong index during PC encoding.
+
+**Possible correction.** Mark all three fields before releasing unused entries. The [registered item fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/56998f32ae00eba82f82d4cf3d4a7a897fc77293) protects another reference in this way. The PC test holds the buffer live across collection. It does not establish how often the menu reaches that condition.
+
+**PC16.** The [upstream scan](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/16/table_functions.asm#L118-L141) misses the same fields. The Core results reproduce, including the changed item on withdrawal. Original Crystal has no temporary item table. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Day Care man. Collect after eight newer items. | Leftovers (122). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::roots::items::day_care_man --> <!-- observed 0, expected 122 --> |
+| Gen3. Day Care man. Collect after eight newer items. | Leftovers (108). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::roots::items::day_care_man --> <!-- observed 0, expected 108 --> |
+| Core. Day Care man. Withdraw after the next allocation. | Leftovers (122). | Thick Club (100). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::deposits::day_care_man_when_full --> <!-- observed 100, expected 122 --> |
+| Gen3. Day Care man. Withdraw after the next allocation. | Leftovers (108). | Charcoal (100). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::deposits::day_care_man_when_full --> <!-- observed 100, expected 108 --> |
+| Core. Day Care lady. Collect after eight newer items. | Leftovers (122). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::roots::items::day_care_lady --> <!-- observed 0, expected 122 --> |
+| Gen3. Day Care lady. Collect after eight newer items. | Leftovers (108). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::roots::items::day_care_lady --> <!-- observed 0, expected 108 --> |
+| Core. Day Care lady. Withdraw after the next allocation. | Leftovers (122). | Thick Club (100). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::deposits::day_care_lady_when_full --> <!-- observed 100, expected 122 --> |
+| Gen3. Day Care lady. Withdraw after the next allocation. | Leftovers (108). | Charcoal (100). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::deposits::day_care_lady_when_full --> <!-- observed 100, expected 108 --> |
+| Core. Bill’s PC buffer. Collect after eight newer items. | Leftovers (122). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::roots::items::pc_buffer --> <!-- observed 0, expected 122 --> |
+| Gen3. Bill’s PC buffer. Collect after eight newer items. | Leftovers (108). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::roots::items::pc_buffer --> <!-- observed 0, expected 108 --> |
+| Core. Bill’s PC buffer. Encode after the next allocation. | Leftovers (122). | Thick Club (100). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::deposits::pc_buffer_when_full --> <!-- observed 100, expected 122 --> |
+| Gen3. Bill’s PC buffer. Encode after the next allocation. | Leftovers (108). | Charcoal (100). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::deposits::pc_buffer_when_full --> <!-- observed 100, expected 108 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Stop at 100 allocated items without requesting the next one. | Both Day Care withdrawals and the PC record keep Leftovers. |
+| Keep another copy of Leftovers on a party member. | All three still resolve to Leftovers when allocation triggers collection. |
+| Repeat the isolated reference check with the species or move field. | The collector retains the referenced species and moves in all three locations. |
+
+## Battle Tower rewards and unclaimed Mystery Gifts
+
+**Cause.** The item collectors on [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/16/table_functions.asm#L137-L155) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/16/table_functions.asm#L137-L155) release unused IDs before reading the saved reward and gift. They also read the backup gift with the reward bank open. The reward is in bank 1 and both gift fields are in bank 0. The game keeps the one-byte ID while its table entry disappears.
+
+**Possible correction.** Open the right bank for each pending item, mark the references before freeing entries and restore the original bank. Check the pending gift on both sides of the restore operation.
+
+**PC16.** [The upstream order and bank selection](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/16/table_functions.asm#L137-L155) produce the same three losses. The [collector contract](https://github.com/fellowship-of-the-roms/pokecrystal16/wiki/Garbage-collector#marking-ids-in-use) covers references outside the party. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Choose a vitamin, collect and offer the prize. | Protein (22). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::rewards::tower_prize_after_aging --> <!-- observed 0, expected 22 --> |
+| Gen3. Choose a vitamin, collect and offer the prize. | Protein (22). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::rewards::tower_prize_after_aging --> <!-- observed 0, expected 22 --> |
+| Core. Collect before restoring the pending gift. | Berry (142). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::rewards::gift_before_restore_after_aging --> <!-- observed 0, expected 142 --> |
+| Gen3. Collect before restoring the pending gift. | Berry (783). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::rewards::gift_before_restore_after_aging --> <!-- observed 0, expected 783 --> |
+| Core. Restore the gift first, then collect. | Berry (142). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::rewards::gift_after_restore_after_aging --> <!-- observed 0, expected 142 --> |
+| Gen3. Restore the gift first, then collect. | Berry (783). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::rewards::gift_after_restore_after_aging --> <!-- observed 0, expected 783 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Omit collection after eight more allocations. | The prize and both gift paths resolve correctly. |
+| Collect before the recent ring expires or keep a party copy. | All three retain the original item. |
+
+## Primary item table and Hall of Fame records
+
+**Cause.** The [item extension](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/f54acb152cb0318a2412bf3fafcc9cb9d27e456e) copied the table without opening its bank. Both the [Core writer](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/menus/save.asm#L374-L399) and [Gen3 writer](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/menus/save.asm#L374-L399) keep the species bank open. The declared item table is at `00:b100–b1ff`. The copy goes to `01:b100–b1ff`. The readers on [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/menus/save.asm#L688-L711) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/menus/save.asm#L688-L711) make the same mistake. An ordinary save and load can therefore return correct items while losing unrelated records.
+
+**Possible correction.** Use the declared SRAM bank for each transfer. Check migration against existing saves before changing the reader. A previous save may only have a usable item table in the alternate location or the backup. Test recovery on copies.
+
+The Hall of Fame starts at `01:b09c` on Core and `01:b0f5` on Gen3. Records are 105 bytes. The overlap spans four records on Core and three on Gen3. Separate tests register Mew and then Pikachu through the game. After either save the team viewer reports the previous entry absent.
+
+**PC16.** The [upstream writer](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/menus/save.asm#L421-L446) and [reader](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/menus/save.asm#L748-L771) also use bank 1. The untouched count reads 165 in the writer test and the independent reader sees 255. The Hall of Fame starts later at `01:b1d1`. Only the first 47 bytes of team 1 overlap. Teams 2–4 and the item after clearing the Hall of Fame pass upstream. Its latest team disappears instead of the previous one. The [comparison list](../scripts/pc16-controls.txt) checks both outcomes. Original Crystal has no item conversion table. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Save one live item into a prefilled destination. | Used count 1. | Prefill 165 remained. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::primary_writes_items_table --> <!-- observed 165, expected 1 --> |
+| Gen3. Save one live item into a prefilled destination. | Used count 1. | Prefill 165 remained. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::save::primary_writes_items_table --> <!-- observed 165, expected 1 --> |
+| Core. Read one item from the declared location. | Used count 1. | Count 0. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::primary_loads_items_table --> <!-- observed 0, expected 1 --> <!-- pc16 observed 255, expected 1 --> |
+| Gen3. Read one item from the declared location. | Used count 1. | Count 0. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::save::primary_loads_items_table --> <!-- observed 0, expected 1 --> |
+| Core. Clear only the Hall of Fame before loading. | Poké Ball (515). | Empty slot. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::primary_item_survives_a_cleared_hall_of_fame --> <!-- observed 0, expected 515 --> <!-- pc16 passes --> |
+| Gen3. Clear only the Hall of Fame before loading. | Poké Ball (515). | Empty slot. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::save::primary_item_survives_a_cleared_hall_of_fame --> <!-- observed 0, expected 515 --> |
+| Core. Save the tables. Check team 1. | No bytes changed. | 5 bytes changed. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::primary_preserves_hall_of_fame_team_1 --> <!-- observed 5, expected 0 --> <!-- pc16 observed 47, expected 0 --> |
+| Gen3. Save the tables. Check team 1. | No bytes changed. | 94 bytes changed. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::save::primary_preserves_hall_of_fame_team_1 --> <!-- observed 94, expected 0 --> |
+| Core. Save the tables. Check team 2. | No bytes changed. | 105 bytes changed. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::primary_preserves_hall_of_fame_team_2 --> <!-- observed 105, expected 0 --> <!-- pc16 passes --> |
+| Gen3. Save the tables. Check team 2. | No bytes changed. | 105 bytes changed. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::save::primary_preserves_hall_of_fame_team_2 --> <!-- observed 105, expected 0 --> |
+| Core. Save the tables. Check team 3. | No bytes changed. | 105 bytes changed. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::primary_preserves_hall_of_fame_team_3 --> <!-- observed 105, expected 0 --> <!-- pc16 passes --> |
+| Gen3. Save the tables. Check team 3. | No bytes changed. | 57 bytes changed. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::save::primary_preserves_hall_of_fame_team_3 --> <!-- observed 57, expected 0 --> |
+| Core. Save the tables. Check team 4. | No bytes changed. | 41 bytes changed. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::primary_preserves_hall_of_fame_team_4 --> <!-- observed 41, expected 0 --> <!-- pc16 passes --> |
+| Core. Register two teams. Save game data. | Mew remains in team 2. | Team absent. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::hall_of_fame::previous_team_after_saving --> <!-- observed true, expected false --> <!-- pc16 passes --> |
+| Gen3. Register two teams. Save game data. | Mew remains in team 2. | Team absent. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::hall_of_fame::previous_team_after_saving --> <!-- observed true, expected false --> |
+| Core. Register two teams. Save after a link trade. | Mew remains in team 2. | Team absent. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::hall_of_fame::previous_team_after_a_link_save --> <!-- observed true, expected false --> <!-- pc16 passes --> |
+| Gen3. Register two teams. Save after a link trade. | Mew remains in team 2. | Team absent. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::hall_of_fame::previous_team_after_a_link_save --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use the backup writer and reader. | Both tables use bank 0. The item survives and the Hall of Fame remains intact. |
+| Read teams 5 and 30 after the primary write. | Neither changes. Team 4 is also intact on Gen3. |
+| Read both teams without saving or after writing only the backup. | Team 1 holds Pikachu. Team 2 holds Mew. |
+| Read only the latest team after either CSE save. | Pikachu still appears. |
+| Read back the party without touching the Hall of Fame. | All three conversions survive, including Poké Ball. |
+
+## Save validation for the item table
+
+**Cause.** The species table falls in the main checked region. The extra check covers only the move table on [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/menus/save.asm#L401-L421) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/menus/save.asm#L401-L421). The [backup](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/menus/save.asm#L487-L506) uses the same ranges. The test installs intact data directly in each declared location so the primary transfer error cannot affect this result.
+
+**Rule to confirm.** The [PC16 save contract](https://github.com/fellowship-of-the-roms/pokecrystal16/wiki/Pokemon-index-extension-branch#saving-and-reloading) explicitly includes critical species mappings. We apply the same principle to held item IDs because those IDs are meaningless without their mappings. The [item extension](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/f54acb152cb0318a2412bf3fafcc9cb9d27e456e) makes no explicit decision on coverage. Confirm whether both item tables should join the checked data and how to read existing saves.
+
+**PC16.** Both copies also accept the changed count with the [upstream validation ranges](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/menus/save.asm#L448-L468). This is a design question about the extension. Retail Crystal uses permanent item numbers. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Primary. Change only the live item count from 1 to 0. | Reject this copy. | Accepted. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::primary_detects_changed_items_count --> <!-- observed true, expected false --> |
+| Gen3. Primary. Change only the live item count from 1 to 0. | Reject this copy. | Accepted. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::save::primary_detects_changed_items_count --> <!-- observed true, expected false --> |
+| Core. Backup. Change only the live item count from 1 to 0. | Reject this copy. | Accepted. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::save::backup_detects_changed_items_count --> <!-- observed true, expected false --> |
+| Gen3. Backup. Change only the live item count from 1 to 0. | Reject this copy. | Accepted. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::save::backup_detects_changed_items_count --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Leave all three tables intact. | Both copies pass validation. |
+| Change the species or move count from 1 to 0 instead. | Both copies fail validation. |
+
+## Battle Tower held item locks
+
+**Cause.** The [item extension](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/f54acb152cb0318a2412bf3fafcc9cb9d27e456e) assigns the first Tower item lock to register B. The loaders on [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/events/battle_tower/load_trainer.asm#L157-L200) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/battle_tower/load_trainer.asm#L157-L200) advance L for species and C for moves when choosing the second and third members. B stays at the first item slot. The third item overwrites the first two locks.
+
+**Possible correction.** Select the item lock from the same party position as the species lock. Verify all three held items again after the recent list has advanced.
+
+**PC16.** The [same slot selection](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/events/battle_tower/load_trainer.asm#L157-L200) reproduces the three lock values and the loss during collection. The [assigned slots](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/constants/16_bit_locking_constants.asm) and [Tower retention rule](https://github.com/fellowship-of-the-roms/pokecrystal16/wiki/Pokemon-index-extension-branch#battle-tower) establish the expected lifetime. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Jolteon with MiracleBerry. | Item ID 1. | Item ID 3. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::lock_items_1 --> <!-- observed 3, expected 1 --> |
+| Gen3. Jolteon with MiracleBerry. | Item ID 1. | Item ID 3. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::lock_items_1 --> <!-- observed 3, expected 1 --> |
+| Core. Espeon with Leftovers. | Item ID 2. | Empty. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::lock_items_2 --> <!-- observed 0, expected 2 --> |
+| Gen3. Espeon with Leftovers. | Item ID 2. | Empty. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::lock_items_2 --> <!-- observed 0, expected 2 --> |
+| Core. Umbreon with Gold Berry. | Item ID 3. | Empty. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::lock_items_3 --> <!-- observed 0, expected 3 --> |
+| Gen3. Umbreon with Gold Berry. | Item ID 3. | Empty. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::lock_items_3 --> <!-- observed 0, expected 3 --> |
+| Core. Request eight other items, then collect. | MiracleBerry (93). | Slot cleared. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::retain_items_after_aging --> <!-- observed 0, expected 93 --> |
+| Gen3. Request eight other items, then collect. | MiracleBerry (781). | Slot cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::retain_items_after_aging --> <!-- observed 0, expected 781 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Collect immediately, or keep the same held items on the party. | All three items survive. |
+| Inspect the species and move locks for this team. | All three species and all twelve moves occupy the right slots. |
+
+## Battle Tower duplicate species and held items
+
+**Cause.** The level 10 sampler on [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/events/battle_tower/load_trainer.asm#L136-L155) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/battle_tower/load_trainer.asm#L136-L155) loads the second species without comparing it. It compares temporary item IDs 1 and 2 with the low byte of each candidate’s permanent index. BrightPowder has index 1. Jolteon is holding MiracleBerry, whose temporary ID happens to be 1. This is a false match.
+
+**Possible correction.** Compare the candidate with each earlier species. Compare both held items using the same representation as the candidate. Keep the normal retry path.
+
+The [Tower specification](https://github.com/fellowship-of-the-roms/pokecrystal16/wiki/Pokemon-index-extension-branch#battle-tower) requires distinct species. The [Crystal Tower rules](https://wiki.pokemonwiki.com/wiki/バトルタワー_(第二世代)) 719711 and original game support distinct held items. Start every team with Jolteon and Espeon. Change only the third candidate. Wobbuffet is the next legal choice.
+
+**Crystal.** All six selections pass on the [original sampler](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/events/battle_tower/load_trainer.asm#L123-L154). It compares both species and both items in their native format. <!-- crystal passes -->
+
+**PC16.** All four failures reproduce in the [PC16 sampler](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/events/battle_tower/load_trainer.asm#L136-L155). CSE’s [Tower restoration](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/b1a99cae1f2fbbd75caa3beef80dcd586bfa61f0) kept these comparisons. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Repeat the second species, Espeon. | Retry. Choose Wobbuffet. | Espeon again. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::reject_espeon_again --> <!-- observed ESPEON, expected WOBBUFFET --> |
+| Gen3. Repeat the second species, Espeon. | Retry. Choose Wobbuffet. | Espeon again. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::reject_espeon_again --> <!-- observed ESPEON, expected WOBBUFFET --> |
+| Core. Kangaskhan holds Jolteon’s item. | Retry. Choose Wobbuffet. | Kangaskhan. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::reject_kangaskhan_with_miracleberry --> <!-- observed KANGASKHAN, expected WOBBUFFET --> |
+| Gen3. Kangaskhan holds Jolteon’s item. | Retry. Choose Wobbuffet. | Kangaskhan. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::reject_kangaskhan_with_miracleberry --> <!-- observed KANGASKHAN, expected WOBBUFFET --> |
+| Core. Aerodactyl holds Espeon’s item. | Retry. Choose Wobbuffet. | Aerodactyl. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::reject_aerodactyl_with_leftovers --> <!-- observed AERODACTYL, expected WOBBUFFET --> |
+| Gen3. Aerodactyl holds Espeon’s item. | Retry. Choose Wobbuffet. | Aerodactyl. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::reject_aerodactyl_with_leftovers --> <!-- observed AERODACTYL, expected WOBBUFFET --> |
+| Core. Porygon2 holds BrightPowder. | Accept Porygon2. | Retried and chose Wobbuffet. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::tower::accept_porygon2_with_brightpowder --> <!-- observed WOBBUFFET, expected PORYGON2 --> |
+| Gen3. Porygon2 holds BrightPowder. | Accept Porygon2. | Retried and chose Wobbuffet. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::tower::accept_porygon2_with_brightpowder --> <!-- observed WOBBUFFET, expected PORYGON2 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Repeat the first species, Jolteon. | The game retries and chooses Wobbuffet. |
+| Offer Umbreon with Gold Berry. | The game takes Umbreon without retrying. |
+
 ## Repeat the checks
 
 1. [Build the reference games](../README.md#run-the-tests).
 2. Run `cargo battle --no-fail-fast` for the ordinary tests and passing controls.
 3. Run `cargo regressions` for all separate checks, or `cargo gen3 -- --ignored` for one branch.
 4. Compare each failure with the applicable table. `python scripts/check-regressions.py gen3` repeats the run and checks the report automatically.
-5. Run `bash scripts/build-rom.sh crystal` and `python scripts/check-regressions.py core --crystal` to compare Core and its controls with the pinned original.
+5. Build `crystal` and `pc16` with [the comparison commands](../README.md#compare-core-with-original-crystal). Run `python scripts/check-regressions.py core --crystal` to compare Core and its controls with the applicable upstream games.
 6. On a new revision, repeat each check and its controls. Update commit links only after checking the new revision.
 7. Verify the cause, check the evidence and record the new result. For a resolved case remove its row and ignore setting. Keep the test and its expected result. Update totals and remove empty groups.
 

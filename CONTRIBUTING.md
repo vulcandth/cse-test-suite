@@ -1,4 +1,4 @@
-# Adding battle tests
+# Adding battle and PC16 tests
 
 Start with a single observable interaction and a control. Use the applicable [pinned game revision](README.md) for each target. Check that the chosen routine actually participates in the interaction on that branch.
 
@@ -16,10 +16,13 @@ Map each new test or group to evidence in [docs/sources.md](docs/sources.md). Ex
 
 Repeat the exact interaction and a one-condition control on [original Crystal](README.md#compare-core-with-original-crystal). Verify the fixture inputs, turn order, random draw and the point where the result is read. Check the CSE change history against the original routine. Distinguish a new discrepancy, an incomplete CSE fix, an inherited game bug and an incorrect expectation. Correct faulty tests. Preserve intended assertions for game bugs.
 
-Add a `**Crystal.**` paragraph to each Core group in [the report](docs/regressions.md). Record the evidence and end that line with `<!-- crystal passes -->` when Crystal meets the expectation, or `<!-- crystal matches -->` when it reproduces the exact failure. Separate groups with different outcomes. Add the matching controls to [the replay list](scripts/crystal-controls.txt). If an interaction has no retail equivalent, document why and check the closest meaningful control. Never substitute a non-comparable fixture.
+Add a `**Crystal.**` paragraph to each comparable Core group in [the report](docs/regressions.md). Record the evidence and end that line with `<!-- crystal passes -->` when Crystal meets the expectation, or `<!-- crystal matches -->` when it reproduces the exact failure. Separate groups with different outcomes. Add the matching controls to [the replay list](scripts/crystal-controls.txt). If an interaction has no retail equivalent, document why and check the closest meaningful control. Never substitute a non-comparable fixture.
+
+For cases under [tests/pc16](tests/pc16), add `**PC16.**` and `<!-- pc16 matches -->` or `<!-- pc16 passes -->`. Add the Crystal comparison too when the original implements the same interaction. If the upstream layout affects only a few rows, explain why. Append `<!-- pc16 passes -->` or `<!-- pc16 observed 47, expected 0 -->` after the affected row’s normal result. Put passing controls in [pc16-controls.txt](scripts/pc16-controls.txt). An upstream-only difference needs an explicit value there and an explanation in the source index. Verify with `python scripts/check-regressions.py core --crystal`.
 
 ## Where a case belongs
 
+* Add ID and storage routines to `tests/pc16/`. Use the game’s conversion calls for fixtures, check the mapping independently and label deliberate memory stress tests. For saves, verify the writer and reader separately before testing a round trip.
 * Put common rules under `tests/battles/` and register the module in `tests/battles/main.rs`. Wrap a branch-specific case in a core_only! or gen3_only! block next to its shared controls.
 * Start with `use crate::support::prelude::*`, then `Battle::new(mon(...), mon(...))?` and `b.turn(...)?`. Use `Battle::builder(...).stage(...).start()?` for a starting stage. See [fixtures](tests/battles/fixtures.rs). For either orientation, use `battle`, `builder`, `play`, `held` and `both_sides!` in [support/sides.rs](tests/battles/support/sides.rs).
 * A targeted `accuracy_roll`, `critical_roll`, `damage_roll`, `effect_roll` or `speed_tie_roll` must be consumed in the next turn. Use `rolls` for other required raw bytes, or `optional_rolls` for a decision that may be skipped. Check `turn.random_checks` when diagnosing which routine made the request. A neutral attack defaults to a hit, no critical, maximum damage and no optional secondary effect. [Move helpers](tests/battles/support/attacks.rs) keep those assumptions in one place.

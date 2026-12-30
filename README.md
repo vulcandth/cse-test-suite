@@ -2,7 +2,7 @@
 
 [![Test](https://github.com/vulcandth/cse-test-suite/actions/workflows/test.yml/badge.svg)](https://github.com/vulcandth/cse-test-suite/actions/workflows/test.yml)
 
-Run battle mechanics from [CrystalShireEngine](https://github.com/fellowship-of-the-roms/CrystalShireEngine) in a Game Boy Color emulator.
+Test the battle engine and 16-bit ID system from [CrystalShireEngine](https://github.com/fellowship-of-the-roms/CrystalShireEngine) in a Game Boy Color emulator.
 Each target builds a different game revision. Both targets run the [shared tests](tests/battles), then apply their own generation rules.
 
 | Target | CSE revision | Branch-specific checks |
@@ -11,6 +11,8 @@ Each target builds a different game revision. Both targets run the [shared tests
 | [Gen3](tests/battles/gen3.rs) | [`a7d64730b`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7d64730b8a0059f9d2730f31c9bee747aa19de4) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
 The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage, cures, multi-turn moves, Disable, Encore, individual strikes, Beat Up, Counter, Mirror Coat, protection, healing, recoil, HP costs and Destiny Bond.
+The [PC16 tests](tests/pc16) check species, move and item conversion, garbage collection, saves, Hall of Fame records, Day Care, PC storage, Battle Tower opponents and pending rewards. Each fixture starts with fresh emulator memory. No player save file is opened.
+
 The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) list the failures, evidence and controls for each build.
 
 ## Run the tests
@@ -32,7 +34,10 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | Command | Scope |
 | --- | --- |
 | `cargo test --locked` | Harness unit tests without a game build |
-| `cargo battle` | Harness and both default battle suites |
+| `cargo battle` | Harness, battles and PC16 on both targets |
+| `cargo core pc16::` | Core conversion tables and the systems that use them |
+| `cargo gen3 pc16::tower` | Tower opponents, retries and locked IDs |
+| `cargo core pc16::hall_of_fame -- --include-ignored` | History controls and known save failures |
 | `cargo core moves::tackle` | One move |
 | `cargo core locks::disable` | Disable, PP Ups and forced Struggle |
 | `cargo gen3 locks::rampage` | Forced turns, interruptions and fatigue |
@@ -57,10 +62,13 @@ To audit a Core failure, use the original Crystal revision merged into CSE. CI a
 
 ```sh
 bash scripts/build-rom.sh crystal
+bash scripts/build-rom.sh pc16
 python scripts/check-regressions.py core --crystal
 ```
 
-The script verifies [Crystal v1.0](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/roms.sha1) and runs each reported Core test and [selected passing controls](scripts/crystal-controls.txt) against it. The [Core comparison](docs/sources.md#original-crystal-comparison) distinguishes changes made in CSE from inherited behavior. A documented CSE change takes precedence. The comparison uses Crystal’s native IDs and zero stat experience. It rejects fixtures with nonzero CSE EVs. The two CSE targets keep separate pins and expectations.
+The script verifies [Crystal v1.0](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/roms.sha1) and runs comparable Core tests and [selected passing controls](scripts/crystal-controls.txt) against it. The [Core comparison](docs/sources.md#original-crystal-comparison) distinguishes changes made in CSE from inherited behavior. A documented CSE change takes precedence. The comparison uses Crystal’s native IDs and zero stat experience. It rejects fixtures with nonzero CSE EVs. The two CSE targets keep separate pins and expectations.
+
+Original Crystal has no runtime conversion tables. For those checks the same command replays the [PC16 scenarios and controls](scripts/pc16-controls.txt) against [pokecrystal16](https://github.com/fellowship-of-the-roms/pokecrystal16/commit/356283992119605718e8cd8a31e82579408a9a86). The Tower selection checks run against both games. See the [PC16 evidence](docs/sources.md#pc16-conversion-tables-and-save-data) for intentional differences and save layout.
 
 ## Writing a battle
 
