@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**173 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,172 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**173 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,286 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 8,372 of 8,545 checks. Gen3 passed 8,542 of 9,714 checks.
-The tables below give the 1,345 failures in 108 groups.
+Core passed 8,698 of 8,871 checks. Gen3 passed 8,810 of 10,096 checks.
+The tables below give the 1,459 failures in 116 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/9338eb3/docs/regressions.md) recorded 135 failures on Core and 1120 on Gen3.
-Those checks still fail on the same revisions. The other 90 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/ef9f7b2/docs/regressions.md) recorded 173 failures on Core and 1172 on Gen3.
+Those checks still fail on the same revisions. The other 114 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -92,7 +92,7 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Knock Off and Trick against Endure on Gen3](#knock-off-and-trick-against-endure-on-gen3) | 4 | Knock Off leaves the item active and Trick leaves the user empty-handed. |
 | [Recovery by time and weather on Gen3](#recovery-by-time-and-weather-on-gen3) | 66 | The time of day still affects recovery. Sunlight uses the old multiplier. |
 | [Jump Kick and Hi Jump Kick crash damage on Gen3](#jump-kick-and-hi-jump-kick-crash-damage-on-gen3) | 12 | A miss or shield costs one eighth of the potential damage. |
-| [Double-Edge recoil on Gen3](#double-edge-recoil-on-gen3) | 20 | Double-Edge still charges one quarter of damage. |
+| [Double-Edge recoil on Gen3](#double-edge-recoil-on-gen3) | 22 | Double-Edge still charges one quarter of damage. |
 | [Volt Tackle recoil on Gen3](#volt-tackle-recoil-on-gen3) | 24 | Volt Tackle deals damage without recoil. |
 | [Draining moves against a substitute on Gen3](#draining-moves-against-a-substitute-on-gen3) | 16 | Four absorption moves fail before reaching the substitute. |
 | [Recoil against a substitute on Gen3](#recoil-against-a-substitute-on-gen3) | 16 | The user loses 1 HP regardless of damage to the substitute. |
@@ -127,6 +127,14 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Thick Club and Light Ball below the stat cap](#thick-club-and-light-ball-below-the-stat-cap) | 68 | A doubled stat can jump to 999 while still below the limit. |
 | [Thick Club and Light Ball after Transform](#thick-club-and-light-ball-after-transform) | 12 | Gen3 uses the original species for the damage bonus. |
 | [Transform on the first turn of Dive](#transform-on-the-first-turn-of-dive) | 2 | Transform copies a target that is underwater. |
+| [Charging moves write an invalid move ID on Gen3](#charging-moves-write-an-invalid-move-id-on-gen3) | 38 | Five charging moves save 198. Mimic and Sketch can stall while looking up its name. |
+| [Sketch during a charge on Gen3](#sketch-during-a-charge-on-gen3) | 8 | Sketch copies Fly and Dig before their release. |
+| [Copying a failed Mirror Move or Sleep Talk on Gen3](#copying-a-failed-mirror-move-or-sleep-talk-on-gen3) | 8 | Mimic and Sketch both lose the action. |
+| [Mimic through Substitute and after Transform on Gen3](#mimic-through-substitute-and-after-transform-on-gen3) | 4 | Mimic succeeds despite a blocked target or transformed user. |
+| [Mimic against a transformed target on Gen3](#mimic-against-a-transformed-target-on-gen3) | 2 | The target can supply Growl after Transform. The references disagree. |
+| [Mimic and PP Ups on Gen3](#mimic-and-pp-ups-on-gen3) | 2 | The copied move loses the PP Up count on Mimic. |
+| [Metronome selection on Gen3](#metronome-selection-on-gen3) | 16 | The game rerolls known moves and accepts four forbidden moves. |
+| [Mirror Move on Gen3](#mirror-move-on-gen3) | 34 | The game copies the last opposing action and refuses known moves. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -2254,6 +2262,8 @@ In [health/crash](../tests/battles/health/crash.rs), run a non-critical hit by l
 
 Check the last HP of a level 20 Eevee and a surviving Snorlax in [health/recoil](../tests/battles/health/recoil.rs). The uncovered Snorlax controls from [health/substitute](../tests/battles/health/substitute.rs) isolate this rate from the separate damage-record issue. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
 
+[Metronome](../tests/battles/copying/metronome.rs) reproduces the same ratio. Calling Take Down instead costs the correct quarter. [Copying and calling moves](sources.md#copying-and-calling-moves).
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Double-Edge, last 6 HP. | Lost 2 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_6_hp::player --> <!-- observed 1, expected 2 --> |
@@ -2276,6 +2286,8 @@ Check the last HP of a level 20 Eevee and a surviving Snorlax in [health/recoil]
 | Gen3. Opponent. Level 25 against uncovered Snorlax. | Lost 7 HP. | Lost 5 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_without_substitute_at_25::opponent --> <!-- observed 5, expected 7 --> |
 | Gen3. Player. Level 100 against uncovered Snorlax. | Lost 78 HP. | Lost 58 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_without_substitute_at_100::player --> <!-- observed 58, expected 78 --> |
 | Gen3. Opponent. Level 100 against uncovered Snorlax. | Lost 78 HP. | Lost 58 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_without_substitute_at_100::opponent --> <!-- observed 58, expected 78 --> |
+| Gen3. Player. Call Double-Edge through Metronome. | 21 HP. | 15 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::called_double_edge_costs_recoil::player --> <!-- observed 15, expected 21 --> |
+| Gen3. Opponent. Call Double-Edge through Metronome. | 21 HP. | 15 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::called_double_edge_costs_recoil::opponent --> <!-- observed 15, expected 21 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -3350,6 +3362,254 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | --- | --- |
 | Change Dive to Fly or Dig. | The user stays unchanged. |
 | Change Dive to Splash. | The user transforms. |
+
+## Charging moves write an invalid move ID on Gen3
+
+**Cause.** [Charge](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5380-L5517) keeps the move ID in H. Except for Fly and Dig it calls [RaiseSub](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2048-L2067). The [Baton Pass change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/0fa5e48f3790cf2f866fd86975b427870a6b47e9) looks up the move effect with [GetBattleVarAddr](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/home/battle_vars.asm#L1-L47). That replaces HL with `$c609` or `$c610`. Charge then stores H, now `$c6` (198), in the two last-move fields. [Sketch](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/sketch.asm#L1-L117) and [Mimic](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mimic.asm#L1-L51) copy the unallocated ID into the learner’s moveset. [GetMoveName](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/home/names.asm#L315-L338) cannot resolve its name.
+
+**Possible correction.** Preserve HL through the Baton Pass check. Use `GetBattleVar` for a value-only read. Check the two history fields before the copy and test which moves are eligible separately.
+
+[History](../tests/battles/copying/history.rs) compares the two fields with the dynamic ID allocated to the actual move. [Copying](../tests/battles/copying.rs) reports `Err(198)` only when the slot and the name request agree and that ID fails to resolve. The timeout occurs inside `GetNthString`. The game does not return a completed turn in these cases. [Copying and calling moves](sources.md#copying-and-calling-moves) gives the expected slots.
+
+**Local experiment.** Replace only that read in a separate build of Gen3. All 18 incorrect history pairs then match and all 20 stalled lookups complete. Mimic copies SolarBeam. It still copies Dive while the target should be hidden. Sketch learns the charging move too early, as in the [Fly and Dig checks](#sketch-during-a-charge-on-gen3). CI and the table use the original revision.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. SolarBeam on turn one. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::solarbeam_on_the_first_turn::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. SolarBeam on turn one. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::solarbeam_on_the_first_turn::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. Razor Wind on turn one. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::razor_wind_on_the_first_turn::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. Razor Wind on turn one. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::razor_wind_on_the_first_turn::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. Sky Attack on turn one. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::sky_attack_on_the_first_turn::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. Sky Attack on turn one. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::sky_attack_on_the_first_turn::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. Skull Bash on turn one. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::skull_bash_on_the_first_turn::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. Skull Bash on turn one. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::skull_bash_on_the_first_turn::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. Dive on turn one. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::dive_on_the_first_turn::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. Dive on turn one. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::dive_on_the_first_turn::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. SolarBeam after Substitute. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::solarbeam_after_substitute::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. SolarBeam after Substitute. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::solarbeam_after_substitute::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. SolarBeam after Splash. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::solarbeam_after_splash::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. SolarBeam after Splash. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::solarbeam_after_splash::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. Sky Attack after Substitute. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::sky_attack_after_substitute::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. Sky Attack after Substitute. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::sky_attack_after_substitute::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. Sky Attack after Splash. Last and counter IDs. | `[1, 1]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::sky_attack_after_splash::player --> <!-- observed [198, 198], expected [1, 1] --> |
+| Gen3. Opponent. Sky Attack after Splash. Last and counter IDs. | `[2, 2]`. | `[198, 198]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::history::sky_attack_after_splash::opponent --> <!-- observed [198, 198], expected [2, 2] --> |
+| Gen3. Player. Sketch during SolarBeam on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::solarbeam_as_the_first_action::player --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Opponent. Sketch during SolarBeam on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::solarbeam_as_the_first_action::opponent --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Player. Sketch during SolarBeam after Growl. | Slot resolves to `Ok(GROWL)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::solarbeam_after_growl::player --> <!-- observed Err(198), expected Ok(GROWL) --> |
+| Gen3. Opponent. Sketch during SolarBeam after Growl. | Slot resolves to `Ok(GROWL)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::solarbeam_after_growl::opponent --> <!-- observed Err(198), expected Ok(GROWL) --> |
+| Gen3. Player. Sketch during SolarBeam after Harden. | Slot resolves to `Ok(HARDEN)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::solarbeam_after_harden::player --> <!-- observed Err(198), expected Ok(HARDEN) --> |
+| Gen3. Opponent. Sketch during SolarBeam after Harden. | Slot resolves to `Ok(HARDEN)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::solarbeam_after_harden::opponent --> <!-- observed Err(198), expected Ok(HARDEN) --> |
+| Gen3. Player. Sketch during Razor Wind on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::razor_wind_as_the_first_action::player --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Opponent. Sketch during Razor Wind on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::razor_wind_as_the_first_action::opponent --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Player. Sketch during Sky Attack on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::sky_attack_as_the_first_action::player --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Opponent. Sketch during Sky Attack on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::sky_attack_as_the_first_action::opponent --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Player. Sketch during Skull Bash on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::skull_bash_as_the_first_action::player --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Opponent. Sketch during Skull Bash on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::skull_bash_as_the_first_action::opponent --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Player. Sketch during Dive on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::cannot_copy_a_diving_target::player --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Opponent. Sketch during Dive on turn one. | Slot resolves to `Ok(SKETCH)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::cannot_copy_a_diving_target::opponent --> <!-- observed Err(198), expected Ok(SKETCH) --> |
+| Gen3. Player. Sketch during Dive after Growl. | Slot resolves to `Ok(GROWL)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::dive_after_growl::player --> <!-- observed Err(198), expected Ok(GROWL) --> |
+| Gen3. Opponent. Sketch during Dive after Growl. | Slot resolves to `Ok(GROWL)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::dive_after_growl::opponent --> <!-- observed Err(198), expected Ok(GROWL) --> |
+| Gen3. Player. Mimic during SolarBeam. | Slot resolves to `Ok(SOLARBEAM)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::can_copy_a_visible_charge::player --> <!-- observed Err(198), expected Ok(SOLARBEAM) --> |
+| Gen3. Opponent. Mimic during SolarBeam. | Slot resolves to `Ok(SOLARBEAM)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::can_copy_a_visible_charge::opponent --> <!-- observed Err(198), expected Ok(SOLARBEAM) --> |
+| Gen3. Player. Mimic during Dive. | Slot resolves to `Ok(MIMIC)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::cannot_copy_a_diving_target::player --> <!-- observed Err(198), expected Ok(MIMIC) --> |
+| Gen3. Opponent. Mimic during Dive. | Slot resolves to `Ok(MIMIC)`. | `Err(198)`. Name lookup timed out. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::cannot_copy_a_diving_target::opponent --> <!-- observed Err(198), expected Ok(MIMIC) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Charge Fly or Dig, including after Splash or Substitute. | Both fields equal the move’s actual ID. |
+| Use Growl, Pound, Defense Curl or Water Pulse. | Both fields hold the correct ID, including the extended move. |
+| Wait one turn and use Sketch as the attack resolves. | All seven two-turn attacks are learned in the correct slot on release. |
+
+## Sketch during a charge on Gen3
+
+**Cause.** [Sketch](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/sketch.asm#L1-L117) uses the last counter move. [Charge](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5380-L5517) updates that field on the first turn. Fly and Dig keep valid IDs and isolate this behavior from the [name lookup failure](#charging-moves-write-an-invalid-move-id-on-gen3).
+
+**Possible correction.** Track the last announced move separately. Sketch should keep its slot if no move has been announced. Otherwise learn the previous announcement until the charging move is released.
+
+[Copying and calling moves](sources.md#copying-and-calling-moves) explains the generation split. Core and original Crystal both learn the charging move.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Sketch on turn one of Fly. | SKETCH. | FLY. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::fly_as_the_first_action::player --> <!-- observed FLY, expected SKETCH --> |
+| Gen3. Opponent. Sketch on turn one of Fly. | SKETCH. | FLY. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::fly_as_the_first_action::opponent --> <!-- observed FLY, expected SKETCH --> |
+| Gen3. Player. Sketch on turn one of Dig. | SKETCH. | DIG. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::dig_as_the_first_action::player --> <!-- observed DIG, expected SKETCH --> |
+| Gen3. Opponent. Sketch on turn one of Dig. | SKETCH. | DIG. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::dig_as_the_first_action::opponent --> <!-- observed DIG, expected SKETCH --> |
+| Gen3. Player. Sketch on turn one of Fly after Growl. | GROWL. | FLY. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::fly_after_growl::player --> <!-- observed FLY, expected GROWL --> |
+| Gen3. Opponent. Sketch on turn one of Fly after Growl. | GROWL. | FLY. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::fly_after_growl::opponent --> <!-- observed FLY, expected GROWL --> |
+| Gen3. Player. Sketch on turn one of Fly after Harden. | HARDEN. | FLY. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::fly_after_harden::player --> <!-- observed FLY, expected HARDEN --> |
+| Gen3. Opponent. Sketch on turn one of Fly after Harden. | HARDEN. | FLY. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::fly_after_harden::opponent --> <!-- observed FLY, expected HARDEN --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Sketch before any opposing action. | The slot stays Sketch. |
+| Choose Growl directly. | The party and active slot learn Growl. |
+| Use Sketch when Fly or Dig lands. | Sketch learns the released move. |
+
+## Copying a failed Mirror Move or Sleep Talk on Gen3
+
+**Cause.** [MirrorMove](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mirror_move.asm#L1-L46) and [SleepTalk](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/sleep_talk.asm#L1-L138) call [ClearLastMove](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5836-L5847) before they can fail. [Sketch](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/sketch.asm#L1-L117) and [Mimic](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mimic.asm#L1-L51) see empty history.
+
+**Possible correction.** Keep the selected and printed actions for these readers even if the move calls no other move. Apply their exclusion lists separately.
+
+[Copying and calling moves](sources.md#copying-and-calling-moves). The target used PP and announced the move. The two moves are eligible in Generation III.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Sketch after a failed Mirror Move. | MIRROR_MOVE. | SKETCH. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::mirror_move_depends_on_generation::player --> <!-- observed SKETCH, expected MIRROR_MOVE --> |
+| Gen3. Opponent. Sketch after a failed Mirror Move. | MIRROR_MOVE. | SKETCH. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::mirror_move_depends_on_generation::opponent --> <!-- observed SKETCH, expected MIRROR_MOVE --> |
+| Gen3. Player. Mimic after a failed Mirror Move. | MIRROR_MOVE. | MIMIC. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::copying_mirror_move::player --> <!-- observed MIMIC, expected MIRROR_MOVE --> |
+| Gen3. Opponent. Mimic after a failed Mirror Move. | MIRROR_MOVE. | MIMIC. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::copying_mirror_move::opponent --> <!-- observed MIMIC, expected MIRROR_MOVE --> |
+| Gen3. Player. Sketch after a failed Sleep Talk. | SLEEP_TALK. | SKETCH. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::sleep_talk_depends_on_generation::player --> <!-- observed SKETCH, expected SLEEP_TALK --> |
+| Gen3. Opponent. Sketch after a failed Sleep Talk. | SLEEP_TALK. | SKETCH. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::sketch::sleep_talk_depends_on_generation::opponent --> <!-- observed SKETCH, expected SLEEP_TALK --> |
+| Gen3. Player. Mimic after a failed Sleep Talk. | SLEEP_TALK. | MIMIC. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::copying_sleep_talk::player --> <!-- observed MIMIC, expected SLEEP_TALK --> |
+| Gen3. Opponent. Mimic after a failed Sleep Talk. | SLEEP_TALK. | MIMIC. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::copying_sleep_talk::opponent --> <!-- observed MIMIC, expected SLEEP_TALK --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Swords Dance directly. | Sketch learns Swords Dance. |
+| Use Recover at full HP. | Mimic replaces itself with Recover even though healing failed. |
+| Choose Metronome and call Swords Dance. | Neither copy move learns the called attack. |
+
+## Mimic through Substitute and after Transform on Gen3
+
+**Cause.** [Mimic](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mimic.asm#L1-L51) checks hidden and protected opponents. It does not check the substitute or the transformed state of the user.
+
+**Possible correction.** Reject these two cases before replacing the move. Continue to charge the attempt and leave the party intact.
+
+[Copying and calling moves](sources.md#copying-and-calling-moves). These conditions differ from Core and the original Crystal controls.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Target uses Growl behind Substitute. | MIMIC. | GROWL. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::a_target_behind_a_substitute::player --> <!-- observed GROWL, expected MIMIC --> |
+| Gen3. Opponent. Target uses Growl behind Substitute. | MIMIC. | GROWL. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::a_target_behind_a_substitute::opponent --> <!-- observed GROWL, expected MIMIC --> |
+| Gen3. Player. Transformed user tries to copy Growl. | MIMIC. | GROWL. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::a_transformed_user::player --> <!-- observed GROWL, expected MIMIC --> |
+| Gen3. Opponent. Transformed user tries to copy Growl. | MIMIC. | GROWL. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::a_transformed_user::opponent --> <!-- observed GROWL, expected MIMIC --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Substitute with Splash. | Mimic copies Growl. |
+| Use the same model without Transform. | Mimic copies Growl and the party retains Mimic. |
+
+## Mimic against a transformed target on Gen3
+
+**Cause.** [Mimic](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mimic.asm#L1-L51) reads the last action without checking whether its source has transformed.
+
+**Rule to confirm.** Confirm whether a target that used Transform, then Splash and Growl, can supply Growl. The Japanese article rules it out. The Emerald routine tests only the user. Keep the article’s assertion until the exact interaction is confirmed.
+
+[Copying and calling moves](sources.md#copying-and-calling-moves). The target copied a different Pokémon before the learner came in. The learner does not already know Growl. This check does not ask Mimic to copy Transform itself.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Target transforms, then uses Splash and Growl. | MIMIC. | GROWL. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::a_transformed_target_using_growl::player --> <!-- observed GROWL, expected MIMIC --> |
+| Gen3. Opponent. Target transforms, then uses Splash and Growl. | MIMIC. | GROWL. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::a_transformed_target_using_growl::opponent --> <!-- observed GROWL, expected MIMIC --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Splash on turn one in place of Transform. | The same learner copies Growl. |
+
+## Mimic and PP Ups on Gen3
+
+**Cause.** [Mimic](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mimic.asm#L1-L51) stores the byte 5 in the temporary slot. The upper two bits that held the PP Up count are cleared.
+
+**Possible correction.** Retain the user’s two PP Up bits while setting remaining PP to five. Do not take the target’s PP Ups.
+
+[Copying and calling moves](sources.md#copying-and-calling-moves). This rule concerns maximum PP. Both checks start with five usable PP on the copied move.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Copy Growl with three PP Ups on Mimic. | 3 PP Ups. | 0 PP Ups. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::mimic_with_three_pp_ups::player --> <!-- observed 0, expected 3 --> |
+| Gen3. Opponent. Copy Growl with three PP Ups on Mimic. | 3 PP Ups. | 0 PP Ups. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mimic::mimic_with_three_pp_ups::opponent --> <!-- observed 0, expected 3 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove all PP Ups from Mimic. | Growl has five remaining PP and no PP Ups. |
+| Put three PP Ups on the target’s Growl instead. | The user gets five PP and no PP Ups in each of the four slots. |
+
+## Metronome selection on Gen3
+
+**Cause.** [Metronome](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/metronome.asm#L1-L37) checks the [exclusions](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/metronome_exception_moves.asm#L1-L16) and calls [CheckUserMove](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5915-L5938). Both filters still use the Generation II rules.
+
+**Possible correction.** On Gen3 allow a known move. Add Focus Punch, Trick, Snatch and Covet to the exceptions using full move indexes.
+
+[Copying and calling moves](sources.md#copying-and-calling-moves). [Metronome tests](../tests/battles/copying/metronome.rs) supply candidate indexes through the game’s RNG calls. Each recorded draw comes from the running selection loop.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Swords Dance already in slot 1. Attack and Defense stages. | `(2, 0)` from Swords Dance. | `(0, 1)` from Defense Curl. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::swords_dance_is_known_in_slot_1::player --> <!-- observed (0, 1), expected (2, 0) --> |
+| Gen3. Opponent. Swords Dance already in slot 1. Attack and Defense stages. | `(2, 0)` from Swords Dance. | `(0, 1)` from Defense Curl. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::swords_dance_is_known_in_slot_1::opponent --> <!-- observed (0, 1), expected (2, 0) --> |
+| Gen3. Player. Swords Dance already in slot 2. Attack and Defense stages. | `(2, 0)` from Swords Dance. | `(0, 1)` from Defense Curl. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::swords_dance_is_known_in_slot_2::player --> <!-- observed (0, 1), expected (2, 0) --> |
+| Gen3. Opponent. Swords Dance already in slot 2. Attack and Defense stages. | `(2, 0)` from Swords Dance. | `(0, 1)` from Defense Curl. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::swords_dance_is_known_in_slot_2::opponent --> <!-- observed (0, 1), expected (2, 0) --> |
+| Gen3. Player. Swords Dance already in slot 3. Attack and Defense stages. | `(2, 0)` from Swords Dance. | `(0, 1)` from Defense Curl. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::swords_dance_is_known_in_slot_3::player --> <!-- observed (0, 1), expected (2, 0) --> |
+| Gen3. Opponent. Swords Dance already in slot 3. Attack and Defense stages. | `(2, 0)` from Swords Dance. | `(0, 1)` from Defense Curl. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::swords_dance_is_known_in_slot_3::opponent --> <!-- observed (0, 1), expected (2, 0) --> |
+| Gen3. Player. Swords Dance already in slot 4. Attack and Defense stages. | `(2, 0)` from Swords Dance. | `(0, 1)` from Defense Curl. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::swords_dance_is_known_in_slot_4::player --> <!-- observed (0, 1), expected (2, 0) --> |
+| Gen3. Opponent. Swords Dance already in slot 4. Attack and Defense stages. | `(2, 0)` from Swords Dance. | `(0, 1)` from Defense Curl. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::swords_dance_is_known_in_slot_4::opponent --> <!-- observed (0, 1), expected (2, 0) --> |
+| Gen3. Player. Offer Focus Punch, then Swords Dance. | Draw indexes `[264, 14]`. | Draw indexes `[264]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::rejects_focus_punch_and_tries_again::player --> <!-- observed [264], expected [264, 14] --> |
+| Gen3. Opponent. Offer Focus Punch, then Swords Dance. | Draw indexes `[264, 14]`. | Draw indexes `[264]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::rejects_focus_punch_and_tries_again::opponent --> <!-- observed [264], expected [264, 14] --> |
+| Gen3. Player. Offer Trick, then Swords Dance. | Draw indexes `[269, 14]`. | Draw indexes `[269]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::rejects_trick_and_tries_again::player --> <!-- observed [269], expected [269, 14] --> |
+| Gen3. Opponent. Offer Trick, then Swords Dance. | Draw indexes `[269, 14]`. | Draw indexes `[269]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::rejects_trick_and_tries_again::opponent --> <!-- observed [269], expected [269, 14] --> |
+| Gen3. Player. Offer Snatch, then Swords Dance. | Draw indexes `[287, 14]`. | Draw indexes `[287]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::rejects_snatch_and_tries_again::player --> <!-- observed [287], expected [287, 14] --> |
+| Gen3. Opponent. Offer Snatch, then Swords Dance. | Draw indexes `[287, 14]`. | Draw indexes `[287]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::rejects_snatch_and_tries_again::opponent --> <!-- observed [287], expected [287, 14] --> |
+| Gen3. Player. Offer Covet, then Swords Dance. | Draw indexes `[341, 14]`. | Draw indexes `[341]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::rejects_covet_and_tries_again::player --> <!-- observed [341], expected [341, 14] --> |
+| Gen3. Opponent. Offer Covet, then Swords Dance. | Draw indexes `[341, 14]`. | Draw indexes `[341]`. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::metronome::rejects_covet_and_tries_again::opponent --> <!-- observed [341], expected [341, 14] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace the known Swords Dance in each slot with Tackle. | The first draw raises Attack by two stages. |
+| Offer Thief, Detect or Counter before Swords Dance. | The game rejects the first candidate and uses Swords Dance. |
+| Offer Assist, Magic Coat, Swallow or Nature Power. | The game accepts the first candidate. |
+| Offer two exclusions before Defense Curl. | The turn costs one PP. |
+
+## Mirror Move on Gen3
+
+**Cause.** [MirrorMove](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mirror_move.asm#L1-L46) reads the opponent’s last counter move and rejects a match in [CheckUserMove](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5915-L5938). Misses and self-targeting moves can replace a valid hit. Switching out the attacker removes the history.
+
+**Possible correction.** Keep the last eligible move received by the user. Leave that value alone on a miss, self-targeting action or change of attacker. Let the user call a move it knows without spending that slot’s PP.
+
+[Copying and calling moves](sources.md#copying-and-calling-moves). The Generation II rule still applies to Core. [Mirror Move tests](../tests/battles/copying/mirror_move.rs) compare the actual returned hit or change in stages.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Receive a known Pound. | Return Pound. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::pound_when_the_user_knows_pound::player --> <!-- observed None, expected Some(POUND) --> |
+| Gen3. Opponent. Receive a known Pound. | Return Pound. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::pound_when_the_user_knows_pound::opponent --> <!-- observed None, expected Some(POUND) --> |
+| Gen3. Player. Receive a known Tackle. | Return Tackle. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::tackle_when_the_user_knows_tackle::player --> <!-- observed None, expected Some(TACKLE) --> |
+| Gen3. Opponent. Receive a known Tackle. | Return Tackle. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::tackle_when_the_user_knows_tackle::opponent --> <!-- observed None, expected Some(TACKLE) --> |
+| Gen3. Player. Receive a known Quick Attack. | Return Quick Attack. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::quick_attack_when_the_user_knows_quick_attack::player --> <!-- observed None, expected Some(QUICK_ATTACK) --> |
+| Gen3. Opponent. Receive a known Quick Attack. | Return Quick Attack. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::quick_attack_when_the_user_knows_quick_attack::opponent --> <!-- observed None, expected Some(QUICK_ATTACK) --> |
+| Gen3. Player. Receive a known Water Gun. | Return Water Gun. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::water_gun_when_the_user_knows_water_gun::player --> <!-- observed None, expected Some(WATER_GUN) --> |
+| Gen3. Opponent. Receive a known Water Gun. | Return Water Gun. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::water_gun_when_the_user_knows_water_gun::opponent --> <!-- observed None, expected Some(WATER_GUN) --> |
+| Gen3. Player. Receive a known Water Pulse. | Return Water Pulse. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::water_pulse_when_the_user_knows_water_pulse::player --> <!-- observed None, expected Some(WATER_PULSE) --> |
+| Gen3. Opponent. Receive a known Water Pulse. | Return Water Pulse. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::water_pulse_when_the_user_knows_water_pulse::opponent --> <!-- observed None, expected Some(WATER_PULSE) --> |
+| Gen3. Player. Use Mirror Move after Swords Dance. Attack stage. | 0. | 2. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_swords_dance::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Use Mirror Move after Swords Dance. Attack stage. | 0. | 2. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_swords_dance::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Use Mirror Move after Agility. Speed stage. | 0. | 2. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_agility::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Use Mirror Move after Agility. Speed stage. | 0. | 2. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_agility::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Use Mirror Move after Growth. Special Attack stage. | 0. | 1. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_growth::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Use Mirror Move after Growth. Special Attack stage. | 0. | 1. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_growth::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Use Mirror Move after Harden. Defense stage. | 0. | 1. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_harden::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Use Mirror Move after Harden. Defense stage. | 0. | 1. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_harden::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Use Mirror Move after Defense Curl. Defense stage. | 0. | 1. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_defense_curl::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Use Mirror Move after Defense Curl. Defense stage. | 0. | 1. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_defense_curl::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Tackle misses the user. | 0 hits returned. | 1 hit returned. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_a_missed_tackle::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Tackle misses the user. | 0 hits returned. | 1 hit returned. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::after_a_missed_tackle::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Receive Pound before harden. | Return Pound. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::pound_then_harden::player --> <!-- observed None, expected Some(POUND) --> |
+| Gen3. Opponent. Receive Pound before harden. | Return Pound. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::pound_then_harden::opponent --> <!-- observed None, expected Some(POUND) --> |
+| Gen3. Player. Receive Pound before splash. | Return Pound. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::pound_then_splash::player --> <!-- observed None, expected Some(POUND) --> |
+| Gen3. Opponent. Receive Pound before splash. | Return Pound. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::pound_then_splash::opponent --> <!-- observed None, expected Some(POUND) --> |
+| Gen3. Player. Receive Pound before a switch. | Return Pound. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::pound_then_a_switch::player --> <!-- observed None, expected Some(POUND) --> |
+| Gen3. Opponent. Receive Pound before a switch. | Return Pound. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::pound_then_a_switch::opponent --> <!-- observed None, expected Some(POUND) --> |
+| Gen3. Player. Receive Tackle before harden. | Return Tackle. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::tackle_then_harden::player --> <!-- observed None, expected Some(TACKLE) --> |
+| Gen3. Opponent. Receive Tackle before harden. | Return Tackle. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::tackle_then_harden::opponent --> <!-- observed None, expected Some(TACKLE) --> |
+| Gen3. Player. Receive Tackle before splash. | Return Tackle. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::tackle_then_splash::player --> <!-- observed None, expected Some(TACKLE) --> |
+| Gen3. Opponent. Receive Tackle before splash. | Return Tackle. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::tackle_then_splash::opponent --> <!-- observed None, expected Some(TACKLE) --> |
+| Gen3. Player. Receive Tackle before a switch. | Return Tackle. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::tackle_then_a_switch::player --> <!-- observed None, expected Some(TACKLE) --> |
+| Gen3. Opponent. Receive Tackle before a switch. | Return Tackle. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test copying::mirror_move::tackle_then_a_switch::opponent --> <!-- observed None, expected Some(TACKLE) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace the known move with Scratch. | All five attacks are returned, including Water Pulse. |
+| Change only the accuracy roll so Tackle lands. | The user returns one hit. |
+| Follow Pound with Tackle or Tackle with Pound. | The second attack determines the reply. |
+| Use Mirror Move before any action. | The attempt spends one PP without returning an attack. |
 
 ## Repeat the checks
 

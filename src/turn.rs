@@ -41,6 +41,8 @@ pub struct Turn {
     pub accuracy_checks: Vec<AccuracyCheck>,
     /// Each BattleRandom result with the routine that requested it.
     pub random_checks: Vec<RandomCheck>,
+    /// Metronome candidates in draw order, including rejected indexes.
+    pub metronome_draws: Vec<u16>,
     /// Unscoped optional bytes actually consumed by this turn, in order.
     pub optional_rolls: Vec<u8>,
     pub(crate) next_seed: Option<u32>,
@@ -76,7 +78,7 @@ fn side(emu: &Emulator) -> Result<Side> {
 fn current_move(emu: &Emulator) -> Result<(Side, Move)> {
     let user = side(emu)?;
     let id = emu.byte(&user.var("MoveStructAnimation"))?;
-    let movement = Move::from_id(emu.index("Move", id)?).context("unknown active move")?;
+    let movement = emu.move_from_id(id).context("unknown active move")?;
     Ok((user, movement))
 }
 
@@ -552,6 +554,7 @@ pub(crate) fn execute(
         escape_checks: choices.escapes,
         accuracy_checks: choices.checks,
         random_checks: choices.random,
+        metronome_draws: choices.metronome_draws,
         optional_rolls: choices.used_optional,
         next_seed: choices.seed,
         hits: hits.finish()?,

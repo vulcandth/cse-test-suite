@@ -292,3 +292,36 @@ copying::offense::mew_as_farfetch_d_with_stick::*
 copying::offense::mew_as_farfetch_d_without_an_item::*
 copying::offense::farfetch_d_as_mew_with_stick::*
 copying::offense::farfetch_d_as_mew_without_an_item::*
+
+# Which side of Transform blocks Sketch, and what counts as move history?
+copying::sketch::a_transformed_user_cannot_learn_growl::player = GROWL, expected SKETCH
+copying::sketch::a_transformed_user_cannot_learn_growl::opponent = GROWL, expected SKETCH
+copying::sketch::a_transformed_target_using_growl::player = SKETCH, expected GROWL
+copying::sketch::a_transformed_target_using_growl::opponent = SKETCH, expected GROWL
+copying::sketch::the_same_moves_allow_growl_without_transform::*
+copying::sketch::an_untransformed_target_using_growl::*
+copying::sketch::fly_as_the_first_action::*
+copying::sketch::dig_as_the_first_action::*
+copying::sketch::solarbeam_as_the_first_action::*
+copying::sketch::razor_wind_as_the_first_action::*
+copying::sketch::skull_bash_as_the_first_action::*
+copying::sketch::sky_attack_as_the_first_action::*
+copying::sketch::fly_after_growl::*
+copying::sketch::fly_after_harden::*
+copying::sketch::solarbeam_after_growl::*
+copying::sketch::solarbeam_after_harden::*
+copying::sketch::learns_fly_at_release::*
+copying::sketch::learns_solarbeam_at_release::*
+copying::mimic::a_transformed_user::*
+copying::mimic::an_untransformed_user::*
+copying::mimic::a_transformed_target_using_growl::*
+copying::mimic::an_untransformed_target_using_growl::*
+copying::mimic::a_target_behind_a_substitute::*
+copying::mimic::a_target_in_the_open::*
+copying::mimic::can_copy_a_visible_charge::*
+copying::mimic::cannot_copy_a_flying_target::*
+copying::mirror_move::tackle_then_harden::*
+copying::mirror_move::after_a_missed_tackle::*
+copying::mirror_move::after_a_landed_tackle::*
+copying::metronome::swords_dance_is_known_in_slot_1::*
+copying::metronome::swords_dance_is_absent_with_tackle_in_slot_1::*

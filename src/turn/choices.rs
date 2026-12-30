@@ -28,6 +28,8 @@ pub struct RandomCheck {
 
 #[derive(Default, Debug)]
 pub(crate) struct Choices {
+    pub metronome_draws: Vec<u16>,
+    pub metronome_high: Option<u8>,
     pub seed: Option<u32>,
     pub used_optional: Vec<u8>,
     pub refusals: VecDeque<crate::ItemUse>,
@@ -54,6 +56,27 @@ pub(crate) struct Choices {
 }
 
 impl Choices {
+    pub fn metronome(&mut self, emu: &Emulator, movement: Move) {
+        let index = movement.id();
+        if emu.rom.crystal.is_some() {
+            let byte = u8::try_from(index).expect("Crystal uses one-byte move indexes");
+            self.optional_named
+                .push_back(("BattleCommand_Metronome.GetMove", byte));
+        } else if emu.gen3 {
+            for byte in index.to_be_bytes() {
+                self.optional_named.push_back(("ChooseRandomMove", byte));
+            }
+        } else {
+            // Core draws a zero-based offset and increments it after validation.
+            assert!(
+                (1..=256).contains(&index),
+                "invalid Core Metronome index {index}"
+            );
+            self.optional_named
+                .push_back(("ChooseRandomMove", (index - 1) as u8));
+        }
+    }
+
     pub fn replacement(&mut self, emu: &Emulator, side: Side) -> Result<u8> {
         if let Some(slot) = self.replacements[side as usize].pop_front() {
             super::actions::reserve(emu, side, slot)?;
@@ -140,6 +163,18 @@ impl Choices {
         }
         if tie {
             self.tie = Some(roll);
+        }
+        match caller {
+            "BattleCommand_Metronome.GetMove" => self.metronome_draws.push(u16::from(roll)),
+            "ChooseRandomMove" if !emu.gen3 => self.metronome_draws.push(u16::from(roll) + 1),
+            "ChooseRandomMove" => {
+                if let Some(high) = self.metronome_high.take() {
+                    self.metronome_draws.push(u16::from_be_bytes([high, roll]));
+                } else {
+                    self.metronome_high = Some(roll & 1);
+                }
+            }
+            _ => {}
         }
         self.random.push(RandomCheck {
             caller: caller.into(),

@@ -124,6 +124,13 @@ impl Emulator {
         self.set(&side.mon("Species"), id)
     }
 
+    /// Read an existing battle move ID without allocating a conversion entry.
+    /// An unassigned nonzero ID is an error, distinct from an empty slot.
+    pub fn move_from_id(&self, id: u8) -> Result<crate::Move> {
+        let index = self.index("Move", id)?;
+        crate::Move::from_id(index).with_context(|| format!("unknown move index {index}"))
+    }
+
     pub(crate) fn index(&self, kind: &str, id: u8) -> Result<u16> {
         if id == 0 {
             return Ok(0);

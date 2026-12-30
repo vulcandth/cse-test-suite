@@ -114,7 +114,7 @@ impl Member {
             .into_iter()
             .enumerate()
         {
-            moves[slot] = Move::from_id(emu.index("Move", id)?).context("unknown move")?;
+            moves[slot] = emu.move_from_id(id)?;
         }
         let pp = emu.read::<4>(&format!("{prefix}PP"))?;
         Ok(Self {

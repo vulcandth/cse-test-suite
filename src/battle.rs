@@ -170,6 +170,15 @@ impl<const GEN: u8> Battle<GEN> {
         self.choices.run_refusal = true;
         self
     }
+    /// Offer move indexes to Metronome in order. The game still checks the
+    /// range, ban list and moveset. Unused candidates expire with the turn.
+    /// Inspect `Turn::metronome_draws` to check which ones it sampled.
+    pub fn metronome(&mut self, candidates: impl IntoIterator<Item = crate::Move>) -> &mut Self {
+        for candidate in candidates {
+            self.choices.metronome(&self.emu, candidate);
+        }
+        self
+    }
     /// Script a specific call site without consuming bytes for unrelated rolls.
     pub fn roll_for(&mut self, caller: &'static str, byte: u8) -> &mut Self {
         self.choices.named.push_back((caller, byte));
