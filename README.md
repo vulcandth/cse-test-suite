@@ -44,6 +44,8 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo core items::stat_cap -- --include-ignored` | Light Ball and Thick Club around each cap boundary |
 | `cargo gen3 copying::` | Transform, copied moves and species-specific items |
 | `cargo gen3 ownership::` | Thief, Covet, Trick, Knock Off and Recycle |
+| `cargo core level::` | Awards, Pokérus, friendship and move learning |
+| `cargo gen3 level::awards::hoenn` | Base experience and EVs for each Hoenn species |
 | `cargo core weather::` | Weather, move power and HP loss |
 | `cargo gen3 end_turn::` | Residual order, delayed attacks and timers |
 | `cargo core items::metal_powder` | Exact damage against Ditto |
@@ -102,6 +104,8 @@ See [actions](tests/battles/actions.rs), [multi-turn fixtures](tests/battles/fix
 The [Rust harness](src/battle.rs) runs each CSE build with [vibe-emu-core 1.0.0](https://crates.io/crates/vibe-emu-core/1.0.0). It initializes independent parties and RAM, resolves game IDs through CSE's conversion tables, and calls the game's stat and move routines.
 
 [Turn tests](src/turn.rs) drive the compiled battle loop with scripted choices and random bytes. They record the move order, hit damage, accuracy checks, message labels and battle state. They bypass graphics and sound. The move-history callback inside the text script still runs. Script a voluntary change with `switch(2)`, queue a replacement with `b.send_in(Player, 3)`, or check a choice with `b.check_action(Player, TACKLE)`. Slot numbers start at one. Supply items with `.bag([(item::POTION, 2)])` on the builder. Select `use_item(item::POTION).on(2)` for the second party member or omit `.on(2)` to heal the active member. [Bag tests](tests/battles/bag.rs) also cover a refused item, a move choice for Ether and item consumption.
+
+For [level-up moves](tests/battles/level/learn.rs), set `.xp_to_next(1)` and queue `b.replace_move(TACKLE, BUBBLE)` or `b.decline_move(BUBBLE)` before the knockout. Check `turn.learned_moves` for the party slot and move. [Award tests](tests/battles/level/awards.rs) compare experience and training separately. `b.training(Player, 1)` reads six EVs in CSE and five stat experience values in original Crystal.
 
 For [random choices](tests/battles/rng.rs), use `accuracy_roll`, `critical_roll`, `damage_roll` or `effect_roll` to target a side. Use `roll_for` with the caller label from `turn.random_checks` for another decision. For [Metronome](tests/battles/copying/metronome.rs), offer moves in order with `b.metronome([THIEF, SWORDS_DANCE])` and check the sampled indexes in `turn.metronome_draws`. The game decides whether to reroll. Required rolls must be consumed. The optional versions expire after one turn. `Battle::builder(...).seed(12345)` supplies repeatable bytes for otherwise unspecified rolls.
 

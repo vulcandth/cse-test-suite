@@ -256,6 +256,18 @@ impl<const GEN: u8> Battle<GEN> {
         self.choices.refusals.push_back(selection);
         self
     }
+    /// Answer the next full-moveset prompt. The cartridge handles HM
+    /// protection, PP and the actual replacement. Queue multiple choices
+    /// in the order the game offers them.
+    pub fn replace_move(&mut self, forget: crate::Move, learn: crate::Move) -> &mut Self {
+        self.choices.learning.push_back((learn, Some(forget)));
+        self
+    }
+    /// Decline the named move and confirm that learning should stop.
+    pub fn decline_move(&mut self, movement: crate::Move) -> &mut Self {
+        self.choices.learning.push_back((movement, None));
+        self
+    }
     pub fn choose_move(&mut self, movement: crate::Move) -> &mut Self {
         self.choices.move_choices.push_back(movement);
         self
@@ -269,6 +281,24 @@ impl<const GEN: u8> Battle<GEN> {
     }
     pub fn evs(&self, side: Side, slot: u8) -> Result<[u8; 6]> {
         self.emu.read(&self.party_label(side, slot, "EVs")?)
+    }
+    /// Compare training multipliers across the two formats. CSE awards
+    /// six EVs. Original Crystal awards five 16-bit stat experience values,
+    /// with Special shared between both special stats.
+    pub fn training(&self, side: Side, slot: u8) -> Result<Vec<u16>> {
+        if self.emu.rom.crystal.is_some() {
+            let label = self.party_label(side, slot, "HPExp")?;
+            return Ok(self
+                .emu
+                .read::<10>(&label)?
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .copied()
+                .map(u16::from_be_bytes)
+                .collect());
+        }
+        Ok(self.evs(side, slot)?.map(u16::from).to_vec())
     }
     pub fn happiness(&self, side: Side, slot: u8) -> Result<u8> {
         self.emu.byte(&self.party_label(side, slot, "Happiness")?)

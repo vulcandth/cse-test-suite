@@ -20,6 +20,10 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
             0x80
         },
     )?;
+    // New Bark Town. Level-up friendship uses a real map to compare
+    // the current landmark against the party member's caught location.
+    emu.set("wMapGroup", 24)?;
+    emu.set("wMapNumber", 4)?;
     emu.set("wTimeOfDay", options.time as u8)?;
     emu.set("wBattleType", options.kind as u8)?;
     if !options.wild {
@@ -157,6 +161,22 @@ fn member(emu: &mut Emulator, prefix: &str, mon: &Mon) -> Result<u8> {
     emu.set(&field("Level"), mon.level)?;
     emu.set(&field("Status"), mon.status.encode()?)?;
     emu.set(&field("Happiness"), mon.happiness)?;
+    emu.set(&field("PokerusStatus"), mon.pokerus)?;
+    emu.put_word(&field("ID"), mon.ot_id)?;
+    ensure!(
+        emu.gen3 || mon.caught_location < 128,
+        "Core uses a seven-bit landmark"
+    );
+    emu.set(&field("CaughtLocation"), mon.caught_location)?;
+    if mon.caught_ball != crate::item::NO_ITEM {
+        ensure!(emu.gen3, "Core does not store a caught ball");
+        let index = mon
+            .caught_ball
+            .index(true)
+            .context("ball is absent from Gen3")?;
+        ensure!((0x200..0x23f).contains(&index), "expected a ball");
+        emu.set(&field("CaughtBall"), (index as u8) + 1)?;
+    }
     let effort = if emu.rom.crystal.is_some() {
         ensure!(
             mon.evs == [0; 6],

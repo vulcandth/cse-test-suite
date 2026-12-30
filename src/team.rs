@@ -61,6 +61,10 @@ pub struct Mon {
     pub(crate) ivs: [u8; 6],
     pub(crate) evs: [u8; 6],
     pub(crate) happiness: u8,
+    pub(crate) pokerus: u8,
+    pub(crate) ot_id: u16,
+    pub(crate) caught_location: u8,
+    pub(crate) caught_ball: Item,
     pp: Vec<(Move, u8)>,
     pp_ups: Vec<(Move, u8)>,
 }
@@ -84,6 +88,10 @@ pub fn mon(species: Species, moves: impl Into<Vec<Move>>) -> Mon {
         ivs: [31; 6],
         evs: [0; 6],
         happiness: 70,
+        pokerus: 0,
+        ot_id: 0,
+        caught_location: 0,
+        caught_ball: item::NO_ITEM,
         pp: vec![],
         pp_ups: vec![],
     }
@@ -126,6 +134,14 @@ impl Mon {
         /// Use the same order as the DVs. The default total limit is 510.
         evs: [u8; 6],
         happiness: u8,
+        /// The upper nibble holds the strain and the lower nibble the days remaining.
+        pokerus: u8,
+        /// The player has trainer ID zero. A different original trainer can affect experience.
+        ot_id: u16,
+        /// Landmark number. The battle takes place in New Bark Town (1).
+        caught_location: u8,
+        /// The ball recorded for this member on Gen3.
+        caught_ball: Item,
     }
 
     /// Set the number of experience points necessary for the next level.

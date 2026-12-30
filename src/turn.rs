@@ -49,6 +49,8 @@ pub struct Turn {
     pub hits: Vec<Hit>,
     /// The game displays these messages in this turn.
     pub messages: crate::Messages,
+    /// Player party slot and move at each learning announcement.
+    pub learned_moves: Vec<(u8, Move)>,
     /// A successful escape or a capture can skip the priority comparison.
     pub order: Option<MoveOrder>,
     pub first: Side,
@@ -178,6 +180,7 @@ const EVENTS: &[&str] = &[
     "CheckWhetherSwitchmonIsPredetermined",
     "ForcePickPartyMonInBattle",
     "PlaceYesNoBox",
+    "StaticMenuJoypad",
     "WinTrainerBattle",
     "LostBattle",
 ];
@@ -208,6 +211,7 @@ pub(crate) fn execute(
     ensure!(emu.until(&points)? == points[0], "did not reach BattleTurn");
     emu.gb.step();
     let mut messages = Messages::default();
+    let mut learned_moves = Vec::new();
     let mut bag = crate::bag::Menu::default();
     let mut hits = hits::Hits::default();
     let mut first = None;
@@ -401,7 +405,14 @@ pub(crate) fn execute(
                     emu.byte("hROMBank")?.into()
                 };
                 let address = u16::from_be_bytes([cpu.h, cpu.l]);
-                messages.record(emu.rom.nearest(bank, address).to_string());
+                let text = emu.rom.nearest(bank, address);
+                if text == "LearnedMoveText" {
+                    learned_moves.push((
+                        emu.byte("wCurPartyMon")? + 1,
+                        emu.move_from_id(emu.byte("wPutativeTMHMMove")?)?,
+                    ));
+                }
+                messages.record(text.to_string());
                 let used = emu.rom.symbol("UsedMoveText")?;
                 if name == "BattleTextbox" && used.bank == bank && used.address == address {
                     emu.used_move_text()?;
@@ -496,6 +507,23 @@ pub(crate) fn execute(
                 asking_switch = true;
                 emu.gb.step();
             }
+            "StaticMenuJoypad" => {
+                let origin = emu.rom.nearest(
+                    emu.byte("hROMBank")?.into(),
+                    emu.return_address().saturating_sub(1),
+                );
+                ensure!(
+                    origin == "ForgetMove.loop",
+                    "unexpected selection from {origin}"
+                );
+                if let Some(slot) = choices.forget_slot(emu)? {
+                    emu.set("wMenuCursorY", slot)?;
+                    emu.reg(Register::AF, 0x0100); // A
+                } else {
+                    emu.reg(Register::AF, 0x0200); // B
+                }
+                emu.skip_display_call();
+            }
             "PlaceYesNoBox" => {
                 let yes = if asking_switch {
                     asking_switch = false;
@@ -506,11 +534,14 @@ pub(crate) fn execute(
                         emu.byte("hROMBank")?.into(),
                         emu.return_address().saturating_sub(1),
                     );
-                    ensure!(
-                        caller.starts_with("AskUseNextPokemon"),
-                        "unexpected yes/no prompt from {caller}"
-                    );
-                    choices.use_next.pop_front().unwrap_or(true)
+                    match caller {
+                        "ForgetMove" => choices.learning_prompt(emu, false)?,
+                        "LearnMove.cancel" => choices.learning_prompt(emu, true)?,
+                        _ if caller.starts_with("AskUseNextPokemon") => {
+                            choices.use_next.pop_front().unwrap_or(true)
+                        }
+                        _ => bail!("unexpected yes/no prompt from {caller}"),
+                    }
                 };
                 emu.set("wMenuCursorY", if yes { 1 } else { 2 })?;
                 emu.reg(Register::AF, if yes { 0x80 } else { 0x10 });
@@ -559,6 +590,7 @@ pub(crate) fn execute(
         next_seed: choices.seed,
         hits: hits.finish()?,
         messages,
+        learned_moves,
         order: match priorities.as_slice() {
             [] => None,
             &[a, b] => Some(MoveOrder {

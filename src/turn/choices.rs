@@ -34,6 +34,7 @@ pub(crate) struct Choices {
     pub used_optional: Vec<u8>,
     pub refusals: VecDeque<crate::ItemUse>,
     pub move_choices: VecDeque<Move>,
+    pub learning: VecDeque<(Move, Option<Move>)>,
     pub run_refusal: bool,
     pub named: VecDeque<(&'static str, u8)>,
     pub optional_named: VecDeque<(&'static str, u8)>,
@@ -182,9 +183,47 @@ impl Choices {
         });
         Ok(roll)
     }
+    fn lesson(&self, emu: &Emulator) -> Result<Option<Move>> {
+        let offered = emu.move_from_id(emu.byte("wPutativeTMHMMove")?)?;
+        let Some(&(requested, forget)) = self.learning.front() else {
+            anyhow::bail!("no choice for learning {offered:?}")
+        };
+        ensure!(
+            requested == offered,
+            "expected a choice for {requested:?}, offered {offered:?}"
+        );
+        Ok(forget)
+    }
+    pub fn learning_prompt(&mut self, emu: &Emulator, stop: bool) -> Result<bool> {
+        let replace = self.lesson(emu)?.is_some();
+        if stop {
+            ensure!(!replace, "the game cancelled a requested replacement");
+            self.learning.pop_front();
+        }
+        Ok(stop || replace)
+    }
+    pub fn forget_slot(&mut self, emu: &Emulator) -> Result<Option<u8>> {
+        let Some(movement) = self.lesson(emu)? else {
+            // Back out of a repeated prompt, e.g. after choosing an HM.
+            return Ok(None);
+        };
+        for (i, id) in emu
+            .read::<4>("wListMoves_MoveIndicesBuffer")?
+            .into_iter()
+            .enumerate()
+        {
+            if emu.move_from_id(id)? == movement {
+                self.learning.pop_front();
+                return Ok(Some(i as u8 + 1));
+            }
+        }
+        anyhow::bail!("{movement:?} is not in the move list")
+    }
+
     pub fn finish(&self) -> Result<()> {
         ensure!(
             self.move_choices.is_empty()
+                && self.learning.is_empty()
                 && self.refusals.is_empty()
                 && self.named.is_empty()
                 && !self.run_refusal

@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**189 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,303 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**226 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,351 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 8,887 of 9,076 checks. Gen3 passed 9,024 of 10,327 checks.
-The tables below give the 1,492 failures in 117 groups.
+Core passed 9,600 of 9,826 checks. Gen3 passed 10,024 of 11,375 checks.
+The tables below give the 1,577 failures in 125 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/e5af5e7/docs/regressions.md) recorded 173 failures on Core and 1286 on Gen3.
-Those checks still fail on the same revisions. The other 33 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/bc2a076/docs/regressions.md) recorded 189 failures on Core and 1303 on Gen3.
+Those checks still fail on the same revisions. The other 85 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -136,6 +136,14 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Metronome selection on Gen3](#metronome-selection-on-gen3) | 16 | The game rerolls known moves and accepts four forbidden moves. |
 | [Mirror Move on Gen3](#mirror-move-on-gen3) | 34 | The game copies the last opposing action and refuses known moves. |
 | [Withdrawing a Pokémon with PP Ups on all four moves](#withdrawing-a-pokémon-with-pp-ups-on-all-four-moves) | 33 | The decoder overwrites friendship and can reach the level byte. Level 50 becomes 0. |
+| [Pokérus and consecutive EV awards](#pokérus-and-consecutive-ev-awards) | 31 | Core loses the multiplier after HP. An odd award can double the next stat even without Pokérus. |
+| [EV yields for individual species](#ev-yields-for-individual-species) | 13 | Five Johto species on both branches and three Hoenn species on Gen3 award different EVs. |
+| [Base experience for seven Hoenn species](#base-experience-for-seven-hoenn-species) | 7 | Seven Gen3 species give a different base experience award. |
+| [Effort for an active Exp. Share holder](#effort-for-an-active-exp-share-holder) | 2 | Both branches give the active holder two full EV yields. |
+| [Effort at level 100](#effort-at-level-100) | 1 | Gen3 gives a level 100 Pokémon EVs after a knockout. |
+| [Experience divided among participants](#experience-divided-among-participants) | 13 | Gen3 divides the base award early and can give every participant zero. |
+| [The trainer bonus for an active Exp. Share holder](#the-trainer-bonus-for-an-active-exp-share-holder) | 3 | Gen3 rounds two parts of the same experience award separately. |
+| [Friendship at the capture location and in a Luxury Ball](#friendship-at-the-capture-location-and-in-a-luxury-ball) | 15 | Gen3 doubles the gain at the capture location and omits the ball bonus. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -3667,6 +3675,231 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | Keep all four PP Ups with friendship 64 or 192. | Friendship stays unchanged because both values are multiples of 64. |
 | Use Pokérus `$12` instead of `$41` or lower friendship to 63. | Level 65 survives because the loop stops earlier. |
 | Use the same catch data at level 64. | Level 64 reads back unchanged. |
+
+## Pokérus and consecutive EV awards
+
+**Cause.** [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L6908-L6997) tests bit 0 of E for each stat. The 510-point cap calculation uses E as a counter and then leaves the current award there. One Attack EV from Croconaw makes the next Defense EV count twice. Zero HP EVs from Bellsprout clear the flag before Attack.
+
+**Possible correction.** Keep the original flag across the whole loop. [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L6995-L7087) already [reloads it for each stat](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/04cda0e377ca538ffc1c5d2282a41be107b469b8). In a separate Core build, saving DE before the cap check and restoring it after the store cleared all 31 failures.
+
+**Evidence.** [Pokérus](https://wiki.pokemonwiki.com/wiki/ポケルス) 652049 includes the cured state. Compare each infected recipient with the same uninfected recipient. The remaining cases compare healthy results with [Generation III awards](https://wiki.pokemonwiki.com/wiki/獲得努力値一覧_(第三世代)) 526306. The order is HP, Attack, Defense, Speed, Special Attack and Special Defense. [CSE issue 39](https://github.com/fellowship-of-the-roms/CrystalShireEngine/issues/39) prompted a check of the flag.
+
+**Crystal.** The [original loop](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L6983-L7071) passed all 24 multiplier comparisons and all 251 native stat experience checks. The [EV conversion](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5e2da5d9afb3c969ffe4b4c4575e19630605fa37) introduced the register conflict. Gen3 passes the same 31 scenarios with EVs. <!-- crystal passes -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Croconaw, no Pokérus. | `[0, 1, 1, 0, 0, 0]` | `[0, 1, 2, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::croconaw::effort_points --> <!-- observed [0, 1, 2, 0, 0, 0], expected [0, 1, 1, 0, 0, 0] --> |
+| Core. Donphan, no Pokérus. | `[0, 1, 1, 0, 0, 0]` | `[0, 1, 2, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::donphan::effort_points --> <!-- observed [0, 1, 2, 0, 0, 0], expected [0, 1, 1, 0, 0, 0] --> |
+| Core. Entei, no Pokérus. | `[1, 2, 0, 0, 0, 0]` | `[1, 4, 0, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::entei::effort_points --> <!-- observed [1, 4, 0, 0, 0, 0], expected [1, 2, 0, 0, 0, 0] --> |
+| Core. Kingdra, no Pokérus. | `[0, 1, 0, 0, 1, 1]` | `[0, 1, 0, 0, 1, 2]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::kingdra::effort_points --> <!-- observed [0, 1, 0, 0, 1, 2], expected [0, 1, 0, 0, 1, 1] --> |
+| Core. Piloswine, no Pokérus. | `[1, 1, 0, 0, 0, 0]` | `[1, 2, 0, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::piloswine::effort_points --> <!-- observed [1, 2, 0, 0, 0, 0], expected [1, 1, 0, 0, 0, 0] --> |
+| Core. Quilava, no Pokérus. | `[0, 0, 0, 1, 1, 0]` | `[0, 0, 0, 1, 2, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::quilava::effort_points --> <!-- observed [0, 0, 0, 1, 2, 0], expected [0, 0, 0, 1, 1, 0] --> |
+| Core. Xatu, no Pokérus. | `[0, 0, 0, 1, 1, 0]` | `[0, 0, 0, 1, 2, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::xatu::effort_points --> <!-- observed [0, 0, 0, 1, 2, 0], expected [0, 0, 0, 1, 1, 0] --> |
+| Core. Charmeleon, no Pokérus. | `[0, 0, 0, 1, 1, 0]` | `[0, 0, 0, 1, 2, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::kanto::charmeleon::effort_points --> <!-- observed [0, 0, 0, 1, 2, 0], expected [0, 0, 0, 1, 1, 0] --> |
+| Core. Ivysaur, no Pokérus. | `[0, 0, 0, 0, 1, 1]` | `[0, 0, 0, 0, 1, 2]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::kanto::ivysaur::effort_points --> <!-- observed [0, 0, 0, 0, 1, 2], expected [0, 0, 0, 0, 1, 1] --> |
+| Core. Muk, no Pokérus. | `[1, 1, 0, 0, 0, 0]` | `[1, 2, 0, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::kanto::muk::effort_points --> <!-- observed [1, 2, 0, 0, 0, 0], expected [1, 1, 0, 0, 0, 0] --> |
+| Core. Venomoth, no Pokérus. | `[0, 0, 0, 1, 1, 0]` | `[0, 0, 0, 1, 2, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::kanto::venomoth::effort_points --> <!-- observed [0, 0, 0, 1, 2, 0], expected [0, 0, 0, 1, 1, 0] --> |
+| Core. Bellsprout, Pokérus `0x12`. | `[0, 2, 0, 0, 0, 0]` | `[0, 1, 0, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::active_strain_doubles_attack --> <!-- observed [0, 1, 0, 0, 0, 0], expected [0, 2, 0, 0, 0, 0] --> |
+| Core. Cubone, Pokérus `0x12`. | `[0, 0, 2, 0, 0, 0]` | `[0, 0, 1, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::active_strain_doubles_defense --> <!-- observed [0, 0, 1, 0, 0, 0], expected [0, 0, 2, 0, 0, 0] --> |
+| Core. Abra, Pokérus `0x12`. | `[0, 0, 0, 0, 2, 0]` | `[0, 0, 0, 0, 1, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::active_strain_doubles_special_attack --> <!-- observed [0, 0, 0, 0, 1, 0], expected [0, 0, 0, 0, 2, 0] --> |
+| Core. Chikorita, Pokérus `0x12`. | `[0, 0, 0, 0, 0, 2]` | `[0, 0, 0, 0, 0, 1]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::active_strain_doubles_special_defense --> <!-- observed [0, 0, 0, 0, 0, 1], expected [0, 0, 0, 0, 0, 2] --> |
+| Core. Magikarp, Pokérus `0x12`. | `[0, 0, 0, 2, 0, 0]` | `[0, 0, 0, 1, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::active_strain_doubles_speed --> <!-- observed [0, 0, 0, 1, 0, 0], expected [0, 0, 0, 2, 0, 0] --> |
+| Core. Bellsprout, Pokérus `0x10`. | `[0, 2, 0, 0, 0, 0]` | `[0, 1, 0, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::cured_strain_doubles_attack --> <!-- observed [0, 1, 0, 0, 0, 0], expected [0, 2, 0, 0, 0, 0] --> |
+| Core. Cubone, Pokérus `0x10`. | `[0, 0, 2, 0, 0, 0]` | `[0, 0, 1, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::cured_strain_doubles_defense --> <!-- observed [0, 0, 1, 0, 0, 0], expected [0, 0, 2, 0, 0, 0] --> |
+| Core. Abra, Pokérus `0x10`. | `[0, 0, 0, 0, 2, 0]` | `[0, 0, 0, 0, 1, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::cured_strain_doubles_special_attack --> <!-- observed [0, 0, 0, 0, 1, 0], expected [0, 0, 0, 0, 2, 0] --> |
+| Core. Chikorita, Pokérus `0x10`. | `[0, 0, 0, 0, 0, 2]` | `[0, 0, 0, 0, 0, 1]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::cured_strain_doubles_special_defense --> <!-- observed [0, 0, 0, 0, 0, 1], expected [0, 0, 0, 0, 0, 2] --> |
+| Core. Magikarp, Pokérus `0x10`. | `[0, 0, 0, 2, 0, 0]` | `[0, 0, 0, 1, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::cured_strain_doubles_speed --> <!-- observed [0, 0, 0, 1, 0, 0], expected [0, 0, 0, 2, 0, 0] --> |
+| Core. Dragonite, Pokérus `0x12`. | `[0, 6, 0, 0, 0, 0]` | `[0, 3, 0, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::three_points_of_attack --> <!-- observed [0, 3, 0, 0, 0, 0], expected [0, 6, 0, 0, 0, 0] --> |
+| Core. Golem, Pokérus `0x12`. | `[0, 0, 6, 0, 0, 0]` | `[0, 0, 3, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::three_points_of_defense --> <!-- observed [0, 0, 3, 0, 0, 0], expected [0, 0, 6, 0, 0, 0] --> |
+| Core. Alakazam, Pokérus `0x12`. | `[0, 0, 0, 0, 6, 0]` | `[0, 0, 0, 0, 3, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::three_points_of_special_attack --> <!-- observed [0, 0, 0, 0, 3, 0], expected [0, 0, 0, 0, 6, 0] --> |
+| Core. Blastoise, Pokérus `0x12`. | `[0, 0, 0, 0, 0, 6]` | `[0, 0, 0, 0, 0, 3]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::three_points_of_special_defense --> <!-- observed [0, 0, 0, 0, 0, 3], expected [0, 0, 0, 0, 0, 6] --> |
+| Core. Crobat, Pokérus `0x12`. | `[0, 0, 0, 6, 0, 0]` | `[0, 0, 0, 3, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::three_points_of_speed --> <!-- observed [0, 0, 0, 3, 0, 0], expected [0, 0, 0, 6, 0, 0] --> |
+| Core. Arbok, Pokérus `0x41`. | `[0, 4, 0, 0, 0, 0]` | `[0, 2, 0, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::two_points_of_attack --> <!-- observed [0, 2, 0, 0, 0, 0], expected [0, 4, 0, 0, 0, 0] --> |
+| Core. Cloyster, Pokérus `0x41`. | `[0, 0, 4, 0, 0, 0]` | `[0, 0, 2, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::two_points_of_defense --> <!-- observed [0, 0, 2, 0, 0, 0], expected [0, 0, 4, 0, 0, 0] --> |
+| Core. Espeon, Pokérus `0x41`. | `[0, 0, 0, 0, 4, 0]` | `[0, 0, 0, 0, 2, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::two_points_of_special_attack --> <!-- observed [0, 0, 0, 0, 2, 0], expected [0, 0, 0, 0, 4, 0] --> |
+| Core. Dewgong, Pokérus `0x41`. | `[0, 0, 0, 0, 0, 4]` | `[0, 0, 0, 0, 0, 2]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::two_points_of_special_defense --> <!-- observed [0, 0, 0, 0, 0, 2], expected [0, 0, 0, 0, 0, 4] --> |
+| Core. Aerodactyl, Pokérus `0x41`. | `[0, 0, 0, 4, 0, 0]` | `[0, 0, 0, 2, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::pokerus::two_points_of_speed --> <!-- observed [0, 0, 0, 2, 0, 0], expected [0, 0, 0, 4, 0, 0] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Core. Repeat each infection case with zero Pokérus. | Each species gives its base yield, including one Attack for Bellsprout, two for Arbok and three for Dragonite. |
+| Core. Change the opponent to Caterpie, Chansey or Mew. | HP gains 2, 4 or 6 EVs. Cured Pokérus also gives 2 for Caterpie. |
+| Core. Replace Croconaw with Cubone. | Zero Attack and one Defense. The preceding award is even. |
+
+## EV yields for individual species
+
+**Cause.** The [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/data/pokemon/base_stats/meganium.asm#L3-L11) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/johto/meganium.asm#L3-L11) data already contain these amounts. For example, Meganium awards two points in Special Attack instead of Special Defense. The differences persist with the Pokérus flag preserved.
+
+**Rule to confirm.** Use the Generation III yields unless a different table is intended. [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/README.md#L28) specifies EVs but gives no species exceptions. The first games with this system are the baseline. The vectors list HP, Attack, Defense, Speed, Special Attack and Special Defense.
+
+**Evidence.** [Generation III awards](https://wiki.pokemonwiki.com/wiki/獲得努力値一覧_(第三世代)) 526306 agrees with [Emerald’s species data](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/data/pokemon/species_info.h) for all 386 species. Each check defeats one wild opponent with a healthy, untrained Mew.
+
+**Crystal.** [Crystal](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L6983-L7071) awarded the five expected stat experience values in every shared case. It has no six-stat yield table. These five differences concern the data added with [CSE’s EV system](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5e2da5d9afb3c969ffe4b4c4575e19630605fa37). <!-- crystal passes -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. [Blissey](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/data/pokemon/base_stats/blissey.asm#L3-L11) at level 7. | `[2, 0, 0, 0, 0, 0]` | `[3, 0, 0, 0, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::blissey::effort_points --> <!-- observed [3, 0, 0, 0, 0, 0], expected [2, 0, 0, 0, 0, 0] --> |
+| Core. [Meganium](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/data/pokemon/base_stats/meganium.asm#L3-L11) at level 7. | `[0, 0, 1, 0, 0, 2]` | `[0, 0, 1, 0, 2, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::meganium::effort_points --> <!-- observed [0, 0, 1, 0, 2, 0], expected [0, 0, 1, 0, 0, 2] --> |
+| Core. [Misdreavus](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/data/pokemon/base_stats/misdreavus.asm#L3-L11) at level 7. | `[0, 0, 0, 0, 1, 1]` | `[0, 0, 0, 0, 0, 1]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::misdreavus::effort_points --> <!-- observed [0, 0, 0, 0, 0, 1], expected [0, 0, 0, 0, 1, 1] --> |
+| Core. [Slowking](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/data/pokemon/base_stats/slowking.asm#L3-L11) at level 7. | `[0, 0, 0, 0, 0, 3]` | `[0, 0, 0, 0, 0, 2]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::slowking::effort_points --> <!-- observed [0, 0, 0, 0, 0, 2], expected [0, 0, 0, 0, 0, 3] --> |
+| Core. [Yanma](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/data/pokemon/base_stats/yanma.asm#L3-L11) at level 7. | `[0, 0, 0, 2, 0, 0]` | `[0, 0, 0, 1, 0, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::awards::johto::yanma::effort_points --> <!-- observed [0, 0, 0, 1, 0, 0], expected [0, 0, 0, 2, 0, 0] --> |
+| Gen3. [Dusclops](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/dusclops.asm#L3-L11) at level 7. | `[0, 0, 1, 0, 0, 2]` | `[0, 0, 1, 0, 0, 1]` | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::dusclops::effort_points --> <!-- observed [0, 0, 1, 0, 0, 1], expected [0, 0, 1, 0, 0, 2] --> |
+| Gen3. [Duskull](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/duskull.asm#L3-L11) at level 7. | `[0, 0, 1, 0, 0, 1]` | `[0, 0, 0, 0, 0, 1]` | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::duskull::effort_points --> <!-- observed [0, 0, 0, 0, 0, 1], expected [0, 0, 1, 0, 0, 1] --> |
+| Gen3. [Roselia](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/roselia.asm#L3-L11) at level 7. | `[0, 0, 0, 0, 1, 0]` | `[0, 0, 0, 0, 2, 0]` | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::roselia::effort_points --> <!-- observed [0, 0, 0, 0, 2, 0], expected [0, 0, 0, 0, 1, 0] --> |
+| Gen3. [Blissey](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/johto/blissey.asm#L3-L11) at level 7. | `[2, 0, 0, 0, 0, 0]` | `[3, 0, 0, 0, 0, 0]` | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::johto::blissey::effort_points --> <!-- observed [3, 0, 0, 0, 0, 0], expected [2, 0, 0, 0, 0, 0] --> |
+| Gen3. [Meganium](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/johto/meganium.asm#L3-L11) at level 7. | `[0, 0, 1, 0, 0, 2]` | `[0, 0, 1, 0, 2, 0]` | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::johto::meganium::effort_points --> <!-- observed [0, 0, 1, 0, 2, 0], expected [0, 0, 1, 0, 0, 2] --> |
+| Gen3. [Misdreavus](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/johto/misdreavus.asm#L3-L11) at level 7. | `[0, 0, 0, 0, 1, 1]` | `[0, 0, 0, 0, 0, 1]` | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::johto::misdreavus::effort_points --> <!-- observed [0, 0, 0, 0, 0, 1], expected [0, 0, 0, 0, 1, 1] --> |
+| Gen3. [Slowking](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/johto/slowking.asm#L3-L11) at level 7. | `[0, 0, 0, 0, 0, 3]` | `[0, 0, 0, 0, 0, 2]` | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::johto::slowking::effort_points --> <!-- observed [0, 0, 0, 0, 0, 2], expected [0, 0, 0, 0, 0, 3] --> |
+| Gen3. [Yanma](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/johto/yanma.asm#L3-L11) at level 7. | `[0, 0, 0, 2, 0, 0]` | `[0, 0, 0, 1, 0, 0]` | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::johto::yanma::effort_points --> <!-- observed [0, 0, 0, 1, 0, 0], expected [0, 0, 0, 2, 0, 0] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Same knockouts, read the experience gain. | All eight species give their reference base experience. |
+| Replace Meganium with Blastoise. | Three Special Defense EVs. |
+| Replace Yanma with Aerodactyl. | Two Speed EVs. |
+
+## Base experience for seven Hoenn species
+
+**Cause.** [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/bagon.asm#L3-L11) reads the experience byte of each species record. The [Hoenn data](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d0ff6db2b6be8455add10d77e38b311fa152e2b3) give Bagon 110, for example. A solo wild knockout at level 7 exposes the byte directly.
+
+**Possible correction.** Check these entries against the Generation III values below. No experience split, traded bonus or held item is involved.
+
+**Evidence.** [Generation III awards](https://wiki.pokemonwiki.com/wiki/獲得努力値一覧_(第三世代)) 526306 and [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/data/pokemon/species_info.h) agree on each entry. A 1 HP target falls to Dragon Rage.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. [Anorith](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/anorith.asm#L3-L11) at level 7. | 119 Exp. | 99 Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::anorith::base_experience --> <!-- observed 99, expected 119 --> |
+| Gen3. [Armaldo](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/armaldo.asm#L3-L11) at level 7. | 200 Exp. | 199 Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::armaldo::base_experience --> <!-- observed 199, expected 200 --> |
+| Gen3. [Bagon](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/bagon.asm#L3-L11) at level 7. | 89 Exp. | 110 Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::bagon::base_experience --> <!-- observed 110, expected 89 --> |
+| Gen3. [Cradily](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/cradily.asm#L3-L11) at level 7. | 201 Exp. | 199 Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::cradily::base_experience --> <!-- observed 199, expected 201 --> |
+| Gen3. [Dustox](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/dustox.asm#L3-L11) at level 7. | 160 Exp. | 161 Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::dustox::base_experience --> <!-- observed 161, expected 160 --> |
+| Gen3. [Lileep](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/lileep.asm#L3-L11) at level 7. | 121 Exp. | 99 Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::lileep::base_experience --> <!-- observed 99, expected 121 --> |
+| Gen3. [Silcoon](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/hoenn/silcoon.asm#L3-L11) at level 7. | 71 Exp. | 72 Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::awards::hoenn::silcoon::base_experience --> <!-- observed 72, expected 71 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Same seven targets, read the EVs. | Each gives its reference EV yield. |
+| Replace Silcoon with Cascoon. | 72 Exp. |
+| Replace Dustox with Beautifly. | 161 Exp. |
+
+## Effort for an active Exp. Share holder
+
+**Cause.** [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L2090-L2175) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L2121-L2206) halve the experience data and pay participants and holders separately. Both passes fetch fresh, full EV yields. A participant holding Exp. Share receives both.
+
+**Possible correction.** Give EVs once to each eligible member, including a holder that also fought. Keep both experience portions.
+
+**Evidence.** [Exp. Share](https://wiki.pokemonwiki.com/wiki/がくしゅうそうち) 687566, [effort](https://wiki.pokemonwiki.com/wiki/努力値) 668744 and [Emerald’s single EV call per recipient](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L3337-L3421). The opponent is a level 5 trainer Magikarp.
+
+**Crystal.** [Crystal](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L2104-L2193) splits the underlying stat experience too. The same holder gains 40 + 40 = 80 Speed, just like a nonholder. The [EV conversion](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5e2da5d9afb3c969ffe4b4c4575e19630605fa37) replaced the award inside both passes. <!-- crystal passes -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. The finisher holds Exp. Share. | Speed EVs gained = 1. | Speed EVs gained = 2. | [Core 5a45cbe7][game-5a45cbe7] <!-- test level::effort::active_with_exp_share --> <!-- observed 2, expected 1 --> |
+| Gen3. The finisher holds Exp. Share. | Speed EVs gained = 1. | Speed EVs gained = 2. | [Gen3 a7d64730][game-a7d64730] <!-- test level::effort::active_with_exp_share --> <!-- observed 2, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove Exp. Share from the finisher. | One Speed EV. |
+| Move Exp. Share to an unused reserve. | The reserve gets one Speed EV. |
+| Leave the reserve empty-handed. | Zero EVs for the reserve. |
+
+## Effort at level 100
+
+**Cause.** [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L6995-L7109) applies the EVs before limiting the level and experience. The recipient already has level 100.
+
+**Possible correction.** For Generation III, skip the battle EV award when the recipient is already at the level cap. Core retains the Generation II ability to train there.
+
+**Evidence.** [Effort](https://wiki.pokemonwiki.com/wiki/努力値) 668744 distinguishes training at maximum level by generation. [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L3337-L3421) skips the recipient before the EV award. This check covers battle training only.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Level 100 Mew defeats Magikarp. | `[0, 0, 0, 0, 0, 0]` EVs. | `[0, 0, 0, 1, 0, 0]` EVs. | [Gen3 a7d64730][game-a7d64730] <!-- test level::effort::level_100_effort_depends_on_generation --> <!-- observed [0, 0, 0, 1, 0, 0], expected [0, 0, 0, 0, 0, 0] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use level 99 Mew. | One Speed EV. |
+| Use Splash at level 100 and leave Magikarp standing. | Zero EVs. |
+
+## Experience divided among participants
+
+**Cause.** [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L7376-L7405) divides the species byte by the number of participants. For two participants against a level 14 Caterpie the division reduces 53 to 26 before multiplication by 14 and division by 7. The result is 52 each. Core follows this Generation II order deliberately in the tests.
+
+**Possible correction.** For Gen3, find the whole award first, then divide it among eligible recipients with a minimum of one each. Apply the trainer bonus afterward.
+
+**Evidence.** [Experience](https://wiki.pokemonwiki.com/wiki/経験値) 721914 and [Emerald’s division order](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L3292-L3328). Each member switches in once. The numbers are experience gains in party order.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Wild level 2 Magikarp, six participants. | `[1, 1, 1, 1, 1, 1]` Exp. | `[0, 0, 0, 0, 0, 0]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::six_participants_against_level_2 --> <!-- observed [0, 0, 0, 0, 0, 0], expected [1, 1, 1, 1, 1, 1] --> |
+| Gen3. Trainer level 14 Caterpie, 2 participants. | `[79, 79]` Exp. | `[78, 78]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::trainer_caterpie_with_2_participants --> <!-- observed [78, 78], expected [79, 79] --> |
+| Gen3. Trainer level 14 Caterpie, 3 participants. | `[52, 52, 52]` Exp. | `[51, 51, 51]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::trainer_caterpie_with_3_participants --> <!-- observed [51, 51, 51], expected [52, 52, 52] --> |
+| Gen3. Trainer level 14 Caterpie, 5 participants. | `[31, 31, 31, 31, 31]` Exp. | `[30, 30, 30, 30, 30]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::trainer_caterpie_with_5_participants --> <!-- observed [30, 30, 30, 30, 30], expected [31, 31, 31, 31, 31] --> |
+| Gen3. Trainer level 14 Caterpie, 6 participants. | `[25, 25, 25, 25, 25, 25]` Exp. | `[24, 24, 24, 24, 24, 24]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::trainer_caterpie_with_6_participants --> <!-- observed [24, 24, 24, 24, 24, 24], expected [25, 25, 25, 25, 25, 25] --> |
+| Gen3. Trainer level 21 Magikarp, 3 participants. | `[30, 30, 30]` Exp. | `[27, 27, 27]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::trainer_magikarp_with_3_participants --> <!-- observed [27, 27, 27], expected [30, 30, 30] --> |
+| Gen3. Trainer level 21 Magikarp, 6 participants. | `[15, 15, 15, 15, 15, 15]` Exp. | `[13, 13, 13, 13, 13, 13]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::trainer_magikarp_with_6_participants --> <!-- observed [13, 13, 13, 13, 13, 13], expected [15, 15, 15, 15, 15, 15] --> |
+| Gen3. Wild level 14 Caterpie, 2 participants. | `[53, 53]` Exp. | `[52, 52]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::wild_caterpie_with_2_participants --> <!-- observed [52, 52], expected [53, 53] --> |
+| Gen3. Wild level 14 Caterpie, 3 participants. | `[35, 35, 35]` Exp. | `[34, 34, 34]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::wild_caterpie_with_3_participants --> <!-- observed [34, 34, 34], expected [35, 35, 35] --> |
+| Gen3. Wild level 14 Caterpie, 5 participants. | `[21, 21, 21, 21, 21]` Exp. | `[20, 20, 20, 20, 20]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::wild_caterpie_with_5_participants --> <!-- observed [20, 20, 20, 20, 20], expected [21, 21, 21, 21, 21] --> |
+| Gen3. Wild level 14 Caterpie, 6 participants. | `[17, 17, 17, 17, 17, 17]` Exp. | `[16, 16, 16, 16, 16, 16]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::wild_caterpie_with_6_participants --> <!-- observed [16, 16, 16, 16, 16, 16], expected [17, 17, 17, 17, 17, 17] --> |
+| Gen3. Wild level 21 Magikarp, 3 participants. | `[20, 20, 20]` Exp. | `[18, 18, 18]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::wild_magikarp_with_3_participants --> <!-- observed [18, 18, 18], expected [20, 20, 20] --> |
+| Gen3. Wild level 21 Magikarp, 6 participants. | `[10, 10, 10, 10, 10, 10]` Exp. | `[9, 9, 9, 9, 9, 9]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::wild_magikarp_with_6_participants --> <!-- observed [9, 9, 9, 9, 9, 9], expected [10, 10, 10, 10, 10, 10] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Four participants against level 14 Caterpie. | Each gets 26 wild or 39 trainer. |
+| Five participants against level 21 Magikarp. | Each gets 12 wild or 18 trainer. |
+| Raise the level 2 wild Magikarp to level 3. | All six receive one point. |
+
+## The trainer bonus for an active Exp. Share holder
+
+**Cause.** [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L2121-L2206) pays participants and holders in separate passes. Each pass boosts 7 to 10 against a level 5 trainer Magikarp. That adds up to 20. The Gen3 result for one active holder is 14 × 1.5 = 21.
+
+**Possible correction.** Combine participation and held shares before applying the trainer bonus to the total. Keep Core’s two separately rounded payments.
+
+**Evidence.** [Exp. Share](https://wiki.pokemonwiki.com/wiki/がくしゅうそうち) 687566 and [Emerald’s trainer bonus](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L3366-L3391). Slot 1 is the sole participant.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Solo holder. | `21` Exp. | `20` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::experience::an_active_holder_also_earns_the_share --> <!-- observed 20, expected 21 --> |
+| Gen3. Only slot 1 holds Exp. Share. | `[21, 0, 0]` Exp. | `[20, 0, 0]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::trainer_holders_1 --> <!-- observed [20, 0, 0], expected [21, 0, 0] --> |
+| Gen3. Slots 1 and 2 hold Exp. Share. | `[15, 4, 0]` Exp. | `[14, 4, 0]` Exp. | [Gen3 a7d64730][game-a7d64730] <!-- test level::sharing::trainer_holders_1_2 --> <!-- observed [14, 4, 0], expected [15, 4, 0] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove the active holder’s item. | 21 Exp. with no holders. With one reserve holder, each receives 10. |
+| Make the same Magikarp wild. | The active holder gets 14 alone. With one reserve holder, they get 10 and 3. |
+
+## Friendship at the capture location and in a Luxury Ball
+
+**Cause.** [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/level_up_happiness.asm#L1-L18) chooses the [doubled home gain](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/events/happiness_changes.asm#L5-L23) used in Crystal. No Luxury Ball bonus reaches the party record.
+
+**Possible correction.** On Gen3, start with 5 below 100 friendship, 3 below 200 and 2 otherwise. Add one at the capture location and one for a Luxury Ball. Cap at 255. Keep the doubled home gain on Core.
+
+**Evidence.** [Friendship](https://wiki.pokemonwiki.com/wiki/なつき度) 736873 and [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/pokemon.c#L5965-L5984). Mew reaches level 51 in New Bark Town. Only the recorded capture location, ball and starting friendship vary.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. No ball recorded, at home. Start at 0. | 6 friendship. | 10 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::at_home_starting_at_0 --> <!-- observed 10, expected 6 --> |
+| Gen3. No ball recorded, at home. Start at 100. | 104 friendship. | 106 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::at_home_starting_at_100 --> <!-- observed 106, expected 104 --> |
+| Gen3. No ball recorded, at home. Start at 199. | 203 friendship. | 205 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::at_home_starting_at_199 --> <!-- observed 205, expected 203 --> |
+| Gen3. No ball recorded, at home. Start at 200. | 203 friendship. | 204 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::at_home_starting_at_200 --> <!-- observed 204, expected 203 --> |
+| Gen3. No ball recorded, at home. Start at 218. | 221 friendship. | 222 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::at_home_starting_at_218 --> <!-- observed 222, expected 221 --> |
+| Gen3. No ball recorded, at home. Start at 70. | 76 friendship. | 80 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::at_home_starting_at_70 --> <!-- observed 80, expected 76 --> |
+| Gen3. No ball recorded, at home. Start at 99. | 105 friendship. | 109 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::at_home_starting_at_99 --> <!-- observed 109, expected 105 --> |
+| Gen3. Luxury Ball at home. Start at 100. | 105 friendship. | 106 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::luxury_ball_at_home_starting_at_100 --> <!-- observed 106, expected 105 --> |
+| Gen3. Luxury Ball at home. Start at 70. | 77 friendship. | 80 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::luxury_ball_at_home_starting_at_70 --> <!-- observed 80, expected 77 --> |
+| Gen3. Luxury Ball away. Start at 100. | 104 friendship. | 103 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::luxury_ball_away_starting_at_100 --> <!-- observed 103, expected 104 --> |
+| Gen3. Luxury Ball away. Start at 200. | 203 friendship. | 202 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::luxury_ball_away_starting_at_200 --> <!-- observed 202, expected 203 --> |
+| Gen3. Luxury Ball away. Start at 70. | 76 friendship. | 75 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::luxury_ball_away_starting_at_70 --> <!-- observed 75, expected 76 --> |
+| Gen3. Poké Ball at home. Start at 100. | 104 friendship. | 106 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::poke_ball_at_home_starting_at_100 --> <!-- observed 106, expected 104 --> |
+| Gen3. Poké Ball at home. Start at 200. | 203 friendship. | 204 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::poke_ball_at_home_starting_at_200 --> <!-- observed 204, expected 203 --> |
+| Gen3. Poké Ball at home. Start at 70. | 76 friendship. | 80 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test level::friendship::poke_ball_at_home_starting_at_70 --> <!-- observed 80, expected 76 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Set the capture location elsewhere. Use a Poké Ball. | 70 becomes 75, 100 becomes 103 and 200 becomes 202. |
+| Level up at home from 200 in a Luxury Ball. | 204. The two bonuses happen to equal the doubled gain here. |
+| Leave Mew one point short of the next level. | Friendship stays unchanged. |
 
 ## Repeat the checks
 
