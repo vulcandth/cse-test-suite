@@ -56,6 +56,7 @@ pub struct BattleBuilder<const GEN: u8> {
     pub(crate) money: u32,
     pub(crate) mom: (u32, u8),
     pub(crate) goldenrod: bool,
+    pub(crate) tower: bool,
 }
 impl<const GEN: u8> BattleBuilder<GEN> {
     /// Supply a repeatable stream for BattleRandom calls without an explicit choice.
@@ -107,7 +108,13 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         self.goldenrod = true;
         self
     }
+    /// Use Battle Tower rules with the supplied trainer teams.
+    pub fn tower(mut self) -> Self {
+        self.tower = true;
+        self
+    }
     pub fn start(self) -> Result<Battle<GEN>> {
+        ensure!(!self.wild || !self.tower, "Battle Tower requires a trainer");
         ensure!(
             !self.wild || self.teams[1].0.len() == 1,
             "wild battles need one target"
@@ -287,6 +294,7 @@ impl<const GEN: u8> Battle<GEN> {
             money: 0,
             mom: (0, 0),
             goldenrod: false,
+            tower: false,
         }
     }
     pub fn new(player: impl Into<Team>, opponent: impl Into<Team>) -> Result<Self> {
@@ -329,6 +337,15 @@ impl<const GEN: u8> Battle<GEN> {
     }
     pub fn party(&self, side: Side, slot: u8) -> Result<Member> {
         state::party(&self.emu, side, slot)
+    }
+    pub fn money(&self) -> Result<u32> {
+        turn::money(&self.emu, "wMoney")
+    }
+    pub fn savings(&self) -> Result<u32> {
+        turn::money(&self.emu, "wMomsMoney")
+    }
+    pub fn pay_day_money(&self) -> Result<u32> {
+        turn::money(&self.emu, "wPayDayMoney")
     }
     pub fn experience(&self, side: Side, slot: u8) -> Result<u32> {
         let [hi, mid, lo] = self.emu.read(&self.party_label(side, slot, "Exp")?)?;
@@ -374,6 +391,10 @@ impl<const GEN: u8> Battle<GEN> {
     }
     pub fn caught(&self, species: crate::Species) -> Result<bool> {
         self.dex_bit(species, "wPokedexCaught")
+    }
+    pub fn pokerus(&self, side: Side, slot: u8) -> Result<u8> {
+        self.emu
+            .byte(&self.party_label(side, slot, "PokerusStatus")?)
     }
     pub fn happiness(&self, side: Side, slot: u8) -> Result<u8> {
         self.emu.byte(&self.party_label(side, slot, "Happiness")?)

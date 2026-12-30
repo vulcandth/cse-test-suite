@@ -46,6 +46,7 @@ const VISUALS: &[&str] = &[
     "ClearTilemap",
     "ClearBox",
     "PrintWinLossText",
+    "BattleTowerText",
     "BattleWinSlideInEnemyTrainerFrontpic",
     "EvolutionAnimation.GetSGBLayout",
     "EvolutionAnimation.PlaceFrontpic",
@@ -54,7 +55,7 @@ const VISUALS: &[&str] = &[
     "EvolutionAnimation.PlayEvolvedSFX",
 ];
 
-pub(super) fn money(emu: &Emulator, label: &str) -> Result<u32> {
+pub(crate) fn money(emu: &Emulator, label: &str) -> Result<u32> {
     let [a, b, c] = emu.read(label)?;
     Ok(u32::from_be_bytes([0, a, b, c]))
 }

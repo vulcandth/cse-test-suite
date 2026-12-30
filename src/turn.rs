@@ -7,8 +7,8 @@ use vibe_emu_core::{debug::Register, gameboy::Breakpoint};
 mod actions;
 mod after;
 pub(crate) use actions::selection;
-pub(crate) use after::finish;
 pub use after::{AfterBattle, Evolution};
+pub(crate) use after::{finish, money};
 mod choices;
 mod hits;
 

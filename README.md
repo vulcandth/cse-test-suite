@@ -10,7 +10,7 @@ Each target builds a different game revision. Both targets run the [shared tests
 | [Core](tests/battles/core.rs) | [`5a45cbe7d`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7) | Generation II Hidden Power DVs and fixed-power Low Kick |
 | [Gen3](tests/battles/gen3.rs) | [`a7d64730b`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7d64730b8a0059f9d2730f31c9bee747aa19de4) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
-The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, theft, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage, cures, multi-turn moves, Disable, Encore, individual strikes, Beat Up, Counter, Mirror Coat, protection, healing, recoil, HP costs, Destiny Bond, weather, binding, delayed attacks and end-of-turn order.
+The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, theft, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage, cures, multi-turn moves, Disable, Encore, individual strikes, Beat Up, Counter, Mirror Coat, protection, healing, recoil, HP costs, Destiny Bond, weather, binding, delayed attacks end-of-turn order, experience, evolution, rewards and party effects.
 The [PC16 tests](tests/pc16) check species, move and item conversion, garbage collection, saves, Hall of Fame records, Day Care, [box storage and withdrawal](docs/sources.md#pc16-box-storage), Battle Tower opponents and pending rewards. Each fixture starts with fresh emulator memory. No player save file is opened.
 
 The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) list the failures, evidence and controls for each build.
@@ -44,6 +44,8 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo core items::stat_cap -- --include-ignored` | Light Ball and Thick Club around each cap boundary |
 | `cargo gen3 copying::` | Transform, copied moves and species-specific items |
 | `cargo gen3 ownership::` | Thief, Covet, Trick, Knock Off and Recycle |
+| `cargo core pay_day::` | Coin amounts, Tower wins, trainer prizes and Mom’s savings |
+| `cargo gen3 post_battle::` | Eggs, Shuckle and Pokérus after battle |
 | `cargo core evolution::` | Evolution after a knockout and cancellation |
 | `cargo gen3 evolution::shedinja` | Extra party member after evolving Nincada |
 | `cargo core level::` | Awards, Pokérus, friendship and move learning |
@@ -110,6 +112,8 @@ The [Rust harness](src/battle.rs) runs each CSE build with [vibe-emu-core 1.0.0]
 For [level-up moves](tests/battles/level/learn.rs), set `.xp_to_next(1)` and queue `b.replace_move(TACKLE, BUBBLE)` or `b.decline_move(BUBBLE)` before the knockout. Check `turn.learned_moves` for the party slot and move. [Award tests](tests/battles/level/awards.rs) compare experience and training separately. `b.training(Player, 1)` reads six EVs in CSE and five stat experience values in original Crystal.
 
 Call `b.finish()?` once after the final turn to run [battle exit](src/turn/after.rs). Queue `b.cancel_evolution(1)` or move choices for the evolved form after the turn and before finishing. The result records attempts, messages, moves and payouts. Read `b.party(Player, 1)?` for the updated party. The turn snapshots still show the pre-evolution battler. [Evolution tests](tests/battles/evolution.rs) cover both generations.
+
+Use `.wallet(100)`, `.trainer_reward(8)` or `.savings(500, 1)` to set the starting balances, trainer class reward and one-quarter deposit. [Pay Day tests](tests/battles/pay_day.rs) compare `b.pay_day_money()?` during battle with `end.money` and `end.savings` after `let end = b.finish()?`. For [party effects](tests/battles/post_battle.rs), use `.visited_goldenrod()` at setup and `b.after_roll(add, sub)` before finishing.
 
 For [random choices](tests/battles/rng.rs), use `accuracy_roll`, `critical_roll`, `damage_roll` or `effect_roll` to target a side. Use `roll_for` with the caller label from `turn.random_checks` for another decision. For [Metronome](tests/battles/copying/metronome.rs), offer moves in order with `b.metronome([THIEF, SWORDS_DANCE])` and check the sampled indexes in `turn.metronome_draws`. The game decides whether to reroll. Required rolls must be consumed. The optional versions expire after one turn. `Battle::builder(...).seed(12345)` supplies repeatable bytes for otherwise unspecified rolls.
 

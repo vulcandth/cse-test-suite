@@ -133,7 +133,8 @@ impl Rom {
         let symbols = parse_symbols(&fs::read_to_string(root.join("pokecrystal.sym"))?)?;
         let mut labels = BTreeMap::new();
         for (name, symbol) in &symbols {
-            if symbol.address < 0x8000 {
+            // BattleText marks the bank. Its first message shares the address.
+            if symbol.address < 0x8000 && name != "BattleText" {
                 let prev = labels
                     .entry((symbol.bank, symbol.address))
                     .or_insert_with(|| name.clone());

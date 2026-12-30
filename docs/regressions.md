@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**226 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,380 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**228 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,447 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 10,114 of 10,340 checks. Gen3 passed 10,831 of 12,211 checks.
-The tables below give the 1,606 failures in 133 groups.
+Core passed 10,422 of 10,650 checks. Gen3 passed 11,035 of 12,482 checks.
+The tables below give the 1,675 failures in 140 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/dc86ade/docs/regressions.md) recorded 226 failures on Core and 1351 on Gen3.
-Those checks still fail on the same revisions. The other 29 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/99311c5/docs/regressions.md) recorded 226 failures on Core and 1380 on Gen3.
+Those checks still fail on the same revisions. The other 69 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -152,6 +152,13 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Shedinja inherits the opponent’s held item](#shedinja-inherits-the-opponents-held-item) | 5 | A wild or trainer opponent can supply an extra item on Gen3. |
 | [Shedinja inherits Ninjask’s status](#shedinja-inherits-ninjasks-status) | 4 | Shedinja copies a burn or poison on Gen3. |
 | [Shedinja’s capture record](#shedinjas-capture-record) | 2 | Gen3 changes the level and location to gift values. |
+| [Coins scattered by each side](#coins-scattered-by-each-side) | 30 | Gen3 counts twice the level for either side, including the opponent. |
+| [Pay Day against a substitute](#pay-day-against-a-substitute) | 4 | Gen3 credits a hit absorbed by the substitute, even when it survives. |
+| [Collecting Pay Day money](#collecting-pay-day-money) | 15 | Gen3 applies the Amulet Coin bonus and savings split to an incorrect starting amount. |
+| [Pay Day in the Battle Tower](#pay-day-in-the-battle-tower) | 1 | Gen3 pays 60 coins for a Tower win. |
+| [Pokérus reaches only one neighbor](#pokérus-reaches-only-one-neighbor) | 3 | Gen3 stops after a single direction from the first source. |
+| [Pokérus days after transmission](#pokérus-days-after-transmission) | 12 | Gen3 restarts the duration on the newly infected party member. |
+| [A four-day Pokérus infection between party members](#a-four-day-pokérus-infection-between-party-members) | 4 | Both games treat the second active infection as cured and leave slot 3 susceptible. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -4073,6 +4080,199 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | --- | --- |
 | Use the gift values in Nincada’s record. | The recorded values stay `[3, 0, 126]`. |
 | Read Ninjask in both original cases. | The original values stay `[3, 7, 2]`. |
+
+## Coins scattered by each side
+
+**Cause.** [Pay Day](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/pay_day.asm#L1-L24) reads the user’s level from either battler and doubles it. Both results go into the same three-byte total.
+
+**Possible correction.** On Gen3 add five times the level for a player hit. Keep the carry into the next byte and let the opponent show the message without adding to the total.
+
+**Evidence.** [Pay Day](https://wiki.pokemonwiki.com/wiki/ネコにこばん) 695179 gives the multiplier by generation. [The Generation III effect](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L2583-L2593) checks the attacking side before adding the award. [Crystal](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/move_effects/pay_day.asm) gives both users credit. The tests inspect the counter before either side can collect it.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. One hit at level 1. | 5 coins. | 2 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_1::player --> <!-- observed 2, expected 5 --> |
+| Gen3. Opponent. One hit at level 1. | 0 coins. | 2 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_1::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. One hit at level 30. | 150 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_30::player --> <!-- observed 60, expected 150 --> |
+| Gen3. Opponent. One hit at level 30. | 0 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_30::opponent --> <!-- observed 60, expected 0 --> |
+| Gen3. Player. One hit at level 51. | 255 coins. | 102 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_51::player --> <!-- observed 102, expected 255 --> |
+| Gen3. Opponent. One hit at level 51. | 0 coins. | 102 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_51::opponent --> <!-- observed 102, expected 0 --> |
+| Gen3. Player. One hit at level 52. | 260 coins. | 104 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_52::player --> <!-- observed 104, expected 260 --> |
+| Gen3. Opponent. One hit at level 52. | 0 coins. | 104 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_52::opponent --> <!-- observed 104, expected 0 --> |
+| Gen3. Player. One hit at level 63. | 315 coins. | 126 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_63::player --> <!-- observed 126, expected 315 --> |
+| Gen3. Opponent. One hit at level 63. | 0 coins. | 126 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_63::opponent --> <!-- observed 126, expected 0 --> |
+| Gen3. Player. One hit at level 64. | 320 coins. | 128 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_64::player --> <!-- observed 128, expected 320 --> |
+| Gen3. Opponent. One hit at level 64. | 0 coins. | 128 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_64::opponent --> <!-- observed 128, expected 0 --> |
+| Gen3. Player. One hit at level 100. | 500 coins. | 200 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_100::player --> <!-- observed 200, expected 500 --> |
+| Gen3. Opponent. One hit at level 100. | 0 coins. | 200 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::level_100::opponent --> <!-- observed 200, expected 0 --> |
+| Gen3. Player. Two hits at level 30. | 300 coins. | 120 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::two_hits_add_two_amounts::player --> <!-- observed 120, expected 300 --> |
+| Gen3. Opponent. Two hits at level 30. | 0 coins. | 120 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::two_hits_add_two_amounts::opponent --> <!-- observed 120, expected 0 --> |
+| Gen3. Player. Pay Day then Tackle at level 30. | 150 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::tackle_keeps_the_first_amount::player --> <!-- observed 60, expected 150 --> |
+| Gen3. Opponent. Pay Day then Tackle at level 30. | 0 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::tackle_keeps_the_first_amount::opponent --> <!-- observed 60, expected 0 --> |
+| Gen3. Player. Two hits at level 63. | 630 coins. | 252 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::before_the_second_byte::player --> <!-- observed 252, expected 630 --> |
+| Gen3. Opponent. Two hits at level 63. | 0 coins. | 252 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::before_the_second_byte::opponent --> <!-- observed 252, expected 0 --> |
+| Gen3. Player. Two hits at level 64. | 640 coins. | 256 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_carry_on_the_second_hit::player --> <!-- observed 256, expected 640 --> |
+| Gen3. Opponent. Two hits at level 64. | 0 coins. | 256 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_carry_on_the_second_hit::opponent --> <!-- observed 256, expected 0 --> |
+| Gen3. Player. Level 30 against Splash at level 40. | 150 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::only_one_side_uses_pay_day::player --> <!-- observed 60, expected 150 --> |
+| Gen3. Opponent. Level 30 against Splash at level 40. | 0 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::only_one_side_uses_pay_day::opponent --> <!-- observed 60, expected 0 --> |
+| Gen3. Player. Level 30 against Pay Day at level 40. | 150 coins. | 140 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::both_sides_use_pay_day::player --> <!-- observed 140, expected 150 --> |
+| Gen3. Opponent. Level 30 against Pay Day at level 40. | 200 coins. | 140 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::both_sides_use_pay_day::opponent --> <!-- observed 140, expected 200 --> |
+| Gen3. Player. Level 30 against Eevee. | 150 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_normal_hit_scatter_value::player --> <!-- observed 60, expected 150 --> |
+| Gen3. Opponent. Level 30 against Eevee. | 0 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_normal_hit_scatter_value::opponent --> <!-- observed 60, expected 0 --> |
+| Gen3. Player. Level 30 at −1 accuracy, roll 0. | 150 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_hit_with_reduced_accuracy::player --> <!-- observed 60, expected 150 --> |
+| Gen3. Opponent. Level 30 at −1 accuracy, roll 0. | 0 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_hit_with_reduced_accuracy::opponent --> <!-- observed 60, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change only Pay Day to Tackle at the seven levels on either side. | 0 coins. |
+| Change the target from Eevee to Gastly, or change the accuracy roll to 255. | 0 coins. |
+| Core. Both sides hit at levels 30 and 40. | 140 coins. |
+
+## Pay Day against a substitute
+
+**Cause.** [Pay Day](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/pay_day.asm#L1-L24) adds coins without checking which HP pool lost the damage.
+
+**Possible correction.** On Gen3 skip the effect when the hit landed on a substitute. Preserve the hit target through the turn even if the substitute has just broken.
+
+**Evidence.** [Pay Day by generation](https://bulbapedia.bulbagarden.net/wiki/Pay_Day_(move)#Generation_III) and the [Generation III effect check](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L2261-L2268). Emerald clears the [substitute flag at move end](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L4381-L4387), after checking the effect. The tests verify both the hit target and whether the substitute remains.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Level 30. The substitute survives. | 0 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_surviving_substitute::player --> <!-- observed 60, expected 0 --> |
+| Gen3. Opponent. Level 30. The substitute survives. | 0 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_surviving_substitute::opponent --> <!-- observed 60, expected 0 --> |
+| Gen3. Player. Level 100. The substitute breaks. | 0 coins. | 200 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_broken_substitute::player --> <!-- observed 200, expected 0 --> |
+| Gen3. Opponent. Level 100. The substitute breaks. | 0 coins. | 200 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::coins::a_broken_substitute::opponent --> <!-- observed 200, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Protect against Pay Day. | No coin message or credit. |
+| Core. Leave the substitute intact or break it. | 60 or 200 coins respectively. |
+| Hit at level 30 without a substitute. | The coin message appears on either side. |
+
+## Collecting Pay Day money
+
+**Cause.** [CheckPayDay](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L8265-L8298) correctly doubles the accumulated amount once when a holder took part. The discrepancy starts in [Pay Day](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/pay_day.asm#L1-L24). The trainer prize and Mom’s share are separate.
+
+**Possible correction.** Correct the amount when the attack lands. Use the level on that turn, before any experience gain. Keep the existing prize split and Amulet Coin handling.
+
+**Evidence.** [Pay Day](https://wiki.pokemonwiki.com/wiki/ネコにこばん) 695179, [Amulet Coin](https://wiki.pokemonwiki.com/wiki/おまもりこばん) 688904, [savings](https://wiki.pokemonwiki.com/wiki/ちょきん) 712836 and [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L7450-L7462). The paired level-up cases start one point short of level 31. Trainer prizes are 112 for the two level 7 Magikarp, 480 for the three level 30 opponents and 800 for the single level 25 opponent.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Wild battle. No Amulet Coin. | Gain 150. | Gain 60. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::a_wild_victory_pays_the_recorded_amount --> <!-- observed 60, expected 150 --> |
+| Gen3. Wild battle. Lead holds Amulet Coin. | Gain 300. | Gain 120. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::an_active_amulet_coin_doubles_the_amount --> <!-- observed 120, expected 300 --> |
+| Gen3. Wild battle. Reserve holds Amulet Coin and stays out. | Gain 150. | Gain 60. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::an_unused_amulet_coin_gives_no_bonus --> <!-- observed 60, expected 150 --> |
+| Gen3. Wild battle. Amulet Coin enters after Pay Day. | Gain 300. | Gain 120. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::sending_in_an_amulet_coin_after_pay_day_doubles_the_amount --> <!-- observed 120, expected 300 --> |
+| Gen3. Wild battle. Amulet Coin leaves after Pay Day. | Gain 300. | Gain 120. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::withdrawing_an_amulet_coin_holder_keeps_the_bonus --> <!-- observed 120, expected 300 --> |
+| Gen3. Wild battle. Both holders participate. | Gain 300. | Gain 120. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::a_second_amulet_coin_cannot_double_the_bonus_again --> <!-- observed 120, expected 300 --> |
+| Gen3. Wild opponent alone uses Pay Day. | Balance 0. | Balance 60. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::a_wild_opponent_uses_pay_day --> <!-- observed 60, expected 0 --> |
+| Gen3. One knockout plus the trainer prize. | Balance 950. | Balance 860. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::a_trainer_knockout_adds_coins_to_the_prize --> <!-- observed 860, expected 950 --> |
+| Gen3. Same win with Amulet Coin. | Balance 1900. | Balance 1720. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::amulet_coin_doubles_both_coins_and_prize --> <!-- observed 1720, expected 1900 --> |
+| Gen3. Persian scores three knockouts from a starting balance of 100. | Balance 1030. | Balance 760. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::three_trainer_opponents_and_pay_day --> <!-- observed 760, expected 1030 --> |
+| Gen3. Pay Day at level 30, then 31. | Balance 417. | Balance 234. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::pay_day_before_level_31_and_pay_day_after --> <!-- observed 234, expected 417 --> |
+| Gen3. Pay Day at level 30, Tackle at 31. | Balance 262. | Balance 172. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::pay_day_before_level_31_and_tackle_after --> <!-- observed 172, expected 262 --> |
+| Gen3. Tackle at level 30, Pay Day at 31. | Balance 267. | Balance 174. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::tackle_before_level_31_and_pay_day_after --> <!-- observed 174, expected 267 --> |
+| Gen3. Mom takes one quarter of the trainer prize. Without Amulet Coin. | Balance 950. | Balance 800. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::reward::save_only_from_the_prize_with_no_item --> <!-- observed 800, expected 950 --> |
+| Gen3. Mom takes one quarter of the trainer prize. With Amulet Coin. | Balance 1800. | Balance 1500. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::reward::save_only_from_the_prize_with_amulet_coin --> <!-- observed 1500, expected 1800 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change Pay Day to Tackle in each wild battle. | No money gained. |
+| Use Tackle before and after leveling up. | 112. |
+| Use Slash for all three trainer knockouts. | 580 including the starting 100. |
+| Use Tackle and send one quarter home. Start at 100 with 500 saved. | 700 in the wallet and 700 saved. With Amulet Coin, 1,300 and 900. |
+| Win with at most 59 spaces left in the wallet. | The wallet stops at 999,999. |
+
+## Pay Day in the Battle Tower
+
+**Cause.** [CheckPayDay](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L8265-L8298) checks the Tower flag after depositing the coins and displaying the message. The flag only changes the display cleanup.
+
+**Possible correction.** Skip collection before crediting a Gen3 Tower win. Core keeps the Crystal behavior.
+
+**Evidence.** [Pay Day](https://wiki.pokemonwiki.com/wiki/ネコにこばん) 695179 excludes battle facilities. In Generation III the [Tower win script](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/data/battle_scripts_1.s#L3027-L3049) omits the payment from a [regular win](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/data/battle_scripts_1.s#L2936-L2942). This case uses one opposing member to isolate payment from the [Gen3 reserve loader](../tests/battles/link/party.rs).
+
+**Crystal.** The general facility rule conflicts with Crystal. Its [Tower path](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L2400-L2417) still reaches [payment](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L8326-L8360). Restoring [the saved party](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/menus/save.asm#L756-L764) leaves the [wallet](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/ram/wram.asm#L3093) outside [the restored region](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/ram/wram.asm#L3411). A three-opponent replay on original Crystal and Core pays 180. The Core expectation follows that specific interaction.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Level 30 Pay Day in the Tower. | 0 coins. | 60 coins. | [Gen3 a7d64730][game-a7d64730] <!-- test pay_day::wallet::tower_coins_follow_the_generation --> <!-- observed 60, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change only the attack to Tackle. | 0 coins. |
+| Core and Crystal. Three level 30 enemies, starting at 100. | 280 with Pay Day and 100 with Slash. No experience either way. |
+
+## Pokérus reaches only one neighbor
+
+**Cause.** The [party scan](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/pokerus/pokerus.asm#L7-L17) branches at the first active infection. The [spread routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/pokerus/pokerus.asm#L62-L122) chooses a direction and returns after one infection or a cured neighbor.
+
+**Possible correction.** On Gen3 use one successful spread decision for the party. Check both neighbors of each original source and keep new infections from spreading immediately.
+
+**Evidence.** [Pokérus](https://wiki.pokemonwiki.com/wiki/ポケルス) 652049, [Generation III spread](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9rus#Generation_III) and [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/pokemon.c#L6194-L6220). The [Generation II rule](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9rus#Generation_II) sends the infection one way. A successful roll is followed by a forward choice if the engine asks for one. The tables show decimal bytes in party order. 0 means susceptible, 16 cured and 18 active with two days left.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. One active member in the middle. | `[18, 18, 18]` | `[0, 18, 18]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::between_two_susceptible_neighbors --> <!-- observed [0, 18, 18], expected [18, 18, 18] --> |
+| Gen3. Cured member on the right. | `[18, 18, 16]` | `[0, 18, 16]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::cured_neighbor_to_the_right --> <!-- observed [0, 18, 16], expected [18, 18, 16] --> |
+| Gen3. Two sources in slots 1 and 5. | `[18, 18, 0, 18, 18, 18]` | `[18, 18, 0, 0, 18, 0]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::nonadjacent_sources --> <!-- observed [18, 18, 0, 0, 18, 0], expected [18, 18, 0, 18, 18, 18] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change just the left neighbor to cured. | `[16, 18, 18]`. |
+| Change just the right neighbor of that party to cured. | `[16, 18, 16]`. |
+| Remove the source in slot 5. | `[18, 18, 0, 0, 0, 0]`. |
+
+## Pokérus days after transmission
+
+**Cause.** The [infection step](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/pokerus/pokerus.asm#L112-L122) copies the high nibble and calculates a fresh duration from the strain. That matches Crystal.
+
+**Possible correction.** On Gen3 copy the whole byte from the active source. Reserve the duration calculation for a spontaneous infection.
+
+**Evidence.** [Pokérus](https://wiki.pokemonwiki.com/wiki/ポケルス) 652049 distinguishes copying from resetting. [Generation II](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9rus#Generation_II) resets the days and [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/pokemon.c#L6194-L6220) copies them. The high four bits store the strain and the low four bits store the days. The pair gives the source and recipient bytes in decimal.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Strain 1 with 1 day left. | `[17, 17]` | `[17, 18]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_1_with_1_day --> <!-- observed [17, 18], expected [17, 17] --> |
+| Gen3. Strain 2 with 1 day left. | `[33, 33]` | `[33, 35]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_2_with_1_day --> <!-- observed [33, 35], expected [33, 33] --> |
+| Gen3. Strain 2 with 2 days left. | `[34, 34]` | `[34, 35]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_2_with_2_days --> <!-- observed [34, 35], expected [34, 34] --> |
+| Gen3. Strain 3 with 1 day left. | `[49, 49]` | `[49, 52]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_3_with_1_day --> <!-- observed [49, 52], expected [49, 49] --> |
+| Gen3. Strain 3 with 2 days left. | `[50, 50]` | `[50, 52]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_3_with_2_days --> <!-- observed [50, 52], expected [50, 50] --> |
+| Gen3. Strain 3 with 3 days left. | `[51, 51]` | `[51, 52]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_3_with_3_days --> <!-- observed [51, 52], expected [51, 51] --> |
+| Gen3. Strain 5 with 1 day left. | `[81, 81]` | `[81, 82]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_5_with_1_day --> <!-- observed [81, 82], expected [81, 81] --> |
+| Gen3. Strain 6 with 1 day left. | `[97, 97]` | `[97, 99]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_6_with_1_day --> <!-- observed [97, 99], expected [97, 97] --> |
+| Gen3. Strain 6 with 2 days left. | `[98, 98]` | `[98, 99]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_6_with_2_days --> <!-- observed [98, 99], expected [98, 98] --> |
+| Gen3. Strain 7 with 1 day left. | `[113, 113]` | `[113, 116]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_7_with_1_day --> <!-- observed [113, 116], expected [113, 113] --> |
+| Gen3. Strain 7 with 2 days left. | `[114, 114]` | `[114, 116]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_7_with_2_days --> <!-- observed [114, 116], expected [114, 114] --> |
+| Gen3. Strain 7 with 3 days left. | `[115, 115]` | `[115, 116]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::strain_7_with_3_days --> <!-- observed [115, 116], expected [115, 115] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change only the duration to the full two, three or four days for each strain. | Both members have the original byte. |
+| Change the source to a cured member. | No transmission. |
+| Core. Start strain 3 with one day left. | `[49, 52]`. The recipient starts with four days. |
+
+## A four-day Pokérus infection between party members
+
+**Cause.** The [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/events/pokerus/pokerus.asm#L79-L111) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/pokerus/pokerus.asm#L79-L111) scans mask the next member’s day count with 3. Four days become zero, even though the [initial check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/events/pokerus/pokerus.asm#L1-L17) recognizes all four bits. This happens before the routine can pass the second infection to the third member.
+
+**Possible correction.** Check all four bits when looking for a cured member in either direction. Changing just those masks from `$03` to `$0f` in separate local builds passed the eight cases per branch. Gen3 also needs the spread rule above.
+
+**Evidence.** [Pokérus](https://wiki.pokemonwiki.com/wiki/ポケルス) 652049 defines four days as active. In the [Generation II procedure](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9rus#Generation_II) a second active member becomes the spreader. The first member has strain 1 with two days left. Choose forward so the second can pass its own strain to the third. [Generation III](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/pokemon.c#L6194-L6220) also infects that neighbor, irrespective of direction.
+
+**Crystal.** The exact [two-bit test](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/events/pokerus/pokerus.asm#L79-L111) is present in original Crystal. The same six controls pass there and the two active pairs give the same unexpected bytes. This is an inherited edge case. Keep the four-day member infectious because the documented rule distinguishes active from cured and changing only the lead to cured restores transmission. <!-- crystal matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Strain 3 in slot 2, four days left. | `[18, 52, 52]` | `[18, 52, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test post_battle::pokerus::active_lead_followed_by_strain_3_with_4_days --> <!-- observed [18, 52, 0], expected [18, 52, 52] --> |
+| Core. Strain 7 in slot 2, four days left. | `[18, 116, 116]` | `[18, 116, 0]` | [Core 5a45cbe7][game-5a45cbe7] <!-- test post_battle::pokerus::active_lead_followed_by_strain_7_with_4_days --> <!-- observed [18, 116, 0], expected [18, 116, 116] --> |
+| Gen3. Strain 3 in slot 2, four days left. | `[18, 52, 52]` | `[18, 52, 0]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::active_lead_followed_by_strain_3_with_4_days --> <!-- observed [18, 52, 0], expected [18, 52, 52] --> |
+| Gen3. Strain 7 in slot 2, four days left. | `[18, 116, 116]` | `[18, 116, 0]` | [Gen3 a7d64730][game-a7d64730] <!-- test post_battle::pokerus::active_lead_followed_by_strain_7_with_4_days --> <!-- observed [18, 116, 0], expected [18, 116, 116] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the first member’s remaining days from 2 to 0. | Slot 3 receives 52 or 116, the second member’s full byte. |
+| Keep the lead active and set the second member’s remaining days to zero. | Slot 3 stays clear. |
+| Cure both. | No spread or random draw. |
 
 ## Repeat the checks
 

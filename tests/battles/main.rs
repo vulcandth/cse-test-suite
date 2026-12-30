@@ -23,8 +23,10 @@ mod evolution;
 mod level;
 mod order;
 mod ownership;
+mod pay_day;
 #[path = "../pc16/mod.rs"]
 mod pc16;
+mod post_battle;
 mod power;
 mod protection;
 mod rng;

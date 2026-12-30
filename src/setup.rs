@@ -29,12 +29,27 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
         options.money <= 999_999 && options.mom.0 <= 999_999,
         "invalid money"
     );
-    ensure!(options.mom.1 <= 4, "invalid savings rate");
+    ensure!(
+        matches!(options.mom.1, 0 | 1 | 2 | 4),
+        "invalid savings rate"
+    );
     emu.write("wMoney", &options.money.to_be_bytes()[1..])?;
     emu.write("wMomsMoney", &options.mom.0.to_be_bytes()[1..])?;
-    emu.set("wMomSavingMoney", options.mom.1)?;
+    // The two low switches together mean all four quarters.
+    let quarters = if options.mom.1 == 4 { 3 } else { options.mom.1 };
+    emu.set(
+        "wMomSavingMoney",
+        if options.mom == (0, 0) {
+            0
+        } else {
+            0x80 | quarters
+        },
+    )?;
     if options.goldenrod {
         emu.set("wStatusFlags2", emu.byte("wStatusFlags2")? | (1 << 6))?;
+    }
+    if options.tower {
+        emu.set("wInBattleTowerBattle", 1)?;
     }
     emu.set("wBattleType", options.kind as u8)?;
     if !options.wild {
