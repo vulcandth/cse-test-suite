@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**135 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,008 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**135 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,120 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 7,960 of 8,095 checks. Gen3 passed 7,996 of 9,004 checks.
-The tables below give the 1,143 failures in 101 groups.
+Core passed 8,064 of 8,199 checks. Gen3 passed 8,238 of 9,358 checks.
+The tables below give the 1,255 failures in 105 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/4b55e66/docs/regressions.md) recorded 135 failures on Core and 916 on Gen3.
-Those checks still fail on the same revisions. The other 92 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/09e35c9/docs/regressions.md) recorded 135 failures on Core and 1008 on Gen3.
+Those checks still fail on the same revisions. The other 112 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -120,6 +120,10 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Doom Desire attack turn](#doom-desire-attack-turn) | 4 | Gen3 applies all 54 HP immediately. |
 | [Weather, Leftovers, Leech Seed and status damage](#weather-leftovers-leech-seed-and-status-damage) | 20 | Gen3 uses the Generation II order. The wrong effect can take the last HP. |
 | [Future Sight relative to weather and Leftovers](#future-sight-relative-to-weather-and-leftovers) | 6 | Gen3 takes the delayed hit before the weather tick or item recovery. |
+| [Opposing Thief and Covet in ordinary battles](#opposing-thief-and-covet-in-ordinary-battles) | 53 | Gen3 lets opponents steal the player’s items. |
+| [Trick exchanges and received items](#trick-exchanges-and-received-items) | 29 | Trick spends PP without transferring either item. |
+| [Recycle after a held item is consumed](#recycle-after-a-held-item-is-consumed) | 16 | Recycle leaves the position empty. |
+| [Knock Off and held effects](#knock-off-and-held-effects) | 14 | Knock Off deals damage but leaves items usable. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -3010,6 +3014,191 @@ The [Tower specification](https://github.com/fellowship-of-the-roms/pokecrystal1
 | Remove the weather. | The hit encounters 175 HP. |
 | Remove Leftovers. | The hit encounters 100 HP. |
 | Use sand on Core. | The 37 HP hit follows two 21 HP ticks and precedes the third on both Core and original Crystal. |
+
+## Opposing Thief and Covet in ordinary battles
+
+**Cause.** [Thief](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L200) and [Covet](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L379) both call the [Gen II theft handler](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/thief.asm#L51-L90). Its enemy path checks the slots, Mail and effect failure. It clears the player’s item in the party as well as in battle without testing the encounter type.
+
+**Possible correction.** Permit damage while skipping the item transfer when an ordinary trainer or wild opponent uses these moves on Gen3. Preserve Core’s two-way transfer and handle link and facility battles separately.
+
+[どろぼう](https://wiki.pokemonwiki.com/wiki/どろぼう) 739286 gives the change for wild opponents. The [Emerald opponent check](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L2738-L2780) also covers ordinary trainers. The [source notes](sources.md#held-item-ownership) distinguish these from link battles. All 104 shared ownership checks passed on Core and on original Crystal. A failed attack and an occupied slot have separate controls.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Opponent. Opponent uses Thief. Metal Coat and an empty slot. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::an_empty_slot_permits_theft::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Pink Bow and an empty slot. | Opponent holds NO_ITEM. | Opponent holds PINK_BOW. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_pink_bow_is_removable::opponent --> <!-- observed PINK_BOW, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Metal Coat holder faints. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::metal_coat_on_a_knockout::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Metal Coat holder survives. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::metal_coat_on_a_survivor::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. User at 70 HP takes aim at Metal Coat. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_metal_coat_does_not_heal::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. BrightPowder does not cause a miss. | Opponent holds NO_ITEM. | Opponent holds BRIGHTPOWDER. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::brightpowder_on_a_hit::opponent --> <!-- observed BRIGHTPOWDER, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Berry holder hit. | Opponent ends at 70 HP. | Opponent ends at 80 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_berry_heals_the_new_holder::opponent --> <!-- observed 80, expected 70 --> |
+| Gen3. Opponent. Opponent uses Thief. Leftovers holder hit. | Opponent ends at 70 HP. | Opponent ends at 80 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::leftovers_heal_the_new_holder::opponent --> <!-- observed 80, expected 70 --> |
+| Gen3. Opponent. Opponent uses Thief. Hit brings the player into Berry range. | Player heals to 51 HP. | Player stays at 41 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::an_empty_slot_intercepts_the_berry::opponent --> <!-- observed 41, expected 51 --> |
+| Gen3. Opponent. Opponent uses Thief. Attacks first at 87 of 175 HP. | 87 HP. | 97 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_berry_at_half_moving_first::opponent --> <!-- observed 97, expected 87 --> |
+| Gen3. Opponent. Opponent uses Thief. Attacks first at 88 of 175 HP. | Opponent holds NO_ITEM. | Opponent holds BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_berry_above_half_moving_first::opponent --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Attacks last at 87 of 175 HP. | 87 HP. | 97 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_berry_at_half_moving_last::opponent --> <!-- observed 97, expected 87 --> |
+| Gen3. Opponent. Opponent uses Thief. Attacks last at 88 of 175 HP. | Opponent holds NO_ITEM. | Opponent holds BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_berry_above_half_moving_last::opponent --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Berry holder replies with Seismic Toss against 50 HP. | Opponent holds NO_ITEM. | Opponent holds BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_berry_before_seismic_toss_at_50::opponent --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Berry holder replies with Seismic Toss against 51 HP. | 1 HP. | 11 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_berry_before_seismic_toss_at_51::opponent --> <!-- observed 11, expected 1 --> |
+| Gen3. Opponent. Opponent uses Thief. Metal Coat holder replies with Seismic Toss against 50 HP. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_metal_coat_before_seismic_toss_at_50::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Metal Coat holder replies with Seismic Toss against 51 HP. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::thief::a_metal_coat_before_seismic_toss_at_51::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Trainer and Metal Coat. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::wild::thief_empty_trainer_slot::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Wild attacker and Metal Coat. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::wild::thief_empty_wild_slot::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Wild attacker and Berry. | Opponent holds NO_ITEM. | Opponent holds BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::wild::thief_wild_berry::opponent --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Direct hit at level 25. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::substitute::thief_hits_directly_at_level_25::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. Direct hit at level 100. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::substitute::thief_hits_directly_at_level_100::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. User has a substitute. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::substitute::thief_can_steal_behind_its_own_substitute::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. The attacker switches out. | Attacker’s party record has NO_ITEM. | Attacker’s party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::thief_user_returns_after_an_open_slot_attempt::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Thief. The target switches out. | Attacker’s party record has NO_ITEM. | Attacker’s party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::thief_target_returns_after_an_open_slot_attempt::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Run after a wild opponent uses Thief. | Player’s party keeps METAL_COAT. | Player’s party has NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::escape_after_facing_thief_with_an_open_slot --> <!-- observed NO_ITEM, expected METAL_COAT --> |
+| Gen3. Opponent. Opponent uses Covet. Metal Coat and an empty slot. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::an_empty_slot_permits_theft::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Pink Bow and an empty slot. | Opponent holds NO_ITEM. | Opponent holds PINK_BOW. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_pink_bow_is_removable::opponent --> <!-- observed PINK_BOW, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Metal Coat holder faints. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::metal_coat_on_a_knockout::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Metal Coat holder survives. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::metal_coat_on_a_survivor::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. User at 70 HP takes aim at Metal Coat. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_metal_coat_does_not_heal::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. BrightPowder does not cause a miss. | Opponent holds NO_ITEM. | Opponent holds BRIGHTPOWDER. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::brightpowder_on_a_hit::opponent --> <!-- observed BRIGHTPOWDER, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Normal target, no type immunity. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::normal_types_can_be_hit::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Berry holder hit. | Opponent ends at 70 HP. | Opponent ends at 80 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_berry_heals_the_new_holder::opponent --> <!-- observed 80, expected 70 --> |
+| Gen3. Opponent. Opponent uses Covet. Leftovers holder hit. | Opponent ends at 70 HP. | Opponent ends at 80 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::leftovers_heal_the_new_holder::opponent --> <!-- observed 80, expected 70 --> |
+| Gen3. Opponent. Opponent uses Covet. Hit brings the player into Berry range. | Player heals to 45 HP. | Player stays at 35 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::an_empty_slot_intercepts_the_berry::opponent --> <!-- observed 35, expected 45 --> |
+| Gen3. Opponent. Opponent uses Covet. Attacks first at 87 of 175 HP. | 87 HP. | 97 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_berry_at_half_moving_first::opponent --> <!-- observed 97, expected 87 --> |
+| Gen3. Opponent. Opponent uses Covet. Attacks first at 88 of 175 HP. | Opponent holds NO_ITEM. | Opponent holds BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_berry_above_half_moving_first::opponent --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Attacks last at 87 of 175 HP. | 87 HP. | 97 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_berry_at_half_moving_last::opponent --> <!-- observed 97, expected 87 --> |
+| Gen3. Opponent. Opponent uses Covet. Attacks last at 88 of 175 HP. | Opponent holds NO_ITEM. | Opponent holds BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_berry_above_half_moving_last::opponent --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Berry holder replies with Seismic Toss against 50 HP. | Opponent holds NO_ITEM. | Opponent holds BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_berry_before_seismic_toss_at_50::opponent --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Berry holder replies with Seismic Toss against 51 HP. | 1 HP. | 11 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_berry_before_seismic_toss_at_51::opponent --> <!-- observed 11, expected 1 --> |
+| Gen3. Opponent. Opponent uses Covet. Metal Coat holder replies with Seismic Toss against 50 HP. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_metal_coat_before_seismic_toss_at_50::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Metal Coat holder replies with Seismic Toss against 51 HP. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::covet::a_metal_coat_before_seismic_toss_at_51::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Trainer and Metal Coat. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::wild::covet_empty_trainer_slot::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Wild attacker and Metal Coat. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::wild::covet_empty_wild_slot::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Wild attacker and Berry. | Opponent holds NO_ITEM. | Opponent holds BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::wild::covet_wild_berry::opponent --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Direct hit at level 25. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::substitute::covet_hits_directly_at_level_25::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. Direct hit at level 100. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::substitute::covet_hits_directly_at_level_100::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. User has a substitute. | Opponent holds NO_ITEM. | Opponent holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::substitute::covet_can_steal_behind_its_own_substitute::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. The attacker switches out. | Attacker’s party record has NO_ITEM. | Attacker’s party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::covet_user_returns_after_an_open_slot_attempt::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Opponent. Opponent uses Covet. The target switches out. | Attacker’s party record has NO_ITEM. | Attacker’s party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::covet_target_returns_after_an_open_slot_attempt::opponent --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Run after a wild opponent uses Covet. | Player’s party keeps METAL_COAT. | Player’s party has NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::retention::escape_after_facing_covet_with_an_open_slot --> <!-- observed NO_ITEM, expected METAL_COAT --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Give the same wild opponent an Everstone before running. | The player still has Metal Coat after escape. |
+| Give the trainer’s attacker an Everstone. | The item stays with the target, even after recall. A damaged Berry holder can heal. |
+| Change only the BrightPowder roll from 0 to 255. | The move misses and the target keeps BrightPowder. |
+| Put up Substitute before the same hit at level 25 or 100. | The target keeps Metal Coat whether the substitute survives or breaks. |
+| Use Thief or Covet from the player’s side with an empty slot. | The player can take the wild or trainer item. |
+
+## Trick exchanges and received items
+
+**Cause.** The [Trick row](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L307) still uses the zero-power normal hit from the [initial Gen3 moves](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/32752d3d0e80a316698256bb04db9e31ecf1550a). Neither party receives the other item.
+
+**Possible correction.** Exchange the eligible items in battle and in the party. Report success even for identical items. Check immediate status cures and turn-end HP recovery at their respective times.
+
+CSE’s [Trick description](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/descriptions.asm#L1451-L1453) specifies an exchange. See [トリック](https://wiki.pokemonwiki.com/wiki/トリック) 739283 and the [Gen III eligibility checks](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L9189-L9243). The tests check PP and both holders, then use a second action or escape to distinguish immediate effects from persistence. The unchanged inventory on a blocked attempt establishes a control only.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Trade Metal Coat for Pink Bow. | User holds PINK_BOW. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::exchanges_metal_coat_for_pink_bow::player --> <!-- observed METAL_COAT, expected PINK_BOW --> |
+| Gen3. Player. Take Pink Bow. | User holds PINK_BOW. | User holds NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::takes_the_only_item::player --> <!-- observed NO_ITEM, expected PINK_BOW --> |
+| Gen3. Player. Give Metal Coat. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::gives_the_only_item::player --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Player. Trade Metal Coat for a wild Pink Bow. | User holds PINK_BOW. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::wild_exchange::player --> <!-- observed METAL_COAT, expected PINK_BOW --> |
+| Gen3. Player. Take a wild Pink Bow. | User holds PINK_BOW. | User holds NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::wild_take::player --> <!-- observed NO_ITEM, expected PINK_BOW --> |
+| Gen3. Player. Give Metal Coat to the wild target. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::wild_give::player --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Player. Exchange after both use Splash. | User holds PINK_BOW. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::without_a_substitute::player --> <!-- observed METAL_COAT, expected PINK_BOW --> |
+| Gen3. Player. Exchange from behind a substitute. | User holds PINK_BOW. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::from_behind_a_substitute::player --> <!-- observed METAL_COAT, expected PINK_BOW --> |
+| Gen3. Player. Give Everstone for Metal Coat at half HP. | User holds METAL_COAT. | User holds EVERSTONE. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::a_received_everstone_cannot_heal::player --> <!-- observed EVERSTONE, expected METAL_COAT --> |
+| Gen3. Player. Give Ice Berry to a poisoned target. | User holds NO_ITEM. | User holds ICE_BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::ice_berry_cannot_cure_poison::player --> <!-- observed ICE_BERRY, expected NO_ITEM --> |
+| Gen3. Player. Give Ice Berry to a sleeping target. | User holds NO_ITEM. | User holds ICE_BERRY. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::ice_berry_cannot_wake_the_recipient::player --> <!-- observed ICE_BERRY, expected NO_ITEM --> |
+| Gen3. Player. Exchange identical Metal Coats. | Feedback distinct from two empty slots is `true`. | Feedback distinct from two empty slots is `false`. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::matching_coats_can_be_swapped::player --> <!-- observed false, expected true --> |
+| Gen3. Player. Give Berry at 65 of 130 HP. | Target ends at 75 HP. | Target ends at 65 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::a_received_berry_heals_at_half::player --> <!-- observed 65, expected 75 --> |
+| Gen3. Player. Give Mint Berry before Curse. | Recipient before Curse is `Healthy`. | Recipient before Curse is `Sleep(3)`. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::mint_wakes_the_recipient_for_curse::player --> <!-- observed Sleep(3), expected Healthy --> |
+| Gen3. Player. Give Ice Berry before Curse. | Recipient before Curse is `Healthy`. | Recipient before Curse is `Burn`. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::ice_berry_cures_a_burn::player --> <!-- observed Burn, expected Healthy --> |
+| Gen3. Player. Take Berry at 87 HP, moving first. | User ends at 97 HP. | User ends at 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::taking_a_berry_at_half_moving_first::player --> <!-- observed 87, expected 97 --> |
+| Gen3. Player. Take Berry at 88 HP, moving first. | User holds BERRY. | User holds NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::taking_a_berry_above_half_moving_first::player --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Player. Take Berry at 87 HP, moving last. | User ends at 97 HP. | User ends at 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::taking_a_berry_at_half_moving_last::player --> <!-- observed 87, expected 97 --> |
+| Gen3. Player. Take Berry at 88 HP, moving last. | User holds BERRY. | User holds NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::taking_a_berry_above_half_moving_last::player --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Player. Give Berry before Belly Drum at 117 HP. | Snorlax ends at 127 HP. | Snorlax ends at 117 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::berry_before_belly_drum_at_117::player --> <!-- observed 117, expected 127 --> |
+| Gen3. Player. Give Berry before Belly Drum at 118 HP. | Snorlax ends at 11 HP. | Snorlax ends at 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::berry_before_belly_drum_at_118::player --> <!-- observed 1, expected 11 --> |
+| Gen3. Player. Give Gold Berry before Belly Drum at 117 HP. | Snorlax ends at 147 HP. | Snorlax ends at 117 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::gold_berry_before_belly_drum_at_117::player --> <!-- observed 117, expected 147 --> |
+| Gen3. Player. Give Gold Berry before Belly Drum at 118 HP. | Snorlax ends at 31 HP. | Snorlax ends at 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::gold_berry_before_belly_drum_at_118::player --> <!-- observed 1, expected 31 --> |
+| Gen3. Player. Give Metal Coat before Belly Drum at 117 HP. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::metal_coat_before_belly_drum_at_117::player --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Player. Give Metal Coat before Belly Drum at 118 HP. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::metal_coat_before_belly_drum_at_118::player --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Escape after a wild exchange, user active. | Party record has PINK_BOW. | Party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::escape_active_after_swap --> <!-- observed METAL_COAT, expected PINK_BOW --> |
+| Gen3. Escape after a wild gift, user active. | Party record has NO_ITEM. | Party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::escape_active_after_gift --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Escape after a wild exchange, user benched. | Party record has PINK_BOW. | Party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::escape_benched_after_swap --> <!-- observed METAL_COAT, expected PINK_BOW --> |
+| Gen3. Escape after a wild gift, user benched. | Party record has NO_ITEM. | Party record has METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::trick::escape_benched_after_gift --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Give Mail to either side of the exchange. | The original holders keep their items. |
+| Use the same turn after the target makes a substitute. | No exchange takes place and the substitute is intact. |
+| Have the wild opponent attempt the same trade, gift or theft. | Neither item changes hands. |
+| Compare two copies of Flower Mail with two empty slots. | Both attempts give the same feedback. |
+| Run after an attempt to trade for wild Mail. | The active or benched user retains Metal Coat. |
+
+## Recycle after a held item is consumed
+
+**Cause.** The [Recycle row](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L314) uses the zero-power normal hit from the [initial Gen3 moves](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/32752d3d0e80a316698256bb04db9e31ecf1550a). Consuming the item clears its slot and Recycle never restores it.
+
+**Possible correction.** Remember the last item consumed at each battle position. Restore it only into a free slot, clear the stored use and let normal item checks run again.
+
+CSE’s [Recycle description](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/descriptions.asm#L1479-L1481) promises another use. [リサイクル](https://wiki.pokemonwiki.com/wiki/リサイクル) 691377 specifies battle position in Generations III and IV. [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L9808-L9825) indexes the saved item by battler. The fixture verifies consumption before Recycle and checks both holders after it.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Use Berry at 65 of 130 HP, then Recycle. | BERRY. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::a_used_berry_returns::player --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Opponent. Use Berry at 65 of 130 HP, then Recycle. | BERRY. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::a_used_berry_returns::opponent --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Player. Use Berry Juice at 65 of 130 HP, then Recycle. | BERRY_JUICE. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::used_berry_juice_returns::player --> <!-- observed NO_ITEM, expected BERRY_JUICE --> |
+| Gen3. Opponent. Use Berry Juice at 65 of 130 HP, then Recycle. | BERRY_JUICE. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::used_berry_juice_returns::opponent --> <!-- observed NO_ITEM, expected BERRY_JUICE --> |
+| Gen3. Player. Use Gold Berry at 65 of 130 HP, then Recycle. | GOLD_BERRY. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::a_used_gold_berry_returns::player --> <!-- observed NO_ITEM, expected GOLD_BERRY --> |
+| Gen3. Opponent. Use Gold Berry at 65 of 130 HP, then Recycle. | GOLD_BERRY. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::a_used_gold_berry_returns::opponent --> <!-- observed NO_ITEM, expected GOLD_BERRY --> |
+| Gen3. Player. Berry brings the user to exactly half HP. Recycle it. | 75 HP. | 65 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::a_returned_berry_can_be_eaten_again::player --> <!-- observed 65, expected 75 --> |
+| Gen3. Opponent. Berry brings the user to exactly half HP. Recycle it. | 75 HP. | 65 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::a_returned_berry_can_be_eaten_again::opponent --> <!-- observed 65, expected 75 --> |
+| Gen3. Player. Berry Juice brings the user to exactly half HP. Recycle it. | 85 HP. | 65 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::returned_berry_juice_can_be_consumed_again::player --> <!-- observed 65, expected 85 --> |
+| Gen3. Opponent. Berry Juice brings the user to exactly half HP. Recycle it. | 85 HP. | 65 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::returned_berry_juice_can_be_consumed_again::opponent --> <!-- observed 65, expected 85 --> |
+| Gen3. Player. Gold Berry brings the user to exactly half HP. Recycle it. | 95 HP. | 65 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::a_returned_gold_berry_can_be_eaten_again::player --> <!-- observed 65, expected 95 --> |
+| Gen3. Opponent. Gold Berry brings the user to exactly half HP. Recycle it. | 95 HP. | 65 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::a_returned_gold_berry_can_be_eaten_again::opponent --> <!-- observed 65, expected 95 --> |
+| Gen3. Player. Switch after consuming Berry. Recycle from the same position. | BERRY. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::the_next_occupant_recovers_the_berry::player --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Opponent. Switch after consuming Berry. Recycle from the same position. | BERRY. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::the_next_occupant_recovers_the_berry::opponent --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Player. Switch after consuming Gold Berry. Recycle from the same position. | GOLD_BERRY. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::the_next_occupant_recovers_the_gold_berry::player --> <!-- observed NO_ITEM, expected GOLD_BERRY --> |
+| Gen3. Opponent. Switch after consuming Gold Berry. Recycle from the same position. | GOLD_BERRY. | NO_ITEM. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::recycle::the_next_occupant_recovers_the_gold_berry::opponent --> <!-- observed NO_ITEM, expected GOLD_BERRY --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove the initial Berry. | The user has nothing to reclaim. |
+| Leave the position to a member already holding Everstone. | The incoming member keeps Everstone. |
+| Only the other side eats a Berry. | The user cannot recover that Berry. |
+
+## Knock Off and held effects
+
+**Cause.** The [Knock Off row](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L318) is a regular 20-power hit. A comment in the [initial Gen3 moves](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/32752d3d0e80a316698256bb04db9e31ecf1550a) names the missing effect. Berry and Leftovers still activate, and Metal Coat is still available to steal.
+
+**Possible correction.** Disable the item for that party member until battle exit, including after recall. Preserve the party record and prevent a suppressed item from being stolen.
+
+The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/descriptions.asm#L1495-L1497) specifies preventing use. [はたきおとす](https://wiki.pokemonwiki.com/wiki/はたきおとす) 739284 and [はたきおとす (状態変化)](https://wiki.pokemonwiki.com/wiki/はたきおとす_(状態変化)) 614513 distinguish suppression in Generations III and IV from later item removal. The tests check actual healing and transfers so a flag can implement the effect.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Berry holder starts at 66 HP. | 52 HP. | 62 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::stops_the_berry_before_recovery::player --> <!-- observed 62, expected 52 --> |
+| Gen3. Opponent. Berry holder starts at 66 HP. | 52 HP. | 62 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::stops_the_berry_before_recovery::opponent --> <!-- observed 62, expected 52 --> |
+| Gen3. Player. Leftovers holder starts at 110 HP. | 96 HP. | 104 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::stops_leftovers_on_the_hit_turn::player --> <!-- observed 104, expected 96 --> |
+| Gen3. Opponent. Leftovers holder starts at 110 HP. | 96 HP. | 104 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::stops_leftovers_on_the_hit_turn::opponent --> <!-- observed 104, expected 96 --> |
+| Gen3. Player. Level 30 hits the Leftovers holder directly. | 124 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::a_direct_hit_at_level_30::player --> <!-- observed 130, expected 124 --> |
+| Gen3. Opponent. Level 30 hits the Leftovers holder directly. | 124 HP. | 130 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::a_direct_hit_at_level_30::opponent --> <!-- observed 130, expected 124 --> |
+| Gen3. Player. Level 100 hits the Leftovers holder directly. | 82 HP. | 90 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::a_direct_hit_at_level_100::player --> <!-- observed 90, expected 82 --> |
+| Gen3. Opponent. Level 100 hits the Leftovers holder directly. | 82 HP. | 90 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::a_direct_hit_at_level_100::opponent --> <!-- observed 90, expected 82 --> |
+| Gen3. Player. Wait a turn after the hit. | 89 HP. | 97 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_survives_an_idle_turn::player --> <!-- observed 97, expected 89 --> |
+| Gen3. Opponent. Wait a turn after the hit. | 89 HP. | 97 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_survives_an_idle_turn::opponent --> <!-- observed 97, expected 89 --> |
+| Gen3. Player. Recall and return the holder, then wait a turn. | 97 HP. | 105 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_survives_a_switch::player --> <!-- observed 105, expected 97 --> |
+| Gen3. Opponent. Recall and return the holder, then wait a turn. | 97 HP. | 105 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_survives_a_switch::opponent --> <!-- observed 105, expected 97 --> |
+| Gen3. Follow Knock Off with Thief. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_blocks_thief --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+| Gen3. Follow Knock Off with Covet. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 a7d64730][game-a7d64730] <!-- test ownership::knock_off::suppression_blocks_covet --> <!-- observed METAL_COAT, expected NO_ITEM --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Put up Substitute before the level 30 or 100 hit. | Leftovers restores 8 HP after either hit. |
+| Use Pound with the same held item. | Berry restores 10 HP or Leftovers restores 8 HP, including after return for Leftovers. |
+| Use Pound before Thief or Covet. | The player can take Metal Coat. |
+| Change only the target’s item to Mail. | Thief and Covet leave it in place. |
 
 ## Repeat the checks
 

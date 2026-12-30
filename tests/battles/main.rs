@@ -19,6 +19,7 @@ mod moves;
 gen3_only! { mod natures; }
 mod end_turn;
 mod order;
+mod ownership;
 #[path = "../pc16/mod.rs"]
 mod pc16;
 mod power;
