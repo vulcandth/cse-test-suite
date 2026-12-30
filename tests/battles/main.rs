@@ -17,6 +17,7 @@ mod link;
 mod locks;
 mod moves;
 gen3_only! { mod natures; }
+mod end_turn;
 mod order;
 #[path = "../pc16/mod.rs"]
 mod pc16;
@@ -30,4 +31,5 @@ mod status;
 mod support;
 mod switches;
 mod type_chart;
+mod weather;
 mod wild;

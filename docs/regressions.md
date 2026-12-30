@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**135 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 916 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**135 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,008 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 7,516 of 7,651 checks. Gen3 passed 7,488 of 8,404 checks.
-The tables below give the 1,051 failures in 92 groups.
+Core passed 7,960 of 8,095 checks. Gen3 passed 7,996 of 9,004 checks.
+The tables below give the 1,143 failures in 101 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/4bf4aeb/docs/regressions.md) recorded 92 failures on Core and 874 on Gen3.
-Those checks still fail on the same revisions. The other 85 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/4b55e66/docs/regressions.md) recorded 135 failures on Core and 916 on Gen3.
+Those checks still fail on the same revisions. The other 92 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -111,6 +111,15 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Save validation for the item table](#save-validation-for-the-item-table) | 4 | Changing the item count leaves both save copies marked valid. |
 | [Battle Tower held item locks](#battle-tower-held-item-locks) | 8 | Only the third item survives through a lock. It occupies the first slot. |
 | [Battle Tower duplicate species and held items](#battle-tower-duplicate-species-and-held-items) | 8 | The opponent can repeat the second species or a held item. A different item may be rejected. |
+| [Repeating Sunny Day or Rain Dance](#repeating-sunny-day-or-rain-dance) | 8 | Gen3 resets active sun and rain to five turns. |
+| [Weather damage before the two HP addition](#weather-damage-before-the-two-hp-addition) | 24 | Gen3 gains one extra HP of boosted damage and loses one extra HP on weakened hits. |
+| [SolarBeam during a sandstorm](#solarbeam-during-a-sandstorm) | 4 | Gen3 omits the sandstorm penalty. |
+| [Weather Ball type and damage](#weather-ball-type-and-damage) | 16 | Gen3 always uses Normal and deals 24 HP. |
+| [Dive during weather and Future Sight](#dive-during-weather-and-future-sight) | 6 | Gen3 still takes storm damage and the delayed hit underwater. |
+| [Sand Tomb binding damage](#sand-tomb-binding-damage) | 4 | Gen3 deals only the direct hit for Sand Tomb. |
+| [Doom Desire attack turn](#doom-desire-attack-turn) | 4 | Gen3 applies all 54 HP immediately. |
+| [Weather, Leftovers, Leech Seed and status damage](#weather-leftovers-leech-seed-and-status-damage) | 20 | Gen3 uses the Generation II order. The wrong effect can take the last HP. |
+| [Future Sight relative to weather and Leftovers](#future-sight-relative-to-weather-and-leftovers) | 6 | Gen3 takes the delayed hit before the weather tick or item recovery. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -2760,6 +2769,247 @@ The [Tower specification](https://github.com/fellowship-of-the-roms/pokecrystal1
 | --- | --- |
 | Repeat the first species, Jolteon. | The game retries and chooses Wobbuffet. |
 | Offer Umbreon with Gold Berry. | The game takes Umbreon without retrying. |
+
+## Repeating Sunny Day or Rain Dance
+
+**Cause.** [Sunny Day](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/sunny_day.asm#L1-L7) and [Rain Dance](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/rain_dance.asm#L1-L7) set a new count without testing for the same weather. The end of the turn then removes one.
+
+**Possible correction.** Fail when the requested weather is already active. Keep the Gen II exception on Core.
+
+[てんき](https://wiki.pokemonwiki.com/wiki/てんき) 694658 specifically permits this renewal in Generation II. The same four cases on both sides match original Crystal on Core. Gen3 should retain the original expiry.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Repeat Sunny Day on turn 2. | 3 turns left. | 4 turns left. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::duration::sun_again_on_turn_2::player --> <!-- observed 4, expected 3 --> |
+| Gen3. Opponent. Repeat Sunny Day on turn 2. | 3 turns left. | 4 turns left. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::duration::sun_again_on_turn_2::opponent --> <!-- observed 4, expected 3 --> |
+| Gen3. Player. Repeat Sunny Day on turn 5. | 0 turns left. | 4 turns left. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::duration::sun_again_on_turn_5::player --> <!-- observed 4, expected 0 --> |
+| Gen3. Opponent. Repeat Sunny Day on turn 5. | 0 turns left. | 4 turns left. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::duration::sun_again_on_turn_5::opponent --> <!-- observed 4, expected 0 --> |
+| Gen3. Player. Repeat Rain Dance on turn 2. | 3 turns left. | 4 turns left. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::duration::rain_again_on_turn_2::player --> <!-- observed 4, expected 3 --> |
+| Gen3. Opponent. Repeat Rain Dance on turn 2. | 3 turns left. | 4 turns left. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::duration::rain_again_on_turn_2::opponent --> <!-- observed 4, expected 3 --> |
+| Gen3. Player. Repeat Rain Dance on turn 5. | 0 turns left. | 4 turns left. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::duration::rain_again_on_turn_5::player --> <!-- observed 4, expected 0 --> |
+| Gen3. Opponent. Repeat Rain Dance on turn 5. | 0 turns left. | 4 turns left. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::duration::rain_again_on_turn_5::opponent --> <!-- observed 4, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use either move on turn six. | A new five-turn period begins and four turns remain. |
+| Repeat Sandstorm or Hail on turns two and five. | Three turns remain on turn two and none on turn five. |
+
+## Weather damage before the two HP addition
+
+**Cause.** The [damage routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L3024-L3088) includes two HP before the [type command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1239-L1295) calls [DoWeatherModifiers](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/misc.asm#L52-L144). The level 50 Mew have equal offensive and defensive stats. Water Gun begins at 17. In rain the game computes floor(19 × 1.5) = 28. Applying rain first gives floor(17 × 1.5) + 2 = 27.
+
+**Possible correction.** Apply the Generation III weather factor before adding two. Keep the current order on Core.
+
+[ダメージ](https://wiki.pokemonwiki.com/wiki/ダメージ) 731294 places weather after the constant in Generation II and before it in Generation III. The [Generation III formula](https://bulbapedia.bulbagarden.net/wiki/Damage#Generation_III) agrees. All cases use the highest roll with no critical hit, type advantage or same-type bonus.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Ember in sun. | 27 HP. | 28 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::ember_in_sun::player --> <!-- observed 28, expected 27 --> |
+| Gen3. Opponent. Ember in sun. | 27 HP. | 28 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::ember_in_sun::opponent --> <!-- observed 28, expected 27 --> |
+| Gen3. Player. Ember in rain. | 10 HP. | 9 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::ember_in_rain::player --> <!-- observed 9, expected 10 --> |
+| Gen3. Opponent. Ember in rain. | 10 HP. | 9 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::ember_in_rain::opponent --> <!-- observed 9, expected 10 --> |
+| Gen3. Player. Water Gun in sun. | 10 HP. | 9 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::water_gun_in_sun::player --> <!-- observed 9, expected 10 --> |
+| Gen3. Opponent. Water Gun in sun. | 10 HP. | 9 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::water_gun_in_sun::opponent --> <!-- observed 9, expected 10 --> |
+| Gen3. Player. Water Gun in rain. | 27 HP. | 28 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::water_gun_in_rain::player --> <!-- observed 28, expected 27 --> |
+| Gen3. Opponent. Water Gun in rain. | 27 HP. | 28 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::water_gun_in_rain::opponent --> <!-- observed 28, expected 27 --> |
+| Gen3. Player. Fire Punch in sun. | 51 HP. | 52 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::fire_punch_in_sun::player --> <!-- observed 52, expected 51 --> |
+| Gen3. Opponent. Fire Punch in sun. | 51 HP. | 52 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::fire_punch_in_sun::opponent --> <!-- observed 52, expected 51 --> |
+| Gen3. Player. Fire Punch in rain. | 18 HP. | 17 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::fire_punch_in_rain::player --> <!-- observed 17, expected 18 --> |
+| Gen3. Opponent. Fire Punch in rain. | 18 HP. | 17 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::fire_punch_in_rain::opponent --> <!-- observed 17, expected 18 --> |
+| Gen3. Player. Waterfall in sun. | 19 HP. | 18 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::waterfall_in_sun::player --> <!-- observed 18, expected 19 --> |
+| Gen3. Opponent. Waterfall in sun. | 19 HP. | 18 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::waterfall_in_sun::opponent --> <!-- observed 18, expected 19 --> |
+| Gen3. Player. Waterfall in rain. | 54 HP. | 55 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::waterfall_in_rain::player --> <!-- observed 55, expected 54 --> |
+| Gen3. Opponent. Waterfall in rain. | 54 HP. | 55 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::power::waterfall_in_rain::opponent --> <!-- observed 55, expected 54 --> |
+| Gen3. Player. SolarBeam in rain. | 28 HP. | 27 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::solar_beam_in_rain::player --> <!-- observed 27, expected 28 --> |
+| Gen3. Opponent. SolarBeam in rain. | 28 HP. | 27 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::solar_beam_in_rain::opponent --> <!-- observed 27, expected 28 --> |
+| Gen3. Player. Start rain during SolarBeam’s charge. | 28 HP. | 27 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::clear_changes_to_rain_during_charge::player --> <!-- observed 27, expected 28 --> |
+| Gen3. Opponent. Start rain during SolarBeam’s charge. | 28 HP. | 27 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::clear_changes_to_rain_during_charge::opponent --> <!-- observed 27, expected 28 --> |
+| Gen3. Player. SolarBeam in hail. | 28 HP. | 27 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::solar_beam_in_hail::player --> <!-- observed 27, expected 28 --> |
+| Gen3. Opponent. SolarBeam in hail. | 28 HP. | 27 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::solar_beam_in_hail::opponent --> <!-- observed 27, expected 28 --> |
+| Gen3. Player. Start hail during SolarBeam’s charge. | 28 HP. | 27 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::clear_changes_to_hail_during_charge::player --> <!-- observed 27, expected 28 --> |
+| Gen3. Opponent. Start hail during SolarBeam’s charge. | 28 HP. | 27 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::clear_changes_to_hail_during_charge::opponent --> <!-- observed 27, expected 28 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use the four attacks in clear weather. | Ember and Water Gun deal 19, Fire Punch 35 and Waterfall 37 HP. |
+| Use Strength or Dragon Claw in rain or sun. | Each deals 37 HP. |
+| Charge SolarBeam in rain or hail, then change to sun. | SolarBeam uses the new weather and deals 54 HP. |
+
+## SolarBeam during a sandstorm
+
+**Cause.** The [weather update](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/35ba925520912dbca0e1a4bf15381b9f35b9d501) lists rain and hail as SolarBeam [weather factors](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/battle/weather_modifiers.asm). Sand does not occur in that table.
+
+**Possible correction.** Halve the Generation III damage before adding two HP. Leave the Generation II sand result unchanged.
+
+[ソーラービーム](https://wiki.pokemonwiki.com/wiki/ソーラービーム) 709626 and [ダメージ](https://wiki.pokemonwiki.com/wiki/ダメージ) 731294 date this sand penalty to Generation III. The weather at release governs damage.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Set sand before charging. | 28 HP. | 54 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::solar_beam_in_sand::player --> <!-- observed 54, expected 28 --> |
+| Gen3. Opponent. Set sand before charging. | 28 HP. | 54 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::solar_beam_in_sand::opponent --> <!-- observed 54, expected 28 --> |
+| Gen3. Player. Set sand during the charging turn. | 28 HP. | 54 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::clear_changes_to_sand_during_charge::player --> <!-- observed 54, expected 28 --> |
+| Gen3. Opponent. Set sand during the charging turn. | 28 HP. | 54 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::solar_beam::clear_changes_to_sand_during_charge::opponent --> <!-- observed 54, expected 28 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Leave the weather clear. | SolarBeam deals 54 HP after charging. |
+| Replace sand with sun during the charge. | The released move deals 54 HP. |
+| Repeat on Core. | Both sand cases also deal 54 HP in original Crystal. |
+
+## Weather Ball type and damage
+
+**Cause.** The [Weather Ball entry](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L347) still calls the normal hit effect from the [initial Gen3 moves](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/32752d3d0e80a316698256bb04db9e31ecf1550a). It never selects the weather type or doubles damage.
+
+**Possible correction.** Resolve type and category from current weather. Double the damage in weather and apply the corresponding type and field modifiers.
+
+[ウェザーボール](https://wiki.pokemonwiki.com/wiki/ウェザーボール) 737055 summarizes the move as double power. Use the generation-specific [Generation III formula](https://bulbapedia.bulbagarden.net/wiki/Damage#Generation_III) for rounding. Emerald’s [type command](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L9787-L9805) sets a [damage multiplier](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L1291-L1297). With equal level 50 stats, 22 becomes 24 before doubling, or 35 before doubling in rain and sun. Both the general description and this calculation exclude unchanged Normal hits.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Type in rain. | WATER. | NORMAL. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::rain_type::player --> <!-- observed NORMAL, expected WATER --> |
+| Gen3. Opponent. Type in rain. | WATER. | NORMAL. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::rain_type::opponent --> <!-- observed NORMAL, expected WATER --> |
+| Gen3. Player. Damage in rain. | 70 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::rain_damage::player --> <!-- observed 24, expected 70 --> |
+| Gen3. Opponent. Damage in rain. | 70 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::rain_damage::opponent --> <!-- observed 24, expected 70 --> |
+| Gen3. Player. Type in sun. | FIRE. | NORMAL. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::sun_type::player --> <!-- observed NORMAL, expected FIRE --> |
+| Gen3. Opponent. Type in sun. | FIRE. | NORMAL. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::sun_type::opponent --> <!-- observed NORMAL, expected FIRE --> |
+| Gen3. Player. Damage in sun. | 70 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::sun_damage::player --> <!-- observed 24, expected 70 --> |
+| Gen3. Opponent. Damage in sun. | 70 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::sun_damage::opponent --> <!-- observed 24, expected 70 --> |
+| Gen3. Player. Type in sand. | ROCK. | NORMAL. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::sand_type::player --> <!-- observed NORMAL, expected ROCK --> |
+| Gen3. Opponent. Type in sand. | ROCK. | NORMAL. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::sand_type::opponent --> <!-- observed NORMAL, expected ROCK --> |
+| Gen3. Player. Damage in sand. | 48 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::sand_damage::player --> <!-- observed 24, expected 48 --> |
+| Gen3. Opponent. Damage in sand. | 48 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::sand_damage::opponent --> <!-- observed 24, expected 48 --> |
+| Gen3. Player. Type in hail. | ICE. | NORMAL. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::hail_type::player --> <!-- observed NORMAL, expected ICE --> |
+| Gen3. Opponent. Type in hail. | ICE. | NORMAL. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::hail_type::opponent --> <!-- observed NORMAL, expected ICE --> |
+| Gen3. Player. Damage in hail. | 48 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::hail_damage::player --> <!-- observed 24, expected 48 --> |
+| Gen3. Opponent. Damage in hail. | 48 HP. | 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::weather_ball::hail_damage::opponent --> <!-- observed 24, expected 48 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Weather Ball in clear weather. | Normal, 24 HP. |
+| Use an ordinary neutral attack in weather. | Strength retains its 37 HP hit. |
+
+## Dive during weather and Future Sight
+
+**Cause.** [Dive](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L327) charges through the Fly script. The [state selection](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5404-L5431) sets a hidden state only for Fly or Dig. The [weather check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L1725-L1806) and [hit check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1695-L1722) cannot distinguish an underwater target.
+
+**Possible correction.** Give Dive its own underwater state and clear it on release or interruption. Apply its weather and targeting rules independently of flight.
+
+[すなあらし (天気)](https://wiki.pokemonwiki.com/wiki/すなあらし_(天気)) 603536, [あられ (天気)](https://wiki.pokemonwiki.com/wiki/あられ_(天気)) 592519 and [みらいよち](https://wiki.pokemonwiki.com/wiki/みらいよち) 710139 exclude the hidden target in these situations. [Emerald’s storm checks](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L7602-L7653) also distinguish underground and underwater targets.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Sand on Dive’s first turn. | 0 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::damage::sand_while_diving::player --> <!-- observed 8, expected 0 --> |
+| Gen3. Opponent. Sand on Dive’s first turn. | 0 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::damage::sand_while_diving::opponent --> <!-- observed 8, expected 0 --> |
+| Gen3. Player. Hail on Dive’s first turn. | 0 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::damage::hail_while_diving::player --> <!-- observed 8, expected 0 --> |
+| Gen3. Opponent. Hail on Dive’s first turn. | 0 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test weather::damage::hail_while_diving::opponent --> <!-- observed 8, expected 0 --> |
+| Gen3. Player. Dive as Future Sight arrives. | No hit. | One hit. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::future_sight::dive_on_impact::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Dive as Future Sight arrives. | No hit. | One hit. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::future_sight::dive_on_impact::opponent --> <!-- observed 1, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Dig instead. | Both storms and Future Sight miss. |
+| Use Fly instead. | Both storms deal 8 HP to Eevee. Future Sight misses. |
+
+## Sand Tomb binding damage
+
+**Cause.** [Sand Tomb](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L364) selects a normal hit. It never enters [the binding command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_2.asm#L151-L210). The shortest and longest duration inputs have no effect.
+
+**Possible correction.** Use the binding effect, supply the Sand Tomb message and verify the final release turn.
+
+[すなじごく](https://wiki.pokemonwiki.com/wiki/すなじごく) 732383 and [バインド](https://wiki.pokemonwiki.com/wiki/バインド) 690285 specify two through five turns with damage of one sixteenth. The first missing tick is enough to fail both tests.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Request two ticks. First tick. | 10 HP. | 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::trap_damage::sand_tomb_shortest_duration::player --> <!-- observed 0, expected 10 --> |
+| Gen3. Opponent. Request two ticks. First tick. | 10 HP. | 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::trap_damage::sand_tomb_shortest_duration::opponent --> <!-- observed 0, expected 10 --> |
+| Gen3. Player. Request five ticks. First tick. | 10 HP. | 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::trap_damage::sand_tomb_longest_duration::player --> <!-- observed 0, expected 10 --> |
+| Gen3. Opponent. Request five ticks. First tick. | 10 HP. | 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::trap_damage::sand_tomb_longest_duration::opponent --> <!-- observed 0, expected 10 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Wrap, Bind, Fire Spin, Clamp or Whirlpool. | Each lasts two through five damage turns. The release message occurs on the next turn without damage. |
+
+## Doom Desire attack turn
+
+**Cause.** [Doom Desire](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L389) uses the normal hit effect. The game never schedules a second event through [the forecast command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/future_sight.asm#L26-L73).
+
+**Possible correction.** Schedule the delayed attack against its target position and apply the stored damage two turns later.
+
+[はめつのねがい](https://wiki.pokemonwiki.com/wiki/はめつのねがい) 710159 and [みらいにこうげき](https://wiki.pokemonwiki.com/wiki/みらいにこうげき) 642708 give the turn and Generation III power. At level 50 equal Attack and Defense give floor(22 × 120 / 50) + 2 = 54.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Turn one. Set the attack. | 0 HP. | 54 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::delayed::doom_desire_turn_1::player --> <!-- observed 54, expected 0 --> |
+| Gen3. Opponent. Turn one. Set the attack. | 0 HP. | 54 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::delayed::doom_desire_turn_1::opponent --> <!-- observed 54, expected 0 --> |
+| Gen3. Player. Turn three. Resolve the attack. | 54 HP. | 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::delayed::doom_desire_turn_3::player --> <!-- observed 0, expected 54 --> |
+| Gen3. Opponent. Turn three. Resolve the attack. | 54 HP. | 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::delayed::doom_desire_turn_3::opponent --> <!-- observed 0, expected 54 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Observe turn two. | No hit. |
+| Use Future Sight with the same level 50 Mew. | No damage on turns one or two. The hit deals 37 HP on turn three. |
+
+## Weather, Leftovers, Leech Seed and status damage
+
+**Cause.** [Status, seed and Curse](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L992-L1126) run after the battler acts. [Weather and Leftovers](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L206-L253) wait until both actions finish. Poison therefore gets the last HP ahead of Leech Seed, and Leftovers cannot save a holder at the damage threshold.
+
+**Possible correction.** On Gen3, process weather before Leftovers, then Leech Seed before poison or burn. Include Ghost Curse after recovery. Stop processing a fainted member at the correct step.
+
+[たべのこし](https://wiki.pokemonwiki.com/wiki/たべのこし) 707207, [やどりぎのタネ (状態変化)](https://wiki.pokemonwiki.com/wiki/やどりぎのタネ_(状態変化)) 644541 and [のろい (状態変化)](https://wiki.pokemonwiki.com/wiki/のろい_(状態変化)) 614451 distinguish the two generations. The 1 HP cases check the damage message as either order would leave zero HP.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Poison at 16 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::poison_with_leftovers::player --> <!-- observed 0, expected 8 --> |
+| Gen3. Opponent. Poison at 16 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::poison_with_leftovers::opponent --> <!-- observed 0, expected 8 --> |
+| Gen3. Player. Burn at 16 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::burn_with_leftovers::player --> <!-- observed 0, expected 8 --> |
+| Gen3. Opponent. Burn at 16 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::burn_with_leftovers::opponent --> <!-- observed 0, expected 8 --> |
+| Gen3. Player. Bad poison at 8 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::first_toxic_tick_with_leftovers::player --> <!-- observed 0, expected 8 --> |
+| Gen3. Opponent. Bad poison at 8 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::first_toxic_tick_with_leftovers::opponent --> <!-- observed 0, expected 8 --> |
+| Gen3. Player. Leech Seed at 16 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::leftovers_and_leech_seed::player --> <!-- observed 0, expected 8 --> |
+| Gen3. Opponent. Leech Seed at 16 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::leftovers_and_leech_seed::opponent --> <!-- observed 0, expected 8 --> |
+| Gen3. Player. Curse at 32 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::leftovers_and_curse::player --> <!-- observed 0, expected 8 --> |
+| Gen3. Opponent. Curse at 32 HP with Leftovers. | 8 HP left. | Fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::leftovers_and_curse::opponent --> <!-- observed 0, expected 8 --> |
+| Gen3. Player. Poisoned Eevee at 16 HP is seeded. | Mew recovers 16 HP. | Mew recovers 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::poison_and_leech_seed::player --> <!-- observed 0, expected 16 --> |
+| Gen3. Opponent. Poisoned Eevee at 16 HP is seeded. | Mew recovers 16 HP. | Mew recovers 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::poison_and_leech_seed::opponent --> <!-- observed 0, expected 16 --> |
+| Gen3. Player. Burn and hail at 1 HP. | Storm causes the knockout. | Status causes the knockout. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::burn_and_hail_at_one_hp::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Burn and hail at 1 HP. | Storm causes the knockout. | Status causes the knockout. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::burn_and_hail_at_one_hp::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Burn and sand at 1 HP. | Storm causes the knockout. | Status causes the knockout. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::burn_and_sand_at_one_hp::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Burn and sand at 1 HP. | Storm causes the knockout. | Status causes the knockout. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::burn_and_sand_at_one_hp::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Poison and hail at 1 HP. | Storm causes the knockout. | Status causes the knockout. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::poison_and_hail_at_one_hp::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Poison and hail at 1 HP. | Storm causes the knockout. | Status causes the knockout. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::poison_and_hail_at_one_hp::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Poison and sand at 1 HP. | Storm causes the knockout. | Status causes the knockout. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::poison_and_sand_at_one_hp::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Poison and sand at 1 HP. | Storm causes the knockout. | Status causes the knockout. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::poison_and_sand_at_one_hp::opponent --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove Leftovers. | Each status, seed and Curse can take the last HP. |
+| Miss with Leech Seed. | Leftovers restores 8 HP. A poisoned target without it still faints. |
+| Remove poison from the seeded target. | Mew recovers 16 HP. |
+| Use clear weather at 1 HP. | The poison or burn message identifies the knockout. |
+| Repeat the shared cases on Core. | Both Core and original Crystal apply personal residual damage before the later weather and item phase. |
+
+## Future Sight relative to weather and Leftovers
+
+**Cause.** [The Gen3 turn handler](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L206-L253) runs [HandleFutureSight](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L1468-L1526) before weather and Leftovers. The tests read HP at impact, before subtracting the 37 HP hit.
+
+**Possible correction.** Resolve the delayed attack after weather and normal residual effects, but before Perish Song on Gen3.
+
+[みらいにこうげき](https://wiki.pokemonwiki.com/wiki/みらいにこうげき) 642708 distinguishes the order on these generations. At 175 maximum HP the third sand or hail tick should bring Mew to 145 HP. From 100 HP, three Leftovers activations should give 130.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Start sand on the forecast turn. | 145 HP. | 155 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::future_sight_and_sand::player --> <!-- observed 155, expected 145 --> |
+| Gen3. Opponent. Start sand on the forecast turn. | 145 HP. | 155 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::future_sight_and_sand::opponent --> <!-- observed 155, expected 145 --> |
+| Gen3. Player. Start hail on the forecast turn. | 145 HP. | 155 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::future_sight_and_hail::player --> <!-- observed 155, expected 145 --> |
+| Gen3. Opponent. Start hail on the forecast turn. | 145 HP. | 155 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::future_sight_and_hail::opponent --> <!-- observed 155, expected 145 --> |
+| Gen3. Player. Start at 100 HP with Leftovers. | 130 HP. | 120 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::future_sight_and_leftovers::player --> <!-- observed 120, expected 130 --> |
+| Gen3. Opponent. Start at 100 HP with Leftovers. | 130 HP. | 120 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test end_turn::order::future_sight_and_leftovers::opponent --> <!-- observed 120, expected 130 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove the weather. | The hit encounters 175 HP. |
+| Remove Leftovers. | The hit encounters 100 HP. |
+| Use sand on Core. | The 37 HP hit follows two 21 HP ticks and precedes the third on both Core and original Crystal. |
 
 ## Repeat the checks
 
