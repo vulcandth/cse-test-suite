@@ -44,7 +44,7 @@ CI builds each branch independently. The default tests must pass. A separate ste
 
 ## What runs
 
-The [Rust harness](src/battle.rs) runs the compiled routines with [vibe-emu-core](https://crates.io/crates/vibe-emu-core/0.1.0).
+The [Rust harness](src/battle.rs) runs the compiled routines with [vibe-emu-core](https://crates.io/crates/vibe-emu-core/1.0.0).
 It initializes RAM and the stack, resolves labels from the build's symbol table and uses CSE's own move and species ID conversion. Each test checks the player and enemy sides. The tests observe registers and battle RAM at specific points, including power before damage calculation. They do not drive menus, play complete turns, simulate link peers or verify animation timing.
 
 Based on [vulcandth/pc-test-suite at 32c81cb](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb). The RGBDS symbol reader and emulator call pattern are adapted from [rom.rs](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb/src/rom.rs) and [emulator.rs](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb/src/emulator.rs). The [type chart](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb/tests/battles/type_chart.rs) and [power tests](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb/tests/battles/power) supplied test designs. Expected results are reviewed separately for CSE.

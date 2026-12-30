@@ -10,7 +10,7 @@ repository = "https://github.com/vulcandth/cse-test-suite"
 
 [dependencies]
 anyhow = "1"
-vibe-emu-core = { version = "=0.1.0", default-features = false }
+vibe-emu-core = { version = "=1.0.0", default-features = false }
 
 [features]
 rom = []
