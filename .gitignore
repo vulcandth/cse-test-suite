@@ -1,0 +1,9 @@
+/.local/
+/target/
+*.gbc
+*.gb
+*.sym
+*.map
+*.sav
+*.o
+*.sna

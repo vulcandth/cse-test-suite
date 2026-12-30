@@ -1,0 +1,47 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --all-targets --all-features -- -D warnings
+      - run: cargo test --locked
+
+  battles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [core, gen3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install RGBDS 1.0.4 locally
+        run: |
+          mkdir -p .local/rgbds
+          curl -fL --retry 3 -o .local/rgbds.tar.xz \
+            https://github.com/gbdev/rgbds/releases/download/v1.0.4/rgbds-linux-x86_64.tar.xz
+          echo "3e19e50ea602e316be709160acaf0a708b1fa6d32d219ec541f244442895dbb7  .local/rgbds.tar.xz" | sha256sum -c -
+          tar -xJf .local/rgbds.tar.xz -C .local/rgbds rgbasm rgbfix rgbgfx rgblink
+      - name: Build pinned CSE
+        run: JOBS=$(nproc) bash scripts/build-rom.sh ${{ matrix.profile }}
+      - run: cargo ${{ matrix.profile }}
+      - name: Recheck documented discrepancies
+        continue-on-error: true
+        run: cargo ${{ matrix.profile }} -- --ignored

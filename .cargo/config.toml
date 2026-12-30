@@ -1,0 +1,4 @@
+[alias]
+core = "test --locked --features rom --test core"
+gen3 = "test --locked --features rom --test gen3"
+battle = "test --locked --features rom --tests"
