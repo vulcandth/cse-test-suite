@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**173 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,286 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**189 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,303 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 8,698 of 8,871 checks. Gen3 passed 8,810 of 10,096 checks.
-The tables below give the 1,459 failures in 116 groups.
+Core passed 8,887 of 9,076 checks. Gen3 passed 9,024 of 10,327 checks.
+The tables below give the 1,492 failures in 117 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/ef9f7b2/docs/regressions.md) recorded 173 failures on Core and 1172 on Gen3.
-Those checks still fail on the same revisions. The other 114 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/e5af5e7/docs/regressions.md) recorded 173 failures on Core and 1286 on Gen3.
+Those checks still fail on the same revisions. The other 33 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -135,6 +135,7 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Mimic and PP Ups on Gen3](#mimic-and-pp-ups-on-gen3) | 2 | The copied move loses the PP Up count on Mimic. |
 | [Metronome selection on Gen3](#metronome-selection-on-gen3) | 16 | The game rerolls known moves and accepts four forbidden moves. |
 | [Mirror Move on Gen3](#mirror-move-on-gen3) | 34 | The game copies the last opposing action and refuses known moves. |
+| [Withdrawing a Pokémon with PP Ups on all four moves](#withdrawing-a-pokémon-with-pp-ups-on-all-four-moves) | 33 | The decoder overwrites friendship and can reach the level byte. Level 50 becomes 0. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -3610,6 +3611,62 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | Change only the accuracy roll so Tackle lands. | The user returns one hit. |
 | Follow Pound with Tackle or Tackle with Pound. | The second attack determines the reply. |
 | Use Mirror Move before any action. | The attempt spends one PP without returning an attack. |
+
+## Withdrawing a Pokémon with PP Ups on all four moves
+
+**Cause.** In [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/pc/bills_pc.asm#L1049-L1068) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pc/bills_pc.asm#L1049-L1068), `DecodeBufferMon` loads B with four but never decrements it. The loop branches on the result of masking each byte with `$c0`. When all four PP Up counts are nonzero, it continues into friendship. If the original friendship is at least 64, it also masks Pokérus. Each further byte with either high bit set carries the loop one byte farther, through the caught data and potentially the current level.
+
+**Possible correction.** Insert `dec b` after `ld [hli], a` and before `jr nz, .pp_up_loop` in the decoder. The matching encoder already counts four slots. Keep both PP Up bits and leave the fields that follow untouched.
+
+**PC16.** Inherited. The [upstream decoder](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/pc/bills_pc.asm#L1049-L1068) reproduces all 16 Core failures exactly. The loop dates to the [save record redesign](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/7281b80577ca48889e9a2d25fe771ff69e9995dd). Original Crystal predates these records. <!-- pc16 matches -->
+
+**Reproduction.** Use a Spearow caught on Route 10 at level 15 in the morning by a female trainer. Teach Fly, Steel Wing, Return and Protect. Apply one PP Up to each move. Use friendship 220 and strain 4 with one day left (`$41`). Deposit in box 1, slot 1, then withdraw. The [withdrawal tests](../tests/pc16/withdrawal.rs) check the intact SRAM byte first. Level 50 comes back as 0, 65 as 64 and 100 as 64. [Buffer tests](../tests/pc16/buffer.rs) isolate the decoder. [Storage evidence](sources.md#pc16-box-storage) gives the two layouts and conditions.
+
+**Local experiment.** In separate builds of the same revisions the one-instruction change took Core from 189 of 205 passing storage checks to 205 of 205, and Gen3 from 214 of 231 to 231 of 231. The table and CI use unmodified builds.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Decode friendship 1. | 1 friendship. | 0 friendship. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::buffer::friendship_1_with_four_boosted_moves --> <!-- observed 0, expected 1 --> |
+| Gen3. Decode friendship 1. | 1 friendship. | 0 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::buffer::friendship_1_with_four_boosted_moves --> <!-- observed 0, expected 1 --> |
+| Core. Decode friendship 63. | 63 friendship. | 0 friendship. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::buffer::friendship_63_with_four_boosted_moves --> <!-- observed 0, expected 63 --> |
+| Gen3. Decode friendship 63. | 63 friendship. | 0 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::buffer::friendship_63_with_four_boosted_moves --> <!-- observed 0, expected 63 --> |
+| Core. Decode friendship 70. | 70 friendship. | 64 friendship. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::buffer::friendship_70_with_four_boosted_moves --> <!-- observed 64, expected 70 --> |
+| Gen3. Decode friendship 70. | 70 friendship. | 64 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::buffer::friendship_70_with_four_boosted_moves --> <!-- observed 64, expected 70 --> |
+| Core. Decode friendship 173. | 173 friendship. | 128 friendship. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::buffer::friendship_173_with_four_boosted_moves --> <!-- observed 128, expected 173 --> |
+| Gen3. Decode friendship 173. | 173 friendship. | 128 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::buffer::friendship_173_with_four_boosted_moves --> <!-- observed 128, expected 173 --> |
+| Core. Decode friendship 255. | 255 friendship. | 192 friendship. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::buffer::friendship_255_with_four_boosted_moves --> <!-- observed 192, expected 255 --> |
+| Gen3. Decode friendship 255. | 255 friendship. | 192 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::buffer::friendship_255_with_four_boosted_moves --> <!-- observed 192, expected 255 --> |
+| Core. Decode Pokérus after friendship 64. | Strain 1, two days (18). | Cleared (0). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::buffer::pokerus_after_friendship_64_with_four_boosted_moves --> <!-- observed 0, expected 18 --> |
+| Gen3. Decode Pokérus after friendship 64. | Strain 1, two days (18). | Cleared (0). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::buffer::pokerus_after_friendship_64_with_four_boosted_moves --> <!-- observed 0, expected 18 --> |
+| Core. Decode Pokérus after friendship 70. | Strain 1, two days (18). | Cleared (0). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::buffer::pokerus_after_friendship_70_with_four_boosted_moves --> <!-- observed 0, expected 18 --> |
+| Gen3. Decode Pokérus after friendship 70. | Strain 1, two days (18). | Cleared (0). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::buffer::pokerus_after_friendship_70_with_four_boosted_moves --> <!-- observed 0, expected 18 --> |
+| Core. Decode Pokérus after friendship 255. | Strain 1, two days (18). | Cleared (0). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::buffer::pokerus_after_friendship_255_with_four_boosted_moves --> <!-- observed 0, expected 18 --> |
+| Gen3. Decode Pokérus after friendship 255. | Strain 1, two days (18). | Cleared (0). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::buffer::pokerus_after_friendship_255_with_four_boosted_moves --> <!-- observed 0, expected 18 --> |
+| Core. Withdraw with friendship 220. | 220 friendship. | 192 friendship. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::withdrawal::friendship_with_four_boosted_moves --> <!-- observed 192, expected 220 --> |
+| Gen3. Withdraw with friendship 220. | 220 friendship. | 192 friendship. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::friendship_with_four_boosted_moves --> <!-- observed 192, expected 220 --> |
+| Core. Withdraw with Pokérus `$12`. | Strain 1, two days (18). | Cleared (0). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::withdrawal::pokerus_with_four_boosted_moves --> <!-- observed 0, expected 18 --> |
+| Gen3. Withdraw with Pokérus `$12`. | Strain 1, two days (18). | Cleared (0). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::pokerus_with_four_boosted_moves --> <!-- observed 0, expected 18 --> |
+| Core. Withdraw with Pokérus `$41`. | Strain 4, one day (65). | Strain 4, zero days (64). | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::withdrawal::infection_with_four_boosted_moves --> <!-- observed 64, expected 65 --> |
+| Gen3. Withdraw with Pokérus `$41`. | Strain 4, one day (65). | Strain 4, zero days (64). | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::infection_with_four_boosted_moves --> <!-- observed 64, expected 65 --> |
+| Core. Withdraw with a morning catch. | Time and caught level byte 79. | Time and caught level byte 64. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::withdrawal::time_with_four_boosted_moves --> <!-- observed 64, expected 79 --> |
+| Gen3. Withdraw with a morning catch. | Time and Ball byte 68. | Time and Ball byte 64. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::time_with_four_boosted_moves --> <!-- observed 64, expected 68 --> |
+| Gen3. Withdraw a level 15 catch. | Gender and caught level byte 143. | Gender and caught level byte 128. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::caught_level_with_four_boosted_moves --> <!-- observed 128, expected 143 --> |
+| Core. Withdraw a Route 10 catch. | Gender and location byte 195. | Gender and location byte 192. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::withdrawal::location_with_four_boosted_moves --> <!-- observed 192, expected 195 --> |
+| Gen3. Withdraw a Route 10 catch. | Location byte 67. | Location byte 64. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::location_with_four_boosted_moves --> <!-- observed 64, expected 67 --> |
+| Core. Withdraw at level 50. | Level 50. | Level 0. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::withdrawal::level_50_with_four_boosted_moves --> <!-- observed 0, expected 50 --> |
+| Gen3. Withdraw at level 50. | Level 50. | Level 0. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::level_50_with_four_boosted_moves --> <!-- observed 0, expected 50 --> |
+| Core. Withdraw at level 65. | Level 65. | Level 64. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::withdrawal::level_with_four_boosted_moves --> <!-- observed 64, expected 65 --> |
+| Gen3. Withdraw at level 65. | Level 65. | Level 64. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::level_with_four_boosted_moves --> <!-- observed 64, expected 65 --> |
+| Core. Withdraw at level 100. | Level 100. | Level 64. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::withdrawal::level_100_with_four_boosted_moves --> <!-- observed 64, expected 100 --> |
+| Gen3. Withdraw at level 100. | Level 100. | Level 64. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::withdrawal::level_100_with_four_boosted_moves --> <!-- observed 64, expected 100 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove only the PP Up on Protect, or on the fourth move of each buffer fixture. | All 33 matched controls preserve the tested byte. |
+| Keep all four PP Ups with friendship 63. | Masking friendship yields zero. The original Pokérus byte survives. |
+| Keep all four PP Ups with friendship 64 or 192. | Friendship stays unchanged because both values are multiples of 64. |
+| Use Pokérus `$12` instead of `$41` or lower friendship to 63. | Level 65 survives because the loop stops earlier. |
+| Use the same catch data at level 64. | Level 64 reads back unchanged. |
 
 ## Repeat the checks
 

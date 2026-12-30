@@ -11,7 +11,7 @@ Each target builds a different game revision. Both targets run the [shared tests
 | [Gen3](tests/battles/gen3.rs) | [`a7d64730b`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7d64730b8a0059f9d2730f31c9bee747aa19de4) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
 The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, theft, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage, cures, multi-turn moves, Disable, Encore, individual strikes, Beat Up, Counter, Mirror Coat, protection, healing, recoil, HP costs, Destiny Bond, weather, binding, delayed attacks and end-of-turn order.
-The [PC16 tests](tests/pc16) check species, move and item conversion, garbage collection, saves, Hall of Fame records, Day Care, PC storage, Battle Tower opponents and pending rewards. Each fixture starts with fresh emulator memory. No player save file is opened.
+The [PC16 tests](tests/pc16) check species, move and item conversion, garbage collection, saves, Hall of Fame records, Day Care, [box storage and withdrawal](docs/sources.md#pc16-box-storage), Battle Tower opponents and pending rewards. Each fixture starts with fresh emulator memory. No player save file is opened.
 
 The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) list the failures, evidence and controls for each build.
 

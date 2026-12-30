@@ -89,11 +89,17 @@ fn collect(b: &mut Emulator) -> Result<()> {
     Ok(())
 }
 
+mod box_rules;
+mod buffer;
+mod capacity;
 mod collection;
 mod conversion;
+mod database;
 mod deposits;
 mod hall_of_fame;
 mod rewards;
 mod roots;
 mod save;
+mod storage;
 mod tower;
+mod withdrawal;
