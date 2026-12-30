@@ -42,6 +42,7 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
         species.push(0xff);
         emu.write(&format!("{party}Species"), &species)?;
     }
+    crate::bag::prepare(&mut emu, &options.bag)?;
     emu.set("wCurPartyMon", 0)?;
     opponent(&mut emu, 1)?;
     if options.wild {

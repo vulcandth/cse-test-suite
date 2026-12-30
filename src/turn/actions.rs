@@ -6,6 +6,7 @@ use anyhow::{Context, Result, ensure};
 pub enum Action {
     Move(Move),
     Switch(u8),
+    Item(crate::ItemUse),
     Run,
     /// Leave the opponent's move selection to the game.
     Auto,
@@ -42,6 +43,12 @@ pub(crate) fn selection(
     match action {
         Action::Auto => {
             ensure!(side == Side::Opponent, "only the opponent has AI");
+            Ok(None)
+        }
+        Action::Item(selection) => {
+            ensure!(side == Side::Player, "only the player can use the Bag");
+            ensure!(!user.locked_in(), "locked into a move");
+            selection.validate(emu)?;
             Ok(None)
         }
         Action::Run => {

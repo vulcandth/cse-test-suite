@@ -2,7 +2,9 @@
 #![forbid(unsafe_code)]
 
 pub use anyhow::Result;
+mod bag;
 mod battle;
+pub use bag::{ItemUse, use_item};
 pub mod dex;
 mod emulator;
 mod messages;
@@ -20,16 +22,16 @@ pub use rom::{Rom, Symbol};
 pub use state::{Active, Member, Outcome, SIDES, Side, Stat, State, Weather};
 pub use team::{Mon, Status, Team, egg, mon};
 pub use turn::{
-    AccuracyCheck, Action, FightMenu, Hit, MoveOrder, MoveRestriction, RandomCheck, Survival, Turn,
-    switch,
+    AccuracyCheck, Action, EscapeCheck, FightMenu, Hit, MoveOrder, MoveRestriction, RandomCheck,
+    Survival, Turn, switch,
 };
 
 pub mod prelude {
     pub use crate::{
         AccuracyCheck, Action,
         Action::{Auto, Continue, Run},
-        Active, BattleStyle, FightMenu, Hit, Item, Member, Messages, Mon, Move, MoveOrder,
-        MoveRestriction, Nature, Outcome, RandomCheck, Result, Side,
+        Active, BattleStyle, EscapeCheck, FightMenu, Hit, Item, ItemUse, Member, Messages, Mon,
+        Move, MoveOrder, MoveRestriction, Nature, Outcome, RandomCheck, Result, Side,
         Side::{Opponent, Player},
         Species, Stat,
         Stat::*,
@@ -37,6 +39,6 @@ pub mod prelude {
         moves::*,
         nature,
         species::*,
-        switch, types,
+        switch, types, use_item,
     };
 }

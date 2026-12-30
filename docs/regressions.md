@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**14 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 75 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**17 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 109 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 1,786 of 1,800 checks. Gen3 passed 2,056 of 2,131 checks.
-The tables below give the 89 failures in 15 groups.
+Core passed 2,014 of 2,031 checks. Gen3 passed 2,257 of 2,366 checks.
+The tables below give the 126 failures in 22 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/aec5d98/docs/regressions.md) recorded 12 failures on Core and 46 on Gen3.
-Those checks still fail on the same revisions. The other 31 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/9fb0d7a/docs/regressions.md) recorded 14 failures on Core and 75 on Gen3.
+Those checks still fail on the same revisions. The other 37 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -33,6 +33,13 @@ The control tables show only tests that passed.
 | [Temporary conditions after Baton Pass](#temporary-conditions-after-baton-pass) | 6 | Gen3 passes three additional Core conditions to the new member. |
 | [Copying Baton Pass](#copying-baton-pass) | 4 | Mimic and Sketch cannot copy a successful Baton Pass in Gen3. |
 | [Sand Tomb does not bind](#sand-tomb-does-not-bind) | 2 | Gen3 allows an ordinary switch immediately after Sand Tomb hits. |
+| [PP restoration on the active Pokémon](#pp-restoration-on-the-active-pokémon) | 19 | Gen3 copies PP over the active Pokémon’s IV and personality bytes. |
+| [Guard Spec. after switching and on turn six](#guard-spec-after-switching-and-on-turn-six) | 2 | Gen3 ties Guard Spec. to its user with no five-turn limit. |
+| [X Accuracy in Gen3](#x-accuracy-in-gen3) | 2 | Gen3 bypasses accuracy checks instead of raising accuracy by one stage. |
+| [Escape attempts against a faster opponent](#escape-attempts-against-a-faster-opponent) | 7 | Both builds use a lower threshold. Gen3 resets the attempt count on Fight. |
+| [Roaming Pokémon with sleep or freeze](#roaming-pokémon-with-sleep-or-freeze) | 2 | Sleep and freeze stop a roaming Raikou from fleeing on Gen3. |
+| [Roar and Whirlwind against a higher level](#roar-and-whirlwind-against-a-higher-level) | 4 | Gen3 uses the Core draw for the level check. |
+| [Player Teleport below the wild level](#player-teleport-below-the-wild-level) | 1 | A lower-level player can fail to Teleport on Gen3. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -379,6 +386,161 @@ The [description](https://github.com/fellowship-of-the-roms/CrystalShireEngine/b
 | --- | --- |
 | Gen3. Use Wrap on the same target. | Switch blocked. |
 | Gen3. Use Mud-Slap on the same target. | Switch allowed. |
+
+## PP restoration on the active Pokémon
+
+**Cause.** [BattleRestorePP](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/item_effects.asm#L2022-L2074) advances six bytes from each move slot, the Core offset. The Gen3 build has moves at `$c62e`, IVs at `$c632`, personality at `$c636` and PP at `$c638`. The four writes land at `$c634–$c637`. The party update uses the correct field.
+
+**Possible correction.** Use the battle structure’s `wBattleMonPP - wBattleMonMoves` displacement for each matching move. Keep the existing guards for a reserve, a transformed user and a different move.
+
+Start two identical Mew with Growl, Tackle, Splash and Leer at 2, 3, 4 and 5 PP. Use an item on slot one. The byte checks select Tackle for single-move items. The snapshots cover four IV bytes and two personality bytes in memory order. These observations concern the active copy. [Fixture](../tests/battles/support/bag.rs) and [item sources](sources.md#the-bag).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Ether. Tackle. | 13 PP. | 3 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::ether::adds_ten_pp_to_tackle --> <!-- observed 3, expected 13 --> |
+| Ether. Leer. | 15 PP. | 5 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::ether::restores_the_last_move_slot --> <!-- observed 5, expected 15 --> |
+| Ether. IV and personality bytes. | `[127, 255, 127, 255, 0, 1]` | `[127, 255, 2, 13, 4, 5]` | [Gen3 a7d64730][game-a7d64730] <!-- test bag::ether::restoring_the_active_member_preserves_its_inherited_data --> <!-- observed [127, 255, 2, 13, 4, 5], expected [127, 255, 127, 255, 0, 1] --> |
+| Max Ether. Tackle. | 35 PP. | 3 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_ether::restores_full_pp_to_tackle --> <!-- observed 3, expected 35 --> |
+| Max Ether. Leer. | 30 PP. | 5 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_ether::restores_the_last_move_slot --> <!-- observed 5, expected 30 --> |
+| Max Ether. IV and personality bytes. | `[127, 255, 127, 255, 0, 1]` | `[127, 255, 2, 35, 4, 5]` | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_ether::restoring_the_active_member_preserves_its_inherited_data --> <!-- observed [127, 255, 2, 35, 4, 5], expected [127, 255, 127, 255, 0, 1] --> |
+| MysteryBerry. Tackle. | 8 PP. | 3 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::mysteryberry::adds_five_pp_to_tackle --> <!-- observed 3, expected 8 --> |
+| MysteryBerry. Leer. | 10 PP. | 5 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::mysteryberry::restores_the_last_move_slot --> <!-- observed 5, expected 10 --> |
+| MysteryBerry. IV and personality bytes. | `[127, 255, 127, 255, 0, 1]` | `[127, 255, 2, 8, 4, 5]` | [Gen3 a7d64730][game-a7d64730] <!-- test bag::mysteryberry::restoring_the_active_member_preserves_its_inherited_data --> <!-- observed [127, 255, 2, 8, 4, 5], expected [127, 255, 127, 255, 0, 1] --> |
+| Elixir. Growl. | 12 PP. | 2 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::elixir::also_restores_growl --> <!-- observed 2, expected 12 --> |
+| Elixir. Tackle. | 13 PP. | 3 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::elixir::adds_ten_pp_to_tackle --> <!-- observed 3, expected 13 --> |
+| Elixir. Splash. | 14 PP. | 4 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::elixir::restores_the_third_move_slot --> <!-- observed 4, expected 14 --> |
+| Elixir. Leer. | 15 PP. | 5 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::elixir::restores_the_last_move_slot --> <!-- observed 5, expected 15 --> |
+| Elixir. IV and personality bytes. | `[127, 255, 127, 255, 0, 1]` | `[127, 255, 12, 13, 14, 15]` | [Gen3 a7d64730][game-a7d64730] <!-- test bag::elixir::restoring_the_active_member_preserves_its_inherited_data --> <!-- observed [127, 255, 12, 13, 14, 15], expected [127, 255, 127, 255, 0, 1] --> |
+| Max Elixir. Growl. | 40 PP. | 2 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_elixir::also_restores_growl --> <!-- observed 2, expected 40 --> |
+| Max Elixir. Tackle. | 35 PP. | 3 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_elixir::restores_full_pp_to_tackle --> <!-- observed 3, expected 35 --> |
+| Max Elixir. Splash. | 40 PP. | 4 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_elixir::restores_the_third_move_slot --> <!-- observed 4, expected 40 --> |
+| Max Elixir. Leer. | 30 PP. | 5 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_elixir::restores_the_last_move_slot --> <!-- observed 5, expected 30 --> |
+| Max Elixir. IV and personality bytes. | `[127, 255, 127, 255, 0, 1]` | `[127, 255, 40, 35, 40, 30]` | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_elixir::restoring_the_active_member_preserves_its_inherited_data --> <!-- observed [127, 255, 40, 35, 40, 30], expected [127, 255, 127, 255, 0, 1] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. Select slot two instead. | Each item restored the reserve’s PP. The active PP and all six bytes stayed unchanged. |
+| Gen3. Read Tackle from slot one in the party. | 13 with Ether or Elixir, 35 with either Max item and 8 with MysteryBerry. |
+| Core. Use the same items on slot one. | All four moves had the expected PP. Neither DV byte changed. |
+
+## Guard Spec. after switching and on turn six
+
+**Cause.** [Guard Spec.](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/item_effects.asm#L1747-L1753) sets a personal Mist flag. [The stat drop routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L4260-L4380) tests that flag. Switching clears it and staying in leaves it set.
+
+**Rule to confirm.** Confirm whether Gen3 should use five turns of Mist on the whole side. The CSE item text gives a battle-use label without specifying a switch rule or turn limit. Use the generation-specific rule until clarified.
+
+In [the Guard Spec. tests](../tests/battles/bag/guard_spec.rs), Snorlax uses Growl against Mew or its replacement. [エフェクトガード](https://wiki.pokemonwiki.com/wiki/エフェクトガード) 682404 and [しろいきり (場の状態)](https://wiki.pokemonwiki.com/wiki/しろいきり_(場の状態)) 624146 distinguish the two generations.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Switch to Eevee on turn two. | Attack stage 0. | Attack stage -1. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::guard_spec::a_switch_keeps_the_guard_only_in_gen3 --> <!-- observed -1, expected 0 --> |
+| Stay in until turn six. | Attack stage -1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::guard_spec::only_gen3_loses_the_guard_on_turn_six --> <!-- observed 0, expected -1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Stay in on turn two. | Attack stayed at stage 0. |
+| Use Growl on turn five. | Attack stayed at stage 0. |
+| Use Splash instead of Guard Spec. | Growl lowered Attack by one stage. |
+
+## X Accuracy in Gen3
+
+**Cause.** [X Accuracy](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/items/item_effects.asm#L1723-L1729) sets a flag in the user’s fourth substatus byte. [The hit test](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) recognizes that flag before the accuracy comparison.
+
+**Possible correction.** Raise accuracy by one stage in Gen3. Keep the flag behavior in Core.
+
+Use [X Accuracy](../tests/battles/bag/x_accuracy.rs) before Sing against Snorlax. [ヨクアタール](https://wiki.pokemonwiki.com/wiki/ヨクアタール) 682405 distinguishes the Generation II guarantee from a stage boost. Sing still needs an accuracy check at +1.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Use X Accuracy. | Accuracy stage 1. | Accuracy stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::x_accuracy::accuracy_stage_depends_on_generation --> <!-- observed 0, expected 1 --> |
+| Use Sing on the next turn. | 1 accuracy check. | 0 accuracy checks. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::x_accuracy::sing_after_x_accuracy --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Splash first, then Sing. | One accuracy check. |
+| Check Attack after X Accuracy. | Attack stayed at stage 0. |
+| Core. Use X Accuracy before Sing. | Accuracy stayed at stage 0 and Sing skipped the check. |
+
+## Escape attempts against a faster opponent
+
+**Cause.** The escape loops in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L3592-L3764) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L3643-L3815) increment the count but add 30 only for previous failures. They also accept equality. [Fight on Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L4820-L4826) clears the counter.
+
+**Rule to confirm.** Check the first attempt, the inclusive comparison and the reset against cartridges. The Japanese article counts the current attempt, uses strict inequality and retains the count after a move from Generation III. The PC suite follows the Crystal routine. Keep the article’s rule pending a direct test.
+
+In [the Speed checks](../tests/battles/wild/speed.rs), Snorlax has 50 Speed and Jolteon has 150. Force each prior failure with 255. [Escape sources and conflicts](sources.md#escape-and-pursuit-in-wild-battles).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Attempt 1, roll 72. | Escape. | The battle continued. | [Core 5a45cbe7][game-5a45cbe7] <!-- test wild::speed::the_first_attempt_succeeds_below_the_threshold --> <!-- observed InProgress, expected Escaped --> |
+| Core. Attempt 2, roll 102. | Escape. | The battle continued. | [Core 5a45cbe7][game-5a45cbe7] <!-- test wild::speed::one_failure_increases_the_threshold_by_thirty --> <!-- observed InProgress, expected Escaped --> |
+| Core. Attempt 3, roll 132. | Escape. | The battle continued. | [Core 5a45cbe7][game-5a45cbe7] <!-- test wild::speed::two_failures_increase_the_threshold_by_sixty --> <!-- observed InProgress, expected Escaped --> |
+| Gen3. Attempt 1, roll 71. | Escape. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::speed::the_first_attempt_succeeds_below_the_threshold --> <!-- observed InProgress, expected Escaped --> |
+| Gen3. Attempt 2, roll 101. | Escape. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::speed::one_failure_increases_the_threshold_by_thirty --> <!-- observed InProgress, expected Escaped --> |
+| Gen3. Attempt 3, roll 131. | Escape. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::speed::two_failures_increase_the_threshold_by_sixty --> <!-- observed InProgress, expected Escaped --> |
+| Gen3. Use Splash between two attempts. | Attempt 2. | Attempt 1. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::speed::attack_between_attempts --> <!-- observed 1, expected 2 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Both. Increase each failing roll by one. | The battle continued. |
+| Both. Keep each roll and add one prior failure. | Snorlax escaped. |
+| Both. Roll 43 on attempt one. | Snorlax escaped. |
+| Gen3. Try again without Splash. | The next attempt was number 2. |
+
+## Roaming Pokémon with sleep or freeze
+
+**Cause.** [TryEnemyFlee](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L757-L812) rejects a sleeping or frozen opponent before testing the list of species that always flee.
+
+**Rule to confirm.** Confirm whether Gen3 should separate an escape attempt from a move as in Generation III. Keep the status restriction on Core.
+
+In [the roaming encounter](../tests/battles/wild/roaming.rs), Mew uses Splash against a level 40 Raikou. [Escape sources and conflicts](sources.md#escape-and-pursuit-in-wild-battles).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Sleeping Raikou. | Raikou flees. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::roaming::sleep_blocks_escape_only_on_core --> <!-- observed InProgress, expected Fled --> |
+| Frozen Raikou. | Raikou flees. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::roaming::freeze_blocks_escape_only_on_core --> <!-- observed InProgress, expected Fled --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Healthy Raikou. | Raikou fled. |
+| Poisoned Raikou. | Raikou fled. |
+| Healthy Raikou after Mean Look. | The battle continued. |
+
+## Roar and Whirlwind against a higher level
+
+**Cause.** [The wild battle paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L4881-L5082) reject bytes at or above the sum of the two levels plus one. Each compares the accepted value directly with one quarter of the target level.
+
+**Rule to confirm.** Confirm which draw Gen3 intends. A bounded draw and a scaled byte give different sets of outcomes even when the probabilities are close.
+
+Use a level 59 Arcanine against a level 60 Snorlax in [a wild battle](../tests/battles/wild/restrictions.rs). Generation III scales 32 to 15, which fails the check. The Core draw accepts 32 directly. [Escape sources and conflicts](sources.md#escape-and-pursuit-in-wild-battles).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Player uses Roar. Roll 32. | The battle continues. | The wild Pokémon fled. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::restrictions::lower_level_player_roar_on_roll_32 --> <!-- observed Fled, expected InProgress --> |
+| Player uses Whirlwind. Roll 32. | The battle continues. | The wild Pokémon fled. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::restrictions::lower_level_player_whirlwind_on_roll_32 --> <!-- observed Fled, expected InProgress --> |
+| Opponent uses Roar. Roll 32. | The battle continues. | The player escaped. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::restrictions::lower_level_opponent_roar_on_roll_32 --> <!-- observed Escaped, expected InProgress --> |
+| Opponent uses Whirlwind. Roll 32. | The battle continues. | The player escaped. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::restrictions::lower_level_opponent_whirlwind_on_roll_32 --> <!-- observed Escaped, expected InProgress --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use roll 14 in the same four cases. | The battle continued. |
+| Use roll 33 in the same four cases. | The battle ended. |
+
+## Player Teleport below the wild level
+
+**Cause.** [Teleport](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/teleport.asm#L1-L90) makes a lower-level player pass an extra draw. CSE’s documented fix addresses the wild user.
+
+**Rule to confirm.** Confirm whether Gen3 also intends a lower-level check for the player. Until then, expect the Generation III guarantee for the player and preserve CSE’s explicit change for the wild user.
+
+Use [Teleport](../tests/battles/wild/restrictions.rs) at level 59 against a level 60 wild Snorlax. [Escape sources and conflicts](sources.md#escape-and-pursuit-in-wild-battles).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Player. Roll 14. | Escape. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::restrictions::lower_level_player_teleport_on_roll_14 --> <!-- observed InProgress, expected Escaped --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Player. Roll 15. | The player escaped. |
+| Wild user. Roll 14. | The battle continued. |
 
 ## Repeat the checks
 

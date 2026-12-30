@@ -17,6 +17,7 @@ pub struct Emulator {
     pub(crate) rom: Arc<Rom>,
     pub(crate) gb: GameBoy,
     pub(crate) gen3: bool,
+    pub(crate) stock: Vec<crate::bag::Entry>,
     user: Side,
 }
 
@@ -30,6 +31,7 @@ impl Emulator {
             gb,
             user,
             gen3: profile == "gen3",
+            stock: Vec::new(),
         };
         // The emulator models nonzero power-on memory. We bypass the startup
         // routine, so initialize every WRAM bank (including the ID tables).

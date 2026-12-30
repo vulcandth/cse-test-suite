@@ -12,7 +12,7 @@ mod hits;
 pub use actions::{Action, switch};
 mod menu;
 pub(crate) use choices::Choices;
-pub use choices::{AccuracyCheck, RandomCheck};
+pub use choices::{AccuracyCheck, EscapeCheck, RandomCheck};
 pub use hits::{Hit, Survival};
 pub use menu::{FightMenu, MoveRestriction};
 
@@ -29,6 +29,7 @@ pub struct Turn {
     pub switch_offer: Option<crate::Species>,
     /// The opponent decision at the start of combat. An early exit can prevent this decision.
     pub opponent_action: Option<Action>,
+    pub escape_checks: Vec<EscapeCheck>,
     pub accuracy_checks: Vec<AccuracyCheck>,
     /// Each BattleRandom result with the routine that requested it.
     pub random_checks: Vec<RandomCheck>,
@@ -99,6 +100,13 @@ const DISPLAY: &[&str] = &[
     "Request1bpp",
     "_AppearUserLowerSub",
     "_AppearUserRaiseSub",
+    "Pack_PrintTextNoScroll",
+    "UpdateBattleHUDs",
+    "ItemActionText",
+    "ClearWindowData",
+    "Pack_InitGFX",
+    "WaitBGMap_DrawPackGFX",
+    "Pack_InitColors",
     "ApplyTilemap",
     "AnimateExpBar.LoopBarAnimation",
     "AnimateEndOfExpBar",
@@ -128,7 +136,10 @@ const DISPLAY: &[&str] = &[
 ];
 const EVENTS: &[&str] = &[
     "BattleTurn",
+    "ParseEnemyAction.skip_load",
     "BattleMenu",
+    "BattlePack",
+    "ChooseMonToUseItemOn",
     "LoadEnemyMon.Happiness",
     "PrintText",
     "MoveSelectionScreen",
@@ -183,6 +194,7 @@ pub(crate) fn execute(
     ensure!(emu.until(&points)? == points[0], "did not reach BattleTurn");
     emu.gb.step();
     let mut messages = Messages::default();
+    let mut bag = crate::bag::Menu::default();
     let mut hits = hits::Hits::default();
     let mut first = None;
     let mut actions = 0;
@@ -190,6 +202,7 @@ pub(crate) fn execute(
     let mut offer_slot = None;
     let mut asking_switch = false;
     let mut attempted_run = false;
+    let mut opponent_action = None;
     let mut after_first = None;
     let mut before_residual = None;
     let mut outcome = Outcome::InProgress;
@@ -213,7 +226,7 @@ pub(crate) fn execute(
                 "unexpected return from BattleTurn"
             );
             if outcome == Outcome::InProgress && emu.byte("wForcedSwitch")? != 0 {
-                outcome = if side(emu)? == Side::Opponent {
+                outcome = if matches!(player, Action::Item(_)) || side(emu)? == Side::Opponent {
                     Outcome::Escaped
                 } else {
                     Outcome::Fled
@@ -257,6 +270,17 @@ pub(crate) fn execute(
                 }
                 emu.skip_display_call();
             }
+            "ParseEnemyAction.skip_load" if opponent == Action::Auto => {
+                let code = emu.index("Move", emu.byte("wCurEnemyMove")?)?;
+                opponent_action = Some(Action::Move(
+                    Move::from_id(code).context("unknown AI move")?,
+                ));
+                emu.gb.step();
+            }
+            "BattleMenu" if choices.run_refusal && !attempted_run => {
+                attempted_run = true;
+                emu.jump("BattleMenu_Run")?;
+            }
             "BattleMenu" if player == Action::Run => {
                 ensure!(
                     !attempted_run,
@@ -270,6 +294,7 @@ pub(crate) fn execute(
                 emu.gb.step();
             }
             "WildFled_EnemyFled_LinkBattleCanceled" => {
+                opponent_action = Some(Action::Run);
                 outcome = Outcome::Fled;
                 emu.gb.step();
             }
@@ -281,7 +306,32 @@ pub(crate) fn execute(
                 };
                 emu.gb.step();
             }
+            "BattlePack" => {
+                bag.item(emu)?;
+            }
+            "ChooseMonToUseItemOn" => {
+                bag.target(emu)?;
+            }
+            "MoveSelectionScreen" if emu.byte("wMoveSelectionMenuType")? == 2 => {
+                let m = choices
+                    .move_choices
+                    .pop_front()
+                    .context("choose the move to restore")?;
+                bag.movement(emu, m)?;
+            }
             "BattleMenu" => {
+                bag.returned(emu)?;
+                if let Some(selection) = choices.refusals.pop_front() {
+                    bag.open(emu, selection, true)?;
+                    continue;
+                }
+                if let Action::Item(selection) = player {
+                    bag.open(emu, selection, false)?;
+                    continue;
+                }
+                if attempted_run {
+                    choices.run_refusal = false;
+                }
                 if let Action::Switch(slot) = player {
                     emu.set("wCurPartyMon", slot - 1)?;
                     emu.jump("TryPlayerSwitch")?;
@@ -459,6 +509,7 @@ pub(crate) fn execute(
         first.is_some() || outcome != Outcome::InProgress,
         "no move order or battle outcome"
     );
+    bag.finish()?;
     choices.finish()?;
     let after = State::read(emu, outcome, number)?;
     let before_residual = before_residual.unwrap_or(after);
@@ -466,8 +517,9 @@ pub(crate) fn execute(
         before,
         number,
         switch_offer,
-        opponent_action: first.map(|_| opponent),
+        opponent_action: opponent_action.or_else(|| first.map(|_| opponent)),
         after,
+        escape_checks: choices.escapes,
         accuracy_checks: choices.checks,
         random_checks: choices.random,
         hits: hits.finish()?,

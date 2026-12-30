@@ -1,3 +1,6 @@
+mod restrictions;
+mod roaming;
+mod speed;
 use crate::support::prelude::*;
 
 fn encounter() -> Result<Battle> {
@@ -90,5 +93,78 @@ fn wild_pp_and_the_capture_backup_decrease_together() -> Result<()> {
     assert_eq!(t.hits[0].damage(), 40);
     assert_eq!(t.after.opponent.pp(DRAGON_RAGE), 2);
     assert_eq!(b.emulator().read::<4>("wWildMonPP")?, [40, 2, 0, 0]);
+    Ok(())
+}
+
+fn slow() -> Result<Battle> {
+    Battle::wild(mon(SNORLAX, [SPLASH]), mon(JOLTEON, [SPLASH]))
+}
+
+#[test]
+fn a_high_roll_prevents_a_slow_escape() -> Result<()> {
+    let mut b = slow()?;
+    b.escape_roll(255).turn(Run, SPLASH)?;
+    assert_eq!(b.state().outcome, Outcome::InProgress);
+    Ok(())
+}
+
+#[test]
+fn a_low_roll_permits_a_slow_escape() -> Result<()> {
+    let mut b = slow()?;
+    b.escape_roll(0).turn(Run, SPLASH)?;
+    assert_eq!(b.state().outcome, Outcome::Escaped);
+    Ok(())
+}
+
+#[test]
+fn a_failed_attempt_permits_a_second_attempt() -> Result<()> {
+    let mut b = slow()?;
+    b.escape_roll(255).turn(Run, SPLASH)?;
+    b.escape_roll(0).turn(Run, SPLASH)?;
+    assert_eq!(b.state().outcome, Outcome::Escaped);
+    Ok(())
+}
+
+#[test]
+fn escape_ends_action_selection() -> Result<()> {
+    let mut b = encounter()?;
+    b.turn(Run, SPLASH)?;
+    assert!(b.check_action(Player, TACKLE).is_err());
+    Ok(())
+}
+
+#[test]
+fn the_escape_message_confirms_success() -> Result<()> {
+    let mut b = slow()?;
+    let t = b.escape_roll(0).turn(Run, SPLASH)?;
+    t.messages.assert_contains("GotAwaySafely");
+    Ok(())
+}
+
+#[test]
+fn a_failed_escape_has_a_different_message() -> Result<()> {
+    let mut b = slow()?;
+    let t = b.escape_roll(255).turn(Run, SPLASH)?;
+    t.messages.assert_contains("CantEscape");
+    Ok(())
+}
+
+#[test]
+fn the_run_command_is_only_for_the_player() -> Result<()> {
+    let b = encounter()?;
+    assert!(b.check_action(Opponent, Run).is_err());
+    Ok(())
+}
+
+#[test]
+fn a_smoke_ball_skips_the_check_against_a_faster_target() -> Result<()> {
+    let mut b = Battle::wild(
+        mon(SNORLAX, [SPLASH]).item(item::SMOKE_BALL),
+        mon(JOLTEON, [SPLASH]),
+    )?;
+    let t = b.turn(Run, SPLASH)?;
+    assert_eq!(t.after.outcome, Outcome::Escaped);
+    assert!(t.escape_checks.is_empty());
+    assert_eq!(t.after.player.item, item::SMOKE_BALL);
     Ok(())
 }

@@ -12,6 +12,14 @@ pub struct AccuracyCheck {
     pub roll: u8,
 }
 
+/// The byte compared by TryToRunAwayFromBattle. CSE accepts equality.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EscapeCheck {
+    pub attempt: u8,
+    pub limit: u8,
+    pub roll: u8,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RandomCheck {
     pub caller: String,
@@ -20,6 +28,11 @@ pub struct RandomCheck {
 
 #[derive(Default, Debug)]
 pub(crate) struct Choices {
+    pub refusals: VecDeque<crate::ItemUse>,
+    pub move_choices: VecDeque<Move>,
+    pub run_refusal: bool,
+    pub named: VecDeque<(&'static str, u8)>,
+    pub escapes: Vec<EscapeCheck>,
     pub offers: VecDeque<Option<u8>>,
     pub use_next: VecDeque<bool>,
     pub escape: VecDeque<u8>,
@@ -63,7 +76,9 @@ impl Choices {
             caller,
             "DetermineMoveOrder.speed_tie" | "DetermineMoveOrder.player_2c"
         );
-        let (specific, default) = if accuracy {
+        let (specific, default) = if self.named.front().is_some_and(|&(name, _)| name == caller) {
+            (self.named.pop_front().map(|p| p.1), 0)
+        } else if accuracy {
             (self.accuracy[i].pop_front(), 0)
         } else if tie {
             (self.ties.pop_front(), 0)
@@ -76,7 +91,7 @@ impl Choices {
         } else if caller == "TryToRunAwayFromBattle.cant_escape_2" {
             (self.escape.pop_front(), 128)
         } else if caller == "ParseEnemyAction.loop2" {
-            (self.wild, 0)
+            (self.wild, self.random.len() as u8)
         } else {
             // Vary subsequent unrequested bytes to allow rejection sampling.
             (
@@ -88,6 +103,13 @@ impl Choices {
             .or_else(|| self.rolls.pop_front())
             .or_else(|| self.optional.pop_front())
             .unwrap_or(default);
+        if caller == "TryToRunAwayFromBattle.cant_escape_2" {
+            self.escapes.push(EscapeCheck {
+                attempt: emu.byte("wNumFleeAttempts")?,
+                limit: emu.read::<4>("hQuotient")?[3],
+                roll,
+            });
+        }
         if accuracy {
             self.checks.push(AccuracyCheck {
                 user: side,
@@ -107,7 +129,11 @@ impl Choices {
     }
     pub fn finish(&self) -> Result<()> {
         ensure!(
-            self.offers.is_empty()
+            self.move_choices.is_empty()
+                && self.refusals.is_empty()
+                && self.named.is_empty()
+                && !self.run_refusal
+                && self.offers.is_empty()
                 && self.use_next.is_empty()
                 && self.escape.is_empty()
                 && self.replacements.iter().all(VecDeque::is_empty)

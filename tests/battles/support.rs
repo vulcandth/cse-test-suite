@@ -1,4 +1,5 @@
 pub(crate) mod attacks;
+pub(crate) mod bag;
 pub(crate) mod moves;
 pub(crate) mod sides;
 pub(crate) mod prelude {

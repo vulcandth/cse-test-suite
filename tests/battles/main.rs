@@ -1,6 +1,9 @@
 // Both test targets use the same module tree and Cargo filters.
 mod actions;
+mod bag;
 mod damage;
+mod inventory;
+mod items;
 gen3_only! { mod natures; }
 mod faints;
 mod fixtures;

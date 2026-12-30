@@ -33,6 +33,7 @@ pub enum WildKind {
 
 #[derive(Debug)]
 pub struct BattleBuilder<const GEN: u8> {
+    pub(crate) bag: Vec<(crate::Item, u8)>,
     pub(crate) teams: [Team; 2],
     pub(crate) stages: Vec<(Side, Stat, i8)>,
     pub(crate) wild: bool,
@@ -42,6 +43,10 @@ pub struct BattleBuilder<const GEN: u8> {
 impl<const GEN: u8> BattleBuilder<GEN> {
     pub fn stage(mut self, side: Side, stat: Stat, value: i8) -> Self {
         self.stages.push((side, stat, value));
+        self
+    }
+    pub fn bag(mut self, items: impl IntoIterator<Item = (crate::Item, u8)>) -> Self {
+        self.bag.extend(items);
         self
     }
     pub fn style(mut self, style: BattleStyle) -> Self {
@@ -130,6 +135,16 @@ impl<const GEN: u8> Battle<GEN> {
         self.choices.use_next.push_back(false);
         self
     }
+    /// Try Run before the selected action. Require a return to the menu.
+    pub fn expect_run_refusal(&mut self) -> &mut Self {
+        self.choices.run_refusal = true;
+        self
+    }
+    /// Script a specific call site without consuming bytes for unrelated rolls.
+    pub fn roll_for(&mut self, caller: &'static str, byte: u8) -> &mut Self {
+        self.choices.named.push_back((caller, byte));
+        self
+    }
     pub fn escape_roll(&mut self, byte: u8) -> &mut Self {
         self.choices.escape.push_back(byte);
         self
@@ -164,6 +179,7 @@ impl<const GEN: u8> Battle<GEN> {
     }
     pub fn builder(player: impl Into<Team>, opponent: impl Into<Team>) -> BattleBuilder<GEN> {
         BattleBuilder {
+            bag: Vec::new(),
             teams: [player.into(), opponent.into()],
             stages: Vec::new(),
             wild: false,
@@ -185,6 +201,17 @@ impl<const GEN: u8> Battle<GEN> {
     }
     pub fn state(&self) -> &State {
         &self.state
+    }
+    pub fn quantity(&self, item: crate::Item) -> Result<u16> {
+        crate::bag::quantity(&self.emu, item)
+    }
+    pub fn expect_refusal(&mut self, selection: crate::ItemUse) -> &mut Self {
+        self.choices.refusals.push_back(selection);
+        self
+    }
+    pub fn choose_move(&mut self, movement: crate::Move) -> &mut Self {
+        self.choices.move_choices.push_back(movement);
+        self
     }
     pub fn party(&self, side: Side, slot: u8) -> Result<Member> {
         state::party(&self.emu, side, slot)
