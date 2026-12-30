@@ -22,6 +22,7 @@ pub enum TimeOfDay {
     Morning,
     Day,
     Night,
+    Evening,
 }
 
 /// CSE battle types shared by both branches.
@@ -51,6 +52,10 @@ pub struct BattleBuilder<const GEN: u8> {
     pub(crate) kind: WildKind,
     pub(crate) style: BattleStyle,
     pub(crate) time: TimeOfDay,
+    pub(crate) reward: u8,
+    pub(crate) money: u32,
+    pub(crate) mom: (u32, u8),
+    pub(crate) goldenrod: bool,
 }
 impl<const GEN: u8> BattleBuilder<GEN> {
     /// Supply a repeatable stream for BattleRandom calls without an explicit choice.
@@ -84,6 +89,24 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         self.wild = true;
         self
     }
+    /// The trainer's base reward byte, before level and payout multipliers.
+    pub fn trainer_reward(mut self, base: u8) -> Self {
+        self.reward = base;
+        self
+    }
+    pub fn wallet(mut self, money: u32) -> Self {
+        self.money = money;
+        self
+    }
+    /// Savings on hand and the number of quarters to send home.
+    pub fn savings(mut self, money: u32, quarters: u8) -> Self {
+        self.mom = (money, quarters);
+        self
+    }
+    pub fn visited_goldenrod(mut self) -> Self {
+        self.goldenrod = true;
+        self
+    }
     pub fn start(self) -> Result<Battle<GEN>> {
         ensure!(
             !self.wild || self.teams[1].0.len() == 1,
@@ -97,6 +120,7 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         Ok(Battle {
             emu,
             state,
+            finished: false,
             choices: Choices {
                 seed: self.seed,
                 ..Choices::default()
@@ -107,6 +131,7 @@ impl<const GEN: u8> BattleBuilder<GEN> {
 
 pub struct Battle<const GEN: u8> {
     choices: Choices,
+    finished: bool,
     pub(crate) emu: Emulator,
     pub(crate) state: State,
 }
@@ -141,6 +166,32 @@ impl<const GEN: u8> Battle<GEN> {
         self.choices.seed = turn.next_seed;
         self.state = turn.after;
         Ok(turn)
+    }
+    /// After the last turn, press B when this party slot tries to evolve.
+    pub fn cancel_evolution(&mut self, slot: u8) -> &mut Self {
+        self.choices.cancel_evolutions.push_back(slot);
+        self
+    }
+    /// Set both bytes returned by the next overworld Random call in finish().
+    pub fn after_roll(&mut self, add: u8, sub: u8) -> &mut Self {
+        self.choices.after_rolls.push_back((add, sub));
+        self
+    }
+    /// Resolve the trainer result and run ExitBattle once. Queue evolution
+    /// and move learning choices after the final turn. The last turn's
+    /// snapshots stay unchanged. Read the updated party with `party`.
+    pub fn finish(&mut self) -> Result<crate::AfterBattle> {
+        ensure!(
+            self.state.outcome != Outcome::InProgress,
+            "battle still in progress"
+        );
+        ensure!(!self.finished, "battle already finished");
+        self.finished = true;
+        turn::finish(
+            &mut self.emu,
+            self.state.outcome,
+            std::mem::take(&mut self.choices),
+        )
     }
     /// Choose a replacement after a faint or Baton Pass. Otherwise the
     /// first healthy reserve is selected when CSE asks for one.
@@ -232,6 +283,10 @@ impl<const GEN: u8> Battle<GEN> {
             kind: WildKind::Normal,
             style: BattleStyle::Set,
             time: TimeOfDay::default(),
+            reward: 0,
+            money: 0,
+            mom: (0, 0),
+            goldenrod: false,
         }
     }
     pub fn new(player: impl Into<Team>, opponent: impl Into<Team>) -> Result<Self> {
@@ -299,6 +354,26 @@ impl<const GEN: u8> Battle<GEN> {
                 .collect());
         }
         Ok(self.evs(side, slot)?.map(u16::from).to_vec())
+    }
+    /// Read the national number's bit, independently of CSE's RAM ID.
+    fn dex_bit(&self, species: crate::Species, label: &str) -> Result<bool> {
+        let bit = usize::from(species.id()) - 1;
+        ensure!(
+            self.emu.gen3 || species.id() <= crate::dex::CORE_NUM_POKEMON,
+            "species missing from Core"
+        );
+        let byte = if self.emu.gen3 {
+            self.emu.read::<49>(label)?[bit / 8]
+        } else {
+            self.emu.read::<32>(label)?[bit / 8]
+        };
+        Ok(byte & (1 << (bit % 8)) != 0)
+    }
+    pub fn seen(&self, species: crate::Species) -> Result<bool> {
+        self.dex_bit(species, "wPokedexSeen")
+    }
+    pub fn caught(&self, species: crate::Species) -> Result<bool> {
+        self.dex_bit(species, "wPokedexCaught")
     }
     pub fn happiness(&self, side: Side, slot: u8) -> Result<u8> {
         self.emu.byte(&self.party_label(side, slot, "Happiness")?)

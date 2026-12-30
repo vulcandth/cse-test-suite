@@ -34,6 +34,8 @@ pub(crate) struct Choices {
     pub used_optional: Vec<u8>,
     pub refusals: VecDeque<crate::ItemUse>,
     pub move_choices: VecDeque<Move>,
+    pub cancel_evolutions: VecDeque<u8>,
+    pub after_rolls: VecDeque<(u8, u8)>,
     pub learning: VecDeque<(Move, Option<Move>)>,
     pub run_refusal: bool,
     pub named: VecDeque<(&'static str, u8)>,
@@ -224,6 +226,8 @@ impl Choices {
         ensure!(
             self.move_choices.is_empty()
                 && self.learning.is_empty()
+                && self.cancel_evolutions.is_empty()
+                && self.after_rolls.is_empty()
                 && self.refusals.is_empty()
                 && self.named.is_empty()
                 && !self.run_refusal

@@ -19,6 +19,7 @@ mod moves;
 gen3_only! { mod natures; }
 mod copying;
 mod end_turn;
+mod evolution;
 mod level;
 mod order;
 mod ownership;

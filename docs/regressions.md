@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**226 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,351 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**226 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,380 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 9,600 of 9,826 checks. Gen3 passed 10,024 of 11,375 checks.
-The tables below give the 1,577 failures in 125 groups.
+Core passed 10,114 of 10,340 checks. Gen3 passed 10,831 of 12,211 checks.
+The tables below give the 1,606 failures in 133 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/bc2a076/docs/regressions.md) recorded 189 failures on Core and 1303 on Gen3.
-Those checks still fail on the same revisions. The other 85 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/dc86ade/docs/regressions.md) recorded 226 failures on Core and 1351 on Gen3.
+Those checks still fail on the same revisions. The other 29 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -144,6 +144,14 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Experience divided among participants](#experience-divided-among-participants) | 13 | Gen3 divides the base award early and can give every participant zero. |
 | [The trainer bonus for an active Exp. Share holder](#the-trainer-bonus-for-an-active-exp-share-holder) | 3 | Gen3 rounds two parts of the same experience award separately. |
 | [Friendship at the capture location and in a Luxury Ball](#friendship-at-the-capture-location-and-in-a-luxury-ball) | 15 | Gen3 doubles the gain at the capture location and omits the ball bonus. |
+| [Eevee in the evening and at night](#eevee-in-the-evening-and-at-night) | 2 | Gen3 evolves Eevee into Espeon in both nighttime periods. |
+| [Friendship evolution with an ordinary held item](#friendship-evolution-with-an-ordinary-held-item) | 6 | Any tested item above Everstone’s Gen3 index blocks friendship evolution. |
+| [Wurmple with personality remainder four](#wurmple-with-personality-remainder-four) | 2 | Gen3 chooses Cascoon for the last Silcoon remainder. |
+| [Shedinja arrives fainted](#shedinja-arrives-fainted) | 4 | Gen3 gives the new Shedinja zero HP. A wild opponent also supplies the maximum HP. |
+| [Shedinja and the opposing stats](#shedinja-and-the-opposing-stats) | 4 | The defeated Pokémon can determine the new Shedinja’s stats on Gen3. |
+| [Shedinja inherits the opponent’s held item](#shedinja-inherits-the-opponents-held-item) | 5 | A wild or trainer opponent can supply an extra item on Gen3. |
+| [Shedinja inherits Ninjask’s status](#shedinja-inherits-ninjasks-status) | 4 | Shedinja copies a burn or poison on Gen3. |
+| [Shedinja’s capture record](#shedinjas-capture-record) | 2 | Gen3 changes the level and location to gift values. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -3900,6 +3908,171 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 | Set the capture location elsewhere. Use a Poké Ball. | 70 becomes 75, 100 becomes 103 and 200 becomes 202. |
 | Level up at home from 200 in a Luxury Ball. | 204. The two bonuses happen to equal the doubled gain here. |
 | Leave Mew one point short of the next level. | Friendship stays unchanged. |
+
+## Eevee in the evening and at night
+
+**Cause.** [GetEvoTime](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L807-L819) compares the current period with the requirement. The [caller](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L94-L105) skips only when the current value is lower. Evening and night have the higher value, so the first entry, Espeon, wins.
+
+**Possible correction.** Skip an entry whenever the periods differ. A different test handles the Everstone comparison below.
+
+**Evidence.** CSE [explicitly grouped evening with night](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/84aa3700588da4f091ce1f75c8aa24b0f86c1e41) and retained [that pairing on Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/evos_attacks_kanto.asm#L2059-L2065). This overrides the Ruby, Sapphire and Emerald split at noon described in [Eevee](https://wiki.pokemonwiki.com/wiki/イーブイ) 737829. All four checks raise friendship from 218 to 220 away from the capture location.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Eevee levels up in the evening. | `UMBREON` | `ESPEON` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::friendship::eevee_at_220_evening --> <!-- observed ESPEON, expected UMBREON --> |
+| Gen3. Eevee levels up at night. | `UMBREON` | `ESPEON` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::friendship::eevee_at_220_night --> <!-- observed ESPEON, expected UMBREON --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change only the period to morning or day. | Espeon. |
+| Reach 219 in the evening or at night. | Eevee remains unevolved. |
+| Core. Repeat the same two cases at 220. | Umbreon. |
+
+## Friendship evolution with an ordinary held item
+
+**Cause.** [IsMonHoldingEverstone](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L430-L437) compares the full item index with 82. The [friendship branch](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L98-L105) checks carry instead of equality. Spell Tag (83), Leftovers (108) and Berry (783) all take the same path as Everstone.
+
+**Possible correction.** Skip evolution only on an equal index. The standard level and Tyrogue checks already use equality.
+
+**Evidence.** [Everstone](https://wiki.pokemonwiki.com/wiki/かわらずのいし) 739236, [evolution](https://wiki.pokemonwiki.com/wiki/進化) 736226 and the [CSE friendship fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/e40be0a244074f10223b36192912e81a69126561). The holder levels up to 31 in daytime and reaches 220 friendship.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Pichu holds Spell Tag. | `PIKACHU` | `PICHU` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::everstone::pichu_with_spell_tag --> <!-- observed PICHU, expected PIKACHU --> |
+| Gen3. Pichu holds Leftovers. | `PIKACHU` | `PICHU` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::everstone::pichu_with_leftovers --> <!-- observed PICHU, expected PIKACHU --> |
+| Gen3. Pichu holds Berry. | `PIKACHU` | `PICHU` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::everstone::pichu_with_berry --> <!-- observed PICHU, expected PIKACHU --> |
+| Gen3. Eevee holds Spell Tag. | `ESPEON` | `EEVEE` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::everstone::eevee_with_spell_tag --> <!-- observed EEVEE, expected ESPEON --> |
+| Gen3. Eevee holds Leftovers. | `ESPEON` | `EEVEE` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::everstone::eevee_with_leftovers --> <!-- observed EEVEE, expected ESPEON --> |
+| Gen3. Eevee holds Berry. | `ESPEON` | `EEVEE` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::everstone::eevee_with_berry --> <!-- observed EEVEE, expected ESPEON --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the item to Big Pearl (81) or leave the slot empty. | Pichu becomes Pikachu. Eevee becomes Espeon. |
+| Give either one Everstone (82). | Neither evolves. |
+| Give the same items to Bulbasaur at 16 or Tyrogue with tied stats at 20. | Only Everstone blocks evolution. |
+
+## Wurmple with personality remainder four
+
+**Cause.** [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L144-L169) reads the [two personality bytes](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/constants/pokemon_data_constants.asm#L93-L100) as a word and takes its remainder modulo 10. The comparison with 4 sends every value from 4 upward to Cascoon.
+
+**Possible correction.** Keep remainders 0 through 4 for Silcoon. Choose Cascoon starting at 5.
+
+**Evidence.** [Wurmple](https://wiki.pokemonwiki.com/wiki/ケムッソ) 739150, [personality values](https://bulbapedia.bulbagarden.net/wiki/Personality_value#Wurmple%27s_Evolution) and [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/pokemon.c#L5568-L5575) agree on the boundary. CSE [introduced a two-byte value](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/4d689747cc2abaa3379a1e003b86fe273277c3b9) in place of the upper half of the retail personality. The input `04 00` is 1,024, with remainder 4.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Wurmple reaches level 7 with remainder 4. | `SILCOON` | `CASCOON` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::wurmple::remainder_4_at_7 --> <!-- observed CASCOON, expected SILCOON --> |
+| Gen3. Wurmple reaches level 8 with remainder 4. | `SILCOON` | `CASCOON` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::wurmple::remainder_4_at_8 --> <!-- observed CASCOON, expected SILCOON --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Set the low bit of the same word, giving `04 01`. | Remainder 5 gives Cascoon at both levels. |
+| Use remainders 0 through 3. | Silcoon at both levels. |
+| Keep remainder 4, but stop at level 6 or give Everstone. | Wurmple remains unevolved. |
+
+## Shedinja arrives fainted
+
+**Cause.** [GiveShedinja](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L736-L788) calls the party addition routine while battle mode is still set. [Both battle modes](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/move_mon.asm#L188-L202) reach the [copy of the opponent’s current HP](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/move_mon.asm#L348-L387). The opponent just fainted. Wild mode copies its maximum too. Trainer mode calculates a maximum of one.
+
+**Possible correction.** Initialize the new member’s current HP to one and calculate its maximum with the [Shedinja rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/move_mon.asm#L1198-L1224) after copying Ninjask’s inherited fields.
+
+**Evidence.** [CSE’s Gen3 variant](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ccafc12b91f91edcbb6d7d54c3b5a9b294d7fa72), [Shedinja](https://wiki.pokemonwiki.com/wiki/ヌケニン) 723016 and [Emerald’s creation routine](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/evolution_scene.c#L548-L587). Nincada reaches 20 with space in the party. [Issue 38](https://github.com/fellowship-of-the-roms/CrystalShireEngine/issues/38) concerned a missing Shedinja. Its [fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/6c11926ac98857fa014985eae3b3d9be0b6476ea) passes all eight combinations of accepting and declining Ninjask’s three moves.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Wild Magikarp at level 5. | `(1, 1)` current and maximum HP. | `(0, 18)` current and maximum HP. | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::hp_after_wild_level_5 --> <!-- observed (0, 18), expected (1, 1) --> |
+| Gen3. Wild Magikarp at level 6. | `(1, 1)` current and maximum HP. | `(0, 20)` current and maximum HP. | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::hp_after_wild_level_6 --> <!-- observed (0, 20), expected (1, 1) --> |
+| Gen3. Trainer Magikarp at level 5. | `(1, 1)` current and maximum HP. | `(0, 1)` current and maximum HP. | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::hp_after_trainer_level_5 --> <!-- observed (0, 1), expected (1, 1) --> |
+| Gen3. Trainer Magikarp at level 6. | `(1, 1)` current and maximum HP. | `(0, 1)` current and maximum HP. | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::hp_after_trainer_level_6 --> <!-- observed (0, 1), expected (1, 1) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Start the same level 20 Shedinja directly in the party. | 1 HP out of 1. |
+| Start a level 20 Ninjask under the same conditions. | 60 HP out of 60. |
+| Cancel the evolution or fill the party first. | No extra member appears. |
+
+## Shedinja and the opposing stats
+
+**Cause.** [Wild mode](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/move_mon.asm#L371-L386) copies the opposing stats. Trainer mode calculates stats using the [opponent’s IVs and personality](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/move_mon.asm#L297-L318). [The copy from Ninjask](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L764-L788) then replaces the IVs and personality in the record without recalculating the stats.
+
+**Possible correction.** Calculate stats after copying the inherited fields. The five entries are Attack, Defense, Speed, Special Attack and Special Defense.
+
+**Evidence.** [CSE’s Gen3 variant](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ccafc12b91f91edcbb6d7d54c3b5a9b294d7fa72), [Shedinja](https://wiki.pokemonwiki.com/wiki/ヌケニン) 723016 and [Emerald’s creation routine](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/evolution_scene.c#L548-L587). Nincada reaches 20 with space in the party. [Issue 38](https://github.com/fellowship-of-the-roms/CrystalShireEngine/issues/38) concerned a missing Shedinja. Its [fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/6c11926ac98857fa014985eae3b3d9be0b6476ea) passes all eight combinations of accepting and declining Ninjask’s three moves. The level 20 Hardy Shedinja has at most one EV in each stat. With 31 IVs, Attack is floor((2 × 90 + 31) × 20 / 100) + 5 = 47.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Wild Magikarp at level 5, all IVs 31. | `[47, 29, 27, 23, 23]` | `[7, 12, 14, 8, 8]` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::stats_after_wild_level_5 --> <!-- observed [7, 12, 14, 8, 8], expected [47, 29, 27, 23, 23] --> |
+| Gen3. Wild Magikarp at level 6, all IVs 31. | `[47, 29, 27, 23, 23]` | `[8, 13, 16, 8, 9]` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::stats_after_wild_level_6 --> <!-- observed [8, 13, 16, 8, 9], expected [47, 29, 27, 23, 23] --> |
+| Gen3. Trainer. Only Magikarp has zero IVs. | `[47, 29, 27, 23, 23]` | `[41, 23, 21, 17, 17]` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::magikarp_with_low_ivs --> <!-- observed [41, 23, 21, 17, 17], expected [47, 29, 27, 23, 23] --> |
+| Gen3. Trainer. Only Nincada has zero IVs. | `[41, 23, 21, 17, 17]` | `[47, 29, 27, 23, 23]` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::nincada_with_low_ivs --> <!-- observed [47, 29, 27, 23, 23], expected [41, 23, 21, 17, 17] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Trainer. Both have 31 IVs. | `[47, 29, 27, 23, 23]` at both opposing levels. |
+| Trainer. Both have zero IVs. | `[41, 23, 21, 17, 17]`. |
+| Read the newly stored IVs in the two mixed cases. | They match Ninjask in both. |
+
+## Shedinja inherits the opponent’s held item
+
+**Cause.** [Party addition](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/move_mon.asm#L96-L104) copies the enemy item whenever battle mode is nonzero. [Shedinja’s inheritance loop](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L764-L788) starts at the moves, leaving that item in place.
+
+**Possible correction.** Clear the new member’s item. Ninjask keeps Nincada’s item.
+
+**Evidence.** [CSE’s Gen3 variant](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ccafc12b91f91edcbb6d7d54c3b5a9b294d7fa72), [Shedinja](https://wiki.pokemonwiki.com/wiki/ヌケニン) 723016 and [Emerald’s creation routine](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/evolution_scene.c#L548-L587). Nincada reaches 20 with space in the party. [Issue 38](https://github.com/fellowship-of-the-roms/CrystalShireEngine/issues/38) concerned a missing Shedinja. Its [fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/6c11926ac98857fa014985eae3b3d9be0b6476ea) passes all eight combinations of accepting and declining Ninjask’s three moves. For the Sentret check, use a [level 2 Route 29 encounter](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/wild/johto_grass.asm#L1237-L1252) with its [possible Berry](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/pokemon/base_stats/johto/sentret.asm#L10). A level 19 Nincada with Scratch, Harden, Leech Life and Sand Attack needs one point of experience. Use Scratch, replace Harden with Double Team and decline the other two moves.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Wild Sentret holds a Berry. | `NO_ITEM` | `BERRY` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::wild_sentret_carrying_berry --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Trainer Magikarp holds Spell Tag. | `NO_ITEM` | `SPELL_TAG` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::trainer_target_with_spell_tag --> <!-- observed SPELL_TAG, expected NO_ITEM --> |
+| Gen3. Trainer Magikarp holds Berry. | `NO_ITEM` | `BERRY` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::trainer_target_with_berry --> <!-- observed BERRY, expected NO_ITEM --> |
+| Gen3. Wild Magikarp holds Spell Tag. | `NO_ITEM` | `SPELL_TAG` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::wild_target_with_spell_tag --> <!-- observed SPELL_TAG, expected NO_ITEM --> |
+| Gen3. Wild Magikarp holds Berry. | `NO_ITEM` | `BERRY` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::wild_target_with_berry --> <!-- observed BERRY, expected NO_ITEM --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove Sentret’s Berry. | Shedinja holds nothing. |
+| Leave either Magikarp empty-handed. | Shedinja holds nothing. |
+| Check Ninjask after replacing or keeping its moves. | Ninjask keeps its Big Pearl. |
+
+## Shedinja inherits Ninjask’s status
+
+**Cause.** [The copy](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L764-L788) starts at the moves but copies as many bytes as the offset of the level from the start of the record. The extra byte after the level is [the status](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/constants/pokemon_data_constants.asm#L80-L117).
+
+**Possible correction.** Copy through the level and clear the new member’s status. Leave the original status on Ninjask.
+
+**Evidence.** [CSE’s Gen3 variant](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ccafc12b91f91edcbb6d7d54c3b5a9b294d7fa72), [Shedinja](https://wiki.pokemonwiki.com/wiki/ヌケニン) 723016 and [Emerald’s creation routine](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/evolution_scene.c#L548-L587). Nincada reaches 20 with space in the party. [Issue 38](https://github.com/fellowship-of-the-roms/CrystalShireEngine/issues/38) concerned a missing Shedinja. Its [fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/6c11926ac98857fa014985eae3b3d9be0b6476ea) passes all eight combinations of accepting and declining Ninjask’s three moves.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Trainer battle. Nincada has poison. | `Healthy` | `Poison` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::trainer_nincada_with_poison --> <!-- observed Poison, expected Healthy --> |
+| Gen3. Trainer battle. Nincada has burn. | `Healthy` | `Burn` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::trainer_nincada_with_burn --> <!-- observed Burn, expected Healthy --> |
+| Gen3. Wild battle. Nincada has poison. | `Healthy` | `Poison` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::wild_nincada_with_poison --> <!-- observed Poison, expected Healthy --> |
+| Gen3. Wild battle. Nincada has burn. | `Healthy` | `Burn` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::wild_nincada_with_burn --> <!-- observed Burn, expected Healthy --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove Nincada’s status in either battle. | Shedinja is healthy. |
+| Read Ninjask’s status instead. | Ninjask retains the burn or poison. |
+
+## Shedinja’s capture record
+
+**Cause.** [Shedinja’s data copy](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/evolve.asm#L764-L788) ends with a call to the [gift routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/caught_data.asm#L205-L219). It writes level zero and landmark 126. The Great Ball code survives.
+
+**Rule to confirm.** Confirm whether CSE intends the gift marker. The code comment mentions setting caught data. The Gen3 design specifies no custom met location, so the check keeps the recorded ball, level and location from Nincada.
+
+**Evidence.** [CSE’s Gen3 variant](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ccafc12b91f91edcbb6d7d54c3b5a9b294d7fa72), [Shedinja](https://wiki.pokemonwiki.com/wiki/ヌケニン) 723016 and [Emerald’s creation routine](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/evolution_scene.c#L548-L587). Nincada reaches 20 with space in the party. [Issue 38](https://github.com/fellowship-of-the-roms/CrystalShireEngine/issues/38) concerned a missing Shedinja. Its [fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/6c11926ac98857fa014985eae3b3d9be0b6476ea) passes all eight combinations of accepting and declining Ninjask’s three moves. The input is a Great Ball, level 7 and landmark 2. The three bytes below are in CSE order.
+
+**Local experiment.** A separate Gen3 build skipped the gift rewrite, cleared the new member’s item and status, initialized its HP and recalculated stats after copying through the level. It also used equality for the period and Everstone comparisons and split Wurmple at 5. All 836 evolution checks passed. The report uses the unmodified build.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Trainer battle. Read Shedinja’s capture bytes. | `[3, 7, 2]` | `[3, 0, 126]` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::origin_after_trainer --> <!-- observed [3, 0, 126], expected [3, 7, 2] --> |
+| Gen3. Wild battle. Read Shedinja’s capture bytes. | `[3, 7, 2]` | `[3, 0, 126]` | [Gen3 a7d64730][game-a7d64730] <!-- test evolution::shedinja::origin_after_wild --> <!-- observed [3, 0, 126], expected [3, 7, 2] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use the gift values in Nincada’s record. | The recorded values stay `[3, 0, 126]`. |
+| Read Ninjask in both original cases. | The original values stay `[3, 7, 2]`. |
 
 ## Repeat the checks
 

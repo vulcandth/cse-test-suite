@@ -65,6 +65,7 @@ pub struct Mon {
     pub(crate) ot_id: u16,
     pub(crate) caught_location: u8,
     pub(crate) caught_ball: Item,
+    pub(crate) caught_level: u8,
     pp: Vec<(Move, u8)>,
     pp_ups: Vec<(Move, u8)>,
 }
@@ -92,6 +93,7 @@ pub fn mon(species: Species, moves: impl Into<Vec<Move>>) -> Mon {
         ot_id: 0,
         caught_location: 0,
         caught_ball: item::NO_ITEM,
+        caught_level: 0,
         pp: vec![],
         pp_ups: vec![],
     }
@@ -123,7 +125,8 @@ impl Mon {
         item: Item,
         nature: Nature,
         status: Status,
-        /// Use 1 for the usual form. The game uses the low five bits.
+        /// The low five bits of the second Gen3 personality byte. Zero is
+        /// the uninitialized form of an ordinary species. Unown starts at 1.
         form: u8,
         female: bool,
         /// Core derives HP from the low bits of Attack, Defense, Speed and Special.
@@ -142,6 +145,8 @@ impl Mon {
         caught_location: u8,
         /// The ball recorded for this member on Gen3.
         caught_ball: Item,
+        /// The level recorded at capture.
+        caught_level: u8,
     }
 
     /// Set the number of experience points necessary for the next level.
@@ -210,7 +215,10 @@ impl Mon {
             ensure!(self.level < 100, "level 100 has no next level");
             ensure!(points > 0, "xp_to_next must be positive");
         }
-        ensure!((1..=31).contains(&self.form), "form must be 1..=31");
+        ensure!(
+            self.form <= 31 && (self.form != 0 || self.species != crate::species::UNOWN),
+            "invalid five-bit form"
+        );
         ensure!(
             self.hp != Some(0) || self.status == Status::Healthy,
             "a fainted member cannot have a status condition"

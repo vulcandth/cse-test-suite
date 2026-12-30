@@ -25,8 +25,27 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
     emu.set("wMapGroup", 24)?;
     emu.set("wMapNumber", 4)?;
     emu.set("wTimeOfDay", options.time as u8)?;
+    ensure!(
+        options.money <= 999_999 && options.mom.0 <= 999_999,
+        "invalid money"
+    );
+    ensure!(options.mom.1 <= 4, "invalid savings rate");
+    emu.write("wMoney", &options.money.to_be_bytes()[1..])?;
+    emu.write("wMomsMoney", &options.mom.0.to_be_bytes()[1..])?;
+    emu.set("wMomSavingMoney", options.mom.1)?;
+    if options.goldenrod {
+        emu.set("wStatusFlags2", emu.byte("wStatusFlags2")? | (1 << 6))?;
+    }
     emu.set("wBattleType", options.kind as u8)?;
     if !options.wild {
+        if options.reward != 0 {
+            emu.set("wEnemyTrainerBaseReward", options.reward)?;
+            emu.set(
+                "wCurPartyLevel",
+                options.teams[1].0.last().context("empty team")?.level,
+            )?;
+            emu.call("ComputeTrainerReward")?;
+        }
         emu.set("wOtherTrainerID", 1)?;
         emu.set("wOtherTrainerClass", 1)?;
         emu.set("wTrainerClass", 1)?;
@@ -55,6 +74,8 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
         emu.write("wWildMonPP", &emu.read::<4>("wEnemyMonPP")?)?;
     }
     emu.call("InitBattleMon")?;
+    // The lead skips SendOutPlayerMon, which normally makes this check.
+    emu.call("CheckAmuletCoin")?;
     emu.call("ResetEnemyStatLevels")?;
     emu.call("ResetPlayerStatLevels")?;
     emu.call("NewEnemyMonStatus")?;
@@ -168,6 +189,13 @@ fn member(emu: &mut Emulator, prefix: &str, mon: &Mon) -> Result<u8> {
         "Core uses a seven-bit landmark"
     );
     emu.set(&field("CaughtLocation"), mon.caught_location)?;
+    if mon.caught_level != 0 {
+        ensure!(
+            mon.caught_level <= mon.level && (emu.gen3 || mon.caught_level < 64),
+            "invalid met level"
+        );
+        emu.set(&field("CaughtLevel"), mon.caught_level)?;
+    }
     if mon.caught_ball != crate::item::NO_ITEM {
         ensure!(emu.gen3, "Core does not store a caught ball");
         let index = mon

@@ -5,7 +5,10 @@ use anyhow::{Context, Result, bail, ensure};
 use vibe_emu_core::{debug::Register, gameboy::Breakpoint};
 
 mod actions;
+mod after;
 pub(crate) use actions::selection;
+pub(crate) use after::finish;
+pub use after::{AfterBattle, Evolution};
 mod choices;
 mod hits;
 
@@ -399,26 +402,7 @@ pub(crate) fn execute(
                 emu.skip_display_call();
             }
             "StdBattleTextbox" | "BattleTextbox" | "PrintText" => {
-                let bank = if name == "StdBattleTextbox" {
-                    emu.rom.symbol("BattleText")?.bank
-                } else {
-                    emu.byte("hROMBank")?.into()
-                };
-                let address = u16::from_be_bytes([cpu.h, cpu.l]);
-                let text = emu.rom.nearest(bank, address);
-                if text == "LearnedMoveText" {
-                    learned_moves.push((
-                        emu.byte("wCurPartyMon")? + 1,
-                        emu.move_from_id(emu.byte("wPutativeTMHMMove")?)?,
-                    ));
-                }
-                messages.record(text.to_string());
-                let used = emu.rom.symbol("UsedMoveText")?;
-                if name == "BattleTextbox" && used.bank == bank && used.address == address {
-                    emu.used_move_text()?;
-                } else {
-                    emu.skip_display_call();
-                }
+                record_text(emu, name, &mut messages, &mut learned_moves)?;
             }
             "GetMovePriority" => {
                 // CompareMovePriority asks for the player first, then the
@@ -508,21 +492,7 @@ pub(crate) fn execute(
                 emu.gb.step();
             }
             "StaticMenuJoypad" => {
-                let origin = emu.rom.nearest(
-                    emu.byte("hROMBank")?.into(),
-                    emu.return_address().saturating_sub(1),
-                );
-                ensure!(
-                    origin == "ForgetMove.loop",
-                    "unexpected selection from {origin}"
-                );
-                if let Some(slot) = choices.forget_slot(emu)? {
-                    emu.set("wMenuCursorY", slot)?;
-                    emu.reg(Register::AF, 0x0100); // A
-                } else {
-                    emu.reg(Register::AF, 0x0200); // B
-                }
-                emu.skip_display_call();
+                select_forget(emu, &mut choices)?;
             }
             "PlaceYesNoBox" => {
                 let yes = if asking_switch {
@@ -543,9 +513,7 @@ pub(crate) fn execute(
                         _ => bail!("unexpected yes/no prompt from {caller}"),
                     }
                 };
-                emu.set("wMenuCursorY", if yes { 1 } else { 2 })?;
-                emu.reg(Register::AF, if yes { 0x80 } else { 0x10 });
-                emu.skip_display_call();
+                answer(emu, yes)?;
             }
             "PickSwitchMonInBattle" => {
                 let slot = offer_slot.take().context("no choice for free switch")?;
@@ -603,4 +571,61 @@ pub(crate) fn execute(
         after_first: after_first.unwrap_or(before_residual),
         before_residual,
     })
+}
+
+fn record_text(
+    emu: &mut Emulator,
+    name: &str,
+    messages: &mut Messages,
+    learned_moves: &mut Vec<(u8, Move)>,
+) -> Result<()> {
+    let cpu = emu.gb.inspect().cpu();
+    let bank = if name == "StdBattleTextbox" {
+        emu.rom.symbol("BattleText")?.bank
+    } else {
+        emu.byte("hROMBank")?.into()
+    };
+    let address = u16::from_be_bytes([cpu.h, cpu.l]);
+    let text = emu.rom.nearest(bank, address);
+    if text == "LearnedMoveText" {
+        learned_moves.push((
+            emu.byte("wCurPartyMon")? + 1,
+            emu.move_from_id(emu.byte("wPutativeTMHMMove")?)?,
+        ));
+    }
+    messages.record(text.to_string());
+    let used = emu.rom.symbol("UsedMoveText")?;
+    if name == "BattleTextbox" && used.bank == bank && used.address == address {
+        emu.used_move_text()?;
+    } else {
+        emu.skip_display_call();
+    }
+
+    Ok(())
+}
+fn select_forget(emu: &mut Emulator, choices: &mut Choices) -> Result<()> {
+    let origin = emu.rom.nearest(
+        emu.byte("hROMBank")?.into(),
+        emu.return_address().saturating_sub(1),
+    );
+    ensure!(
+        origin == "ForgetMove.loop",
+        "unexpected selection from {origin}"
+    );
+    if let Some(slot) = choices.forget_slot(emu)? {
+        emu.set("wMenuCursorY", slot)?;
+        emu.reg(Register::AF, 0x0100); // A
+    } else {
+        emu.reg(Register::AF, 0x0200); // B
+    }
+    emu.skip_display_call();
+
+    Ok(())
+}
+fn answer(emu: &mut Emulator, yes: bool) -> Result<()> {
+    emu.set("wMenuCursorY", if yes { 1 } else { 2 })?;
+    emu.reg(Register::AF, if yes { 0x80 } else { 0x10 });
+    emu.skip_display_call();
+
+    Ok(())
 }
