@@ -272,17 +272,30 @@ both_sides!(
     loss(mon(CUBONE, [SPLASH]), SPLASH, 255, 12),
     ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
 );
-both_sides!(
-    thick_club_boosts_cubones_attack,
-    loss(
-        mon(CUBONE, [SPLASH]).item(item::THICK_CLUB),
-        SPLASH,
-        255,
-        23
-    ),
-    ignore_both = "Core omits Thick Club. Gen3 also misreads Attack. See docs/regressions.md."
-);
-
+core_only! {
+    both_sides!(
+        thick_club_does_not_raise_confusion_damage,
+        loss(
+            mon(CUBONE, [SPLASH]).item(item::THICK_CLUB),
+            SPLASH,
+            255,
+            12
+        )
+    );
+}
+gen3_only! {
+    both_sides!(
+        thick_club_boosts_cubones_attack,
+        loss(
+            mon(CUBONE, [SPLASH]).item(item::THICK_CLUB),
+            SPLASH,
+            255,
+            23
+        ),
+        ignore_both =
+            "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    );
+}
 fn barrier(side: Side, setup: Move, roll: u8, damage: u16) -> Result<()> {
     let b = battle(
         side,

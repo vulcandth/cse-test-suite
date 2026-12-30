@@ -43,5 +43,11 @@ jobs:
       - name: Build pinned CSE
         run: JOBS=$(nproc) bash scripts/build-rom.sh ${{ matrix.profile }}
       - run: cargo ${{ matrix.profile }}
-      - name: Recheck documented discrepancies
-        run: python3 scripts/check-regressions.py ${{ matrix.profile }}
+      - name: Recheck Gen3 discrepancies
+        if: matrix.profile == 'gen3'
+        run: python3 scripts/check-regressions.py gen3
+      - name: Compare Core discrepancies with original Crystal
+        if: matrix.profile == 'core'
+        run: |
+          JOBS=$(nproc) bash scripts/build-rom.sh crystal
+          python3 scripts/check-regressions.py core --crystal

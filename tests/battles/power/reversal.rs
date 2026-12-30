@@ -1,4 +1,5 @@
 //! docs/sources.md#flail-and-reversal
+// Crystal quarters both operands above 255 max HP. Gen3 keeps the full divisor.
 use super::check;
 use crate::support::sides::both_sides;
 
@@ -29,18 +30,28 @@ both_sides!(power_100_at_34_of_325_hp, check(0xb3, 34, 325, 100));
 both_sides!(power_100_at_67_of_325_hp, check(0xb3, 67, 325, 100));
 both_sides!(power_80_at_68_of_325_hp, check(0xb3, 68, 325, 80));
 both_sides!(power_80_at_114_of_325_hp, check(0xb3, 114, 325, 80));
-both_sides!(
-    power_80_at_115_of_325_hp,
-    check(0xb3, 115, 325, 80),
-    ignore_both = "Power changes one HP early. See docs/regressions.md."
-);
+core_only! {
+    both_sides!(power_40_at_115_of_325_hp, check(0xb3, 115, 325, 40));
+}
+gen3_only! {
+    both_sides!(
+        power_80_at_115_of_325_hp,
+        check(0xb3, 115, 325, 80),
+        ignore_both = "Power changes one HP early. See docs/regressions.md."
+    );
+}
 both_sides!(power_40_at_116_of_325_hp, check(0xb3, 116, 325, 40));
 both_sides!(power_40_at_222_of_325_hp, check(0xb3, 222, 325, 40));
-both_sides!(
-    power_40_at_223_of_325_hp,
-    check(0xb3, 223, 325, 40),
-    ignore_both = "Power changes one HP early. See docs/regressions.md."
-);
+core_only! {
+    both_sides!(power_20_at_223_of_325_hp, check(0xb3, 223, 325, 20));
+}
+gen3_only! {
+    both_sides!(
+        power_40_at_223_of_325_hp,
+        check(0xb3, 223, 325, 40),
+        ignore_both = "Power changes one HP early. See docs/regressions.md."
+    );
+}
 both_sides!(power_20_at_224_of_325_hp, check(0xb3, 224, 325, 20));
 both_sides!(power_200_at_21_of_522_hp, check(0xb3, 21, 522, 200));
 both_sides!(power_150_at_22_of_522_hp, check(0xb3, 22, 522, 150));
@@ -51,11 +62,16 @@ both_sides!(power_80_at_109_of_522_hp, check(0xb3, 109, 522, 80));
 both_sides!(power_80_at_184_of_522_hp, check(0xb3, 184, 522, 80));
 both_sides!(power_40_at_185_of_522_hp, check(0xb3, 185, 522, 40));
 both_sides!(power_40_at_357_of_522_hp, check(0xb3, 357, 522, 40));
-both_sides!(
-    power_40_at_358_of_522_hp,
-    check(0xb3, 358, 522, 40),
-    ignore_both = "Power changes one HP early. See docs/regressions.md."
-);
+core_only! {
+    both_sides!(power_20_at_358_of_522_hp, check(0xb3, 358, 522, 20));
+}
+gen3_only! {
+    both_sides!(
+        power_40_at_358_of_522_hp,
+        check(0xb3, 358, 522, 40),
+        ignore_both = "Power changes one HP early. See docs/regressions.md."
+    );
+}
 both_sides!(power_20_at_359_of_522_hp, check(0xb3, 359, 522, 20));
 both_sides!(power_40_at_115_of_324_hp, check(0xb3, 115, 324, 40));
 both_sides!(power_20_at_223_of_324_hp, check(0xb3, 223, 324, 20));

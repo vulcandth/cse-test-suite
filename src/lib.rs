@@ -4,6 +4,7 @@
 pub use anyhow::Result;
 mod bag;
 mod battle;
+mod crystal;
 pub use bag::{ItemUse, use_item};
 pub mod dex;
 mod emulator;

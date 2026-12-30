@@ -1,0 +1,54 @@
+# Exact passing Core cases to run on Crystal. ::* expands to both sides.
+# The original report's high-HP inputs and one-HP controls.
+power::flail::power_80_at_114_of_325_hp::*
+power::flail::power_40_at_115_of_325_hp::*
+power::flail::power_40_at_116_of_325_hp::*
+power::flail::power_40_at_222_of_325_hp::*
+power::flail::power_20_at_223_of_325_hp::*
+power::flail::power_20_at_224_of_325_hp::*
+power::flail::power_40_at_357_of_522_hp::*
+power::flail::power_20_at_358_of_522_hp::*
+power::flail::power_20_at_359_of_522_hp::*
+power::reversal::power_80_at_114_of_325_hp::*
+power::reversal::power_40_at_115_of_325_hp::*
+power::reversal::power_40_at_116_of_325_hp::*
+power::reversal::power_40_at_222_of_325_hp::*
+power::reversal::power_20_at_223_of_325_hp::*
+power::reversal::power_20_at_224_of_325_hp::*
+power::reversal::power_40_at_357_of_522_hp::*
+power::reversal::power_20_at_358_of_522_hp::*
+power::reversal::power_20_at_359_of_522_hp::*
+
+# Wild escape boundaries and original discrepancy inputs.
+wild::speed::the_first_attempt_succeeds_below_the_threshold
+wild::speed::the_first_attempt_fails_at_the_threshold
+wild::speed::one_failure_increases_the_threshold_by_thirty
+wild::speed::one_failure_is_insufficient_at_the_second_threshold
+wild::speed::two_failures_increase_the_threshold_by_sixty
+wild::speed::two_failures_are_insufficient_at_the_third_threshold
+wild::speed::roll_72_fails_on_attempt_1
+wild::speed::roll_102_fails_on_attempt_2
+wild::speed::roll_132_fails_on_attempt_3
+
+# Full paralysis and exact confusion damage.
+rng::full_paralysis_on_roll_62::*
+rng::paralyzed_user_can_act_on_roll_63::*
+rng::paralyzed_user_can_act_on_roll_64::*
+status::self_damage::thick_club_does_not_raise_confusion_damage::*
+status::self_damage::cubone_without_a_club::*
+status::self_damage::cubone_with_a_club_on_128::*
+
+# Same interactions as the open Core groups with one condition changed.
+hazards::grounded::grounded_member_loses_an_eighth::player
+hazards::grounded::grounded_member_takes_no_damage_on_a_clear_field::opponent
+switches::pursuit::baton_pass_does_not_double_damage::opponent
+switches::pursuit::slow_pursuit_uses_normal_power_without_a_switch::player
+items::metal_powder::tackle_without_metal_powder::*
+items::metal_powder::water_gun_without_metal_powder::*
+items::metal_powder::transformed_defense_without_powder::*
+damage::chance::karate_chop_first_ordinary::*
+damage::chance::slash_first_ordinary::*
+accuracy::avoidance::no_growl_during_fly::*
+accuracy::avoidance::no_foresight_during_dig::*
+accuracy::hidden::fly_avoids_tackle::*
+accuracy::hidden::dig_avoids_tackle::*

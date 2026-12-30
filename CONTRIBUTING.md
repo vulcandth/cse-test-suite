@@ -12,6 +12,12 @@ Start with a single observable interaction and a control. Use the applicable [pi
 
 Map each new test or group to evidence in [docs/sources.md](docs/sources.md). Explain conflicting sources and your choice. Cite the specific rule and keep a link to the CSE revision. An existing PC test helps design the setup. Its expected value may use a different generation or a Polished Crystal option.
 
+## Before recording a Core discrepancy
+
+Repeat the exact interaction and a one-condition control on [original Crystal](README.md#compare-core-with-original-crystal). Verify the fixture inputs, turn order, random draw and the point where the result is read. Check the CSE change history against the original routine. Distinguish a new discrepancy, an incomplete CSE fix, an inherited game bug and an incorrect expectation. Correct faulty tests. Preserve intended assertions for game bugs.
+
+Add a `**Crystal.**` paragraph to each Core group in [the report](docs/regressions.md). Record the evidence and end that line with `<!-- crystal passes -->` when Crystal meets the expectation, or `<!-- crystal matches -->` when it reproduces the exact failure. Separate groups with different outcomes. Add the matching controls to [the replay list](scripts/crystal-controls.txt). If an interaction has no retail equivalent, document why and check the closest meaningful control. Never substitute a non-comparable fixture.
+
 ## Where a case belongs
 
 * Put common rules under `tests/battles/` and register the module in `tests/battles/main.rs`. Wrap a branch-specific case in a core_only! or gen3_only! block next to its shared controls.

@@ -14,11 +14,16 @@ fn paralysis(side: Side, roll: u8, stage: i8) -> Result<()> {
     Ok(())
 }
 both_sides!(full_paralysis_on_roll_62, paralysis(62, 0));
-both_sides!(
-    full_paralysis_on_roll_63,
-    paralysis(63, 0),
-    ignore_both = "The full paralysis check accepts 63 of 256 bytes. See docs/regressions.md."
-);
+core_only! {
+    both_sides!(paralyzed_user_can_act_on_roll_63, paralysis(63, 2));
+}
+gen3_only! {
+    both_sides!(
+        full_paralysis_on_roll_63,
+        paralysis(63, 0),
+        ignore_both = "Gen3 retains the 63/256 Crystal threshold. See docs/regressions.md."
+    );
+}
 both_sides!(paralyzed_user_can_act_on_roll_64, paralysis(64, 2));
 
 fn critical(side: Side, roll: u8, expected: bool) -> Result<()> {

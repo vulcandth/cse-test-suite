@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**105 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 494 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**86 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 494 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 3,995 of 4,100 checks. Gen3 passed 4,071 of 4,565 checks.
-The tables below give the 599 failures in 55 groups.
+Core passed 4,017 of 4,103 checks. Gen3 passed 4,071 of 4,565 checks.
+The tables below give the 580 failures in 54 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/a0b7323/docs/regressions.md) recorded 103 failures on Core and 332 on Gen3.
-Those checks still fail on the same revisions. The other 164 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/b7484ab/docs/regressions.md) recorded 105 failures on Core and 494 on Gen3.
+The [Core comparison](sources.md#original-crystal-comparison) corrected 19 expectations. The other 86 Core and 494 Gen3 discrepancies still reproduce.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -15,10 +15,11 @@ The failure tables give results from unmodified CSE builds.
 Each row shows one failed check. **Expected** gives the rule from the [source index](sources.md).
 **Actual** gives the measured result. **Game commit** links to the exact source for that observation.
 The control tables show only tests that passed.
+Each Core group also records a [comparison with original Crystal](sources.md#original-crystal-comparison).
 
 | Test group | Failed checks | Difference on the reference game |
 | --- | ---: | --- |
-| [Flail and Reversal with more than 255 HP](#flail-and-reversal-with-more-than-255-hp) | 24 | Both moves change to a lower power one HP early at three limits. |
+| [Flail and Reversal with more than 255 HP](#flail-and-reversal-with-more-than-255-hp) | 12 | Gen3 changes to a lower power one HP early at three limits. |
 | [Link and Battle Tower opponent data](#link-and-battle-tower-opponent-data) | 2 | Gen3 reads the opponent's caught location as its level and shifts the following fields. |
 | [Stockpile PP and the power of Dive and Leaf Blade](#stockpile-pp-and-the-power-of-dive-and-leaf-blade) | 7 | Gen3 uses later values for all three moves. |
 | [Bounce attacks on the first turn](#bounce-attacks-on-the-first-turn) | 3 | Gen3 deals damage during the turn that should only charge Bounce. |
@@ -36,7 +37,7 @@ The control tables show only tests that passed.
 | [PP restoration on the active Pokémon](#pp-restoration-on-the-active-pokémon) | 19 | Gen3 copies PP over the active Pokémon’s IV and personality bytes. |
 | [Guard Spec. after switching and on turn six](#guard-spec-after-switching-and-on-turn-six) | 2 | Gen3 ties Guard Spec. to its user with no five-turn limit. |
 | [X Accuracy in Gen3](#x-accuracy-in-gen3) | 2 | Gen3 bypasses accuracy checks instead of raising accuracy by one stage. |
-| [Escape attempts against a faster opponent](#escape-attempts-against-a-faster-opponent) | 7 | Both builds use a lower threshold. Gen3 resets the attempt count on Fight. |
+| [Escape attempts against a faster opponent](#escape-attempts-against-a-faster-opponent) | 4 | Gen3 uses a lower threshold and resets the attempt count on Fight. |
 | [Roaming Pokémon with sleep or freeze](#roaming-pokémon-with-sleep-or-freeze) | 2 | Sleep and freeze stop a roaming Raikou from fleeing on Gen3. |
 | [Roar and Whirlwind against a higher level](#roar-and-whirlwind-against-a-higher-level) | 4 | Gen3 uses the Core draw for the level check. |
 | [Player Teleport below the wild level](#player-teleport-below-the-wild-level) | 1 | A lower-level player can fail to Teleport on Gen3. |
@@ -51,7 +52,7 @@ The control tables show only tests that passed.
 | [Attainable damage rolls on Gen3](#attainable-damage-rolls-on-gen3) | 4 | Gen3 produces 21 distinct losses where the generation formula gives 16. |
 | [Missing priority entries on Gen3](#missing-priority-entries-on-gen3) | 12 | Fake Out, Magic Coat, Revenge and Focus Punch return ordinary priority. |
 | [Snatch against Protect on Gen3](#snatch-against-protect-on-gen3) | 2 | Snatch ties Protect instead of preceding it. |
-| [Full paralysis on byte 63](#full-paralysis-on-byte-63) | 4 | The paralyzed user can move on the last byte in the first quarter. |
+| [Full paralysis on byte 63](#full-paralysis-on-byte-63) | 2 | Gen3 allows the user to move on byte 63. |
 | [Combined accuracy and evasion stages on Gen3](#combined-accuracy-and-evasion-stages-on-gen3) | 32 | Gen3 multiplies the two ranks independently and misses at equal ranks. |
 | [Foresight and lowered ranks on Gen3](#foresight-and-lowered-ranks-on-gen3) | 4 | Foresight cancels a user accuracy drop and retains a target evasion drop. |
 | [Lock-On and hidden targets](#lock-on-and-hidden-targets) | 48 | Growl, String Shot and Foresight fail even after taking aim. |
@@ -70,7 +71,6 @@ The control tables show only tests that passed.
 | [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 2 | A healthy Gen3 target becomes poisoned. |
 | [Fake Out on the first turn](#fake-out-on-the-first-turn) | 4 | The Gen3 target can act after a successful Fake Out. |
 | [Move flinches during sleep on Gen3](#move-flinches-during-sleep-on-gen3) | 6 | Headbutt cannot interrupt waking, Snore or Sleep Talk. |
-| [Thick Club during confusion on Core](#thick-club-during-confusion-on-core) | 2 | Cubone takes the same self-damage with and without Thick Club. |
 | [Gen3 confusion damage reads the wrong Attack](#gen3-confusion-damage-reads-the-wrong-attack) | 82 | Most self-hits deal 2 HP. A +6 boost gives different results on each side. |
 | [Focus Band and confusion on Gen3](#focus-band-and-confusion-on-gen3) | 2 | A lethal self-hit bypasses Focus Band. |
 
@@ -80,9 +80,9 @@ The control tables show only tests that passed.
 The divisor loses its low two bits. The effective maximum is 324 for 325 HP and 520 for 522 HP.
 At 115 of 325 HP, the quotient changes from 16 to 17 because the division uses 1,380 divided by 81.
 
-**Possible correction.** Retain the full maximum HP as the divisor and discard the fraction after division.
+**Possible correction.** On Gen3 retain the full maximum HP as the divisor and discard the fraction after division.
 
-**Rule to confirm.** Check whether Core should retain the inherited rounding behavior. The [earlier optimization](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/067d05eb11438415acc4df30950c0450a746f048) does not specify a different power rule.
+Core matches [original Crystal](sources.md#original-crystal-comparison) at all three boundaries. Gen3 uses the Generation III full-precision rule.
 
 The [Flail](../tests/battles/power/flail.rs) and [Reversal](../tests/battles/power/reversal.rs) tests read the power in register D at entry to `BattleCommand_DamageCalc`.
 [きしかいせい](https://wiki.pokemonwiki.com/wiki/きしかいせい), revision 685835, gives the [power ranges](sources.md#flail-and-reversal).
@@ -91,18 +91,6 @@ Multiply current HP by 48 and divide by maximum HP. Discard the fraction.
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Player. Reversal at 115 of 325 HP. | Power 80. | Power 40. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::reversal::power_80_at_115_of_325_hp::player --> <!-- observed 40, expected 80 --> |
-| Opponent. Reversal at 115 of 325 HP. | Power 80. | Power 40. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::reversal::power_80_at_115_of_325_hp::opponent --> <!-- observed 40, expected 80 --> |
-| Player. Reversal at 223 of 325 HP. | Power 40. | Power 20. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::reversal::power_40_at_223_of_325_hp::player --> <!-- observed 20, expected 40 --> |
-| Opponent. Reversal at 223 of 325 HP. | Power 40. | Power 20. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::reversal::power_40_at_223_of_325_hp::opponent --> <!-- observed 20, expected 40 --> |
-| Player. Reversal at 358 of 522 HP. | Power 40. | Power 20. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::reversal::power_40_at_358_of_522_hp::player --> <!-- observed 20, expected 40 --> |
-| Opponent. Reversal at 358 of 522 HP. | Power 40. | Power 20. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::reversal::power_40_at_358_of_522_hp::opponent --> <!-- observed 20, expected 40 --> |
-| Player. Flail at 115 of 325 HP. | Power 80. | Power 40. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::flail::power_80_at_115_of_325_hp::player --> <!-- observed 40, expected 80 --> |
-| Opponent. Flail at 115 of 325 HP. | Power 80. | Power 40. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::flail::power_80_at_115_of_325_hp::opponent --> <!-- observed 40, expected 80 --> |
-| Player. Flail at 223 of 325 HP. | Power 40. | Power 20. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::flail::power_40_at_223_of_325_hp::player --> <!-- observed 20, expected 40 --> |
-| Opponent. Flail at 223 of 325 HP. | Power 40. | Power 20. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::flail::power_40_at_223_of_325_hp::opponent --> <!-- observed 20, expected 40 --> |
-| Player. Flail at 358 of 522 HP. | Power 40. | Power 20. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::flail::power_40_at_358_of_522_hp::player --> <!-- observed 20, expected 40 --> |
-| Opponent. Flail at 358 of 522 HP. | Power 40. | Power 20. | [Core 5a45cbe7][game-5a45cbe7] <!-- test power::flail::power_40_at_358_of_522_hp::opponent --> <!-- observed 20, expected 40 --> |
 | Player. Reversal at 115 of 325 HP. | Power 80. | Power 40. | [Gen3 a7d64730][game-a7d64730] <!-- test power::reversal::power_80_at_115_of_325_hp::player --> <!-- observed 40, expected 80 --> |
 | Opponent. Reversal at 115 of 325 HP. | Power 80. | Power 40. | [Gen3 a7d64730][game-a7d64730] <!-- test power::reversal::power_80_at_115_of_325_hp::opponent --> <!-- observed 40, expected 80 --> |
 | Player. Reversal at 223 of 325 HP. | Power 40. | Power 20. | [Gen3 a7d64730][game-a7d64730] <!-- test power::reversal::power_40_at_223_of_325_hp::player --> <!-- observed 20, expected 40 --> |
@@ -260,6 +248,8 @@ The [move index](move-sources.md) cites Feather Dance (710147), Metal Sound (739
 
 **Cause.** The [Core trainer switch routines](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/ai/items.asm#L646-L688) and [Gen3 trainer switch routines](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/ai/items.asm#L646-L685) load the replacement and reset the participants. Neither calls SpikesDamage. The [Core replacement paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L2311-L2335) and [Gen3 replacement paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L2342-L2366) do call it after a faint.
 
+**Crystal.** Inherited. The [original trainer switch](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/ai/items.asm#L649-L727) also leaves the grounded opponent at full HP. The matching player switch and a Baton Pass recipient both lose an eighth. Retain the symmetric entry rule. Neither game skips damage on every entry path. <!-- crystal matches -->
+
 **Possible correction.** Check Spikes once after the voluntary trainer switch. Keep the separate checks for a faint and a link switch so a new member is never hit twice.
 
 In [the entry tests](../tests/battles/hazards/grounded.rs), Forretress lays a single layer. The opponent recalls Mew and sends in Eevee. One eighth of 130 HP rounds down to 16. [Sources](sources.md#switches-and-entry-hazards).
@@ -300,6 +290,8 @@ Use [Baton Pass](../tests/battles/hazards/grounded.rs) to avoid the separate tra
 ## Pursuit after Baton Pass
 
 **Cause.** The [Core send-out paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L3065-L3076) and [Gen3 send-out paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L3100-L3111) mark the enemy as switching, including on Baton Pass. The [Core damage routines](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/move_effects/pursuit.asm#L1-L23) and [Gen3 damage routines](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/pursuit.asm#L1-L23) double damage whenever this flag is set.
+
+**Crystal.** Inherited. The [original trainer send-out](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L3150-L3174) also leaves the [switch flag](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/move_effects/pursuit.asm#L1-L23) set. The slower player dealt 48 HP to the incoming Eevee. Reverse the sides and the same attack dealt 24. Baton Pass is outside the voluntary switch bonus. <!-- crystal matches -->
 
 **Possible correction.** Distinguish a retreat that Pursuit can interrupt from Baton Pass. The later attack on the incoming member should use normal power.
 
@@ -498,15 +490,12 @@ Use [X Accuracy](../tests/battles/bag/x_accuracy.rs) before Sing against Snorlax
 
 **Cause.** The escape loops in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L3592-L3764) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L3643-L3815) increment the count but add 30 only for previous failures. They also accept equality. [Fight on Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L4820-L4826) clears the counter.
 
-**Rule to confirm.** Check the first attempt, the inclusive comparison and the reset against cartridges. The Japanese article counts the current attempt, uses strict inequality and retains the count after a move from Generation III. The PC suite follows the Crystal routine. Keep the article’s rule pending a direct test.
+**Possible correction.** Use the Generation III Speed formula on Gen3, include the current attempt, reject equality and preserve previous failures after Fight. The original Crystal replay supports the existing Core behavior.
 
 In [the Speed checks](../tests/battles/wild/speed.rs), Snorlax has 50 Speed and Jolteon has 150. Force each prior failure with 255. [Escape sources and conflicts](sources.md#escape-and-pursuit-in-wild-battles).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Core. Attempt 1, roll 72. | Escape. | The battle continued. | [Core 5a45cbe7][game-5a45cbe7] <!-- test wild::speed::the_first_attempt_succeeds_below_the_threshold --> <!-- observed InProgress, expected Escaped --> |
-| Core. Attempt 2, roll 102. | Escape. | The battle continued. | [Core 5a45cbe7][game-5a45cbe7] <!-- test wild::speed::one_failure_increases_the_threshold_by_thirty --> <!-- observed InProgress, expected Escaped --> |
-| Core. Attempt 3, roll 132. | Escape. | The battle continued. | [Core 5a45cbe7][game-5a45cbe7] <!-- test wild::speed::two_failures_increase_the_threshold_by_sixty --> <!-- observed InProgress, expected Escaped --> |
 | Gen3. Attempt 1, roll 71. | Escape. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::speed::the_first_attempt_succeeds_below_the_threshold --> <!-- observed InProgress, expected Escaped --> |
 | Gen3. Attempt 2, roll 101. | Escape. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::speed::one_failure_increases_the_threshold_by_thirty --> <!-- observed InProgress, expected Escaped --> |
 | Gen3. Attempt 3, roll 131. | Escape. | The battle continued. | [Gen3 a7d64730][game-a7d64730] <!-- test wild::speed::two_failures_increase_the_threshold_by_sixty --> <!-- observed InProgress, expected Escaped --> |
@@ -514,8 +503,8 @@ In [the Speed checks](../tests/battles/wild/speed.rs), Snorlax has 50 Speed and 
 
 | Control that passed | Expected and actual result |
 | --- | --- |
-| Both. Increase each failing roll by one. | The battle continued. |
-| Both. Keep each roll and add one prior failure. | Snorlax escaped. |
+| Gen3. Increase each failing roll by one. | The battle continued. |
+| Gen3. Keep each roll and add one prior failure. | Snorlax escaped. |
 | Both. Roll 43 on attempt one. | Snorlax escaped. |
 | Gen3. Try again without Splash. | The next attempt was number 2. |
 
@@ -578,6 +567,8 @@ Use [Teleport](../tests/battles/wild/restrictions.rs) at level 59 against a leve
 ## Metal Powder and the damage calculation
 
 **Cause.** The attack paths in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2593-L2674) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2499-L2580) pack offense into B and defense into C before calling Metal Powder. The [Core routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2527-L2585) and [Gen3 routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2433-L2491) then treat BC as one 16-bit defense. Its cap of 999 becomes 3 Attack and 231 Defense. The Gen3 check also uses the original species and accepts special attacks.
+
+**Crystal.** Introduced in CSE. The [original routine](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/effect_commands.asm#L2488-L2520) passes all six checks. The [CSE overflow fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d260b366d38c537397fa49e6e236d40b27259070) changed the arithmetic to a 16-bit operation while the callers still pass two separate operands. The fixtures are below the original overflow boundary. <!-- crystal passes -->
 
 **Possible correction.** Apply the defense multiplier to the full defensive stat before packing the two operands. Use both defenses and a factor of 1.5 on Core. On Gen3 double only the physical Defense of an untransformed Ditto.
 
@@ -709,6 +700,8 @@ Raichu uses Water Gun against [an Eevee holding BrightPowder](../tests/battles/i
 ## Moves with an increased critical hit ratio
 
 **Cause.** After the move index lookup, [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L1140-L1268) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1112-L1238) replace HL with the address of CriticalHitMoves before copying HL to BC. The [word search](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/home/array.asm#L27-L40) receives the table address as the search key. See the [16-bit conversion](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a562a77fb466510db1581554a581b5877218da74). The Gen3 list also omits four new moves.
+
+**Crystal.** Introduced in CSE. All 22 Core checks pass in Crystal. The [original byte lookup](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/effect_commands.asm#L1171-L1185) searches for the move in A. The converted lookup loses the key. <!-- crystal passes -->
 
 **Possible correction.** Save the move index in BC before loading the list address. Apply the appropriate generation’s rank increase and include Blaze Kick, Air Cutter, Poison Tail and Leaf Blade on Gen3.
 
@@ -895,14 +888,12 @@ Choose [Snatch](../tests/battles/order/tiers.rs) with Snorlax against Jolteon’
 
 **Cause.** The status check in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L111-L339) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L104-L325) compares against 25 percent, encoded as 63. The [Core opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L375-L601) and [Gen3 opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L361-L577) use the same strict comparison. Only bytes 0 through 62 block the move.
 
-**Rule to confirm.** A quarter of 256 is 64. Retain 63 as the last blocked roll unless the original 63/256 approximation is intentional. The open question concerns a one-byte boundary. The test does not measure cartridge frequency.
+**Rule to confirm.** Original Crystal allows byte 63. Keep the Gen3 test at 64 blocked bytes, the exact quarter for a uniform byte. Confirm whether Gen3 intends to keep Crystal’s approximation.
 
 Have [a paralyzed Eevee](../tests/battles/rng.rs) choose Swords Dance against Magikarp. [Priority and RNG sources](sources.md#move-order-and-random-choices).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Core. Player. Roll 63. | Attack stage 0. | Attack stage +2. | [Core 5a45cbe7][game-5a45cbe7] <!-- test rng::full_paralysis_on_roll_63::player --> <!-- observed 2, expected 0 --> |
-| Core. Opponent. Roll 63. | Attack stage 0. | Attack stage +2. | [Core 5a45cbe7][game-5a45cbe7] <!-- test rng::full_paralysis_on_roll_63::opponent --> <!-- observed 2, expected 0 --> |
 | Gen3. Player. Roll 63. | Attack stage 0. | Attack stage +2. | [Gen3 a7d64730][game-a7d64730] <!-- test rng::full_paralysis_on_roll_63::player --> <!-- observed 2, expected 0 --> |
 | Gen3. Opponent. Roll 63. | Attack stage 0. | Attack stage +2. | [Gen3 a7d64730][game-a7d64730] <!-- test rng::full_paralysis_on_roll_63::opponent --> <!-- observed 2, expected 0 --> |
 
@@ -985,6 +976,8 @@ Use [Foresight](../tests/battles/accuracy/evasion.rs) against Snorlax before Wat
 
 **Cause.** The hit check in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L1596-L1883) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) clears the lock. Later the stat or identification command checks visibility again through [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L6611-L6622) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L6155-L6166). The second check sees an unmarked target.
 
+**Crystal.** Incomplete CSE fix. Crystal also fails the 24 checks. [The original bug](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/docs/bugs_and_glitches.md#L620-L639) affects additional moves. CSE now handles the Mean Look, Spider Web and Transform controls. Keep the documented fix as the expectation for Foresight and stat reductions. <!-- crystal matches -->
+
 **Possible correction.** Keep the successful bypass through the effect check and consume the lock once for the entire move.
 
 The [CSE fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/3ba0c859f57b8aa3f817c198a731b280b728ed53) explicitly covers Foresight and stat reductions. In [the scenario](../tests/battles/accuracy/avoidance.rs), Snorlax takes aim while Mew uses Splash. Verify the lock immediately before Snorlax acts on turn two. [Accuracy sources](sources.md#accuracy-and-evasion).
@@ -1049,6 +1042,8 @@ The [CSE fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commi
 ## Fly and Dig select opposite move lists
 
 **Cause.** The [word-list conversion](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/8e21797f93d2661e21cfc427c918d68dad7c7f0f) selects the Fly list when the flying bit is clear. [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L1596-L1883) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) consequently select the Dig list when it is set.
+
+**Crystal.** Introduced in CSE. All 32 Core cases pass with [Crystal’s original checks](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/effect_commands.asm#L1546-L1705), including attacks that should miss. The two mirrored matchups isolate the selection of the list. <!-- crystal passes -->
 
 **Possible correction.** Use the flying list for Fly and the underground list for Dig. On Gen3 also remove Whirlwind from the flying list and Fissure from the underground list.
 
@@ -1476,24 +1471,6 @@ Use a faster Raichu against [a sleeping Eevee](../tests/battles/status/order.rs)
 | Use a healthy target for Headbutt on byte 0. | The target flinched. |
 | Use Tackle with King’s Rock on byte 0. | The target flinched in all three scenarios. |
 
-## Thick Club during confusion on Core
-
-**Cause.** [The self-hit setup](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2947-L2984) reads Cubone’s Attack directly. It bypasses the species item adjustment used by [ordinary damage](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2593-L2674).
-
-**Rule to confirm.** Confirm whether [the CSE fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/37251ba807a5321c81c210d95d2f16562892932a) is meant to exclude stat-changing items as well as type items. The current expectation doubles Cubone’s Attack as described in the confusion article.
-
-Give [level 50 Cubone](../tests/battles/status/self_damage.rs) Thick Club and choose Splash while confused. Base Attack is 70 and Defense is 115 in this battle. [Status sources](sources.md#status-conditions).
-
-| Failed check | Expected | Actual | Game commit |
-| --- | --- | --- | --- |
-| Core. Player. Cubone holds Thick Club. | Lose 23 HP. | Lost 12 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test status::self_damage::thick_club_boosts_cubones_attack::player --> <!-- observed 12, expected 23 --> |
-| Core. Opponent. Cubone holds Thick Club. | Lose 23 HP. | Lost 12 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test status::self_damage::thick_club_boosts_cubones_attack::opponent --> <!-- observed 12, expected 23 --> |
-
-| Control that passed | Expected and actual result |
-| --- | --- |
-| Remove Thick Club. | Lost 12 HP. |
-| Keep the item and use confusion roll 128. | No self-damage. |
-
 ## Gen3 confusion damage reads the wrong Attack
 
 **Cause.** The [pointer change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/fd38888a9f26bce1bc3e5ca0d22542fb05f1b380) writes H before [the self-hit setup](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2851-L2888) has read the low byte through HL. For Attack below 256 the second read goes to `0045` or `0024`, both zero in this build. At Attack 480 it goes to `0145` or `0124`. The bytes 49 and 187 yield Attack 305 and 443, explaining the 46 and 66 HP results.
@@ -1619,8 +1596,9 @@ Give [a 2 HP Mew](../tests/battles/status/survival.rs) Focus Band and force a se
 2. Run `cargo battle --no-fail-fast` for the ordinary tests and passing controls.
 3. Run `cargo regressions` for all separate checks, or `cargo gen3 -- --ignored` for one branch.
 4. Compare each failure with the applicable table. `python scripts/check-regressions.py gen3` repeats the run and checks the report automatically.
-5. On a new revision, repeat each check and its controls. Update commit links only after checking the new revision.
-6. Verify the cause, check the evidence and record the new result. For a resolved case remove its row and ignore setting. Keep the test and its expected result. Update totals and remove empty groups.
+5. Run `bash scripts/build-rom.sh crystal` and `python scripts/check-regressions.py core --crystal` to compare Core and its controls with the pinned original.
+6. On a new revision, repeat each check and its controls. Update commit links only after checking the new revision.
+7. Verify the cause, check the evidence and record the new result. For a resolved case remove its row and ignore setting. Keep the test and its expected result. Update totals and remove empty groups.
 
 A failure gives `cargo regressions` a nonzero exit code.
 The [GitHub job](../.github/workflows/test.yml) checks each test name and the observed and expected values in the HTML comments.

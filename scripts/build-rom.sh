@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# != 1 || ! "$1" =~ ^[a-z][a-z0-9_]*$ || ! -f "scripts/$1.rev" ]]; then
-    echo 'Usage: bash scripts/build-rom.sh core|gen3' >&2
+    echo 'Usage: bash scripts/build-rom.sh core|gen3|crystal' >&2
     exit 2
 fi
 profile=$1
@@ -12,9 +12,13 @@ rev=$(tr -d '\r\n' < "scripts/$profile.rev")
 export PATH="$PWD/.local/rgbds:$PATH"
 game=".local/$profile"
 mkdir -p .local
+source=https://github.com/fellowship-of-the-roms/CrystalShireEngine.git
+if [[ $profile == crystal ]]; then
+    source=https://github.com/pret/pokecrystal.git
+fi
 if [[ ! -e $game ]]; then
     git init -q "$game"
-    git -C "$game" remote add origin https://github.com/fellowship-of-the-roms/CrystalShireEngine.git
+    git -C "$game" remote add origin "$source"
     git -C "$game" fetch --depth=1 origin "$rev"
     git -C "$game" checkout -q --detach FETCH_HEAD
 fi

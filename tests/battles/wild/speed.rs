@@ -1,14 +1,15 @@
 use super::*;
 
-// Count the current attempt per the documented formulas. See the
-// source index for the different convention used by the PC suite.
+// First failing byte. Crystal accepts equality and only counts prior
+// failures. Generation III counts the current attempt and is strict.
 fn threshold(attempt: u8) -> u8 {
-    let base = if crate::GEN == 2 {
-        50 * 32 / (150 / 4)
+    let n = u16::from(attempt);
+    let first_failure = if crate::GEN == 2 {
+        50 * 32 / (150 / 4) + 30 * (n - 1) + 1
     } else {
-        50 * 128 / 150
+        50 * 128 / 150 + 30 * n
     };
-    (base + 30 * u16::from(attempt)) as u8
+    first_failure as u8
 }
 
 fn attempt(failures: u8, roll: u8, expected: Outcome) -> Result<()> {
@@ -26,28 +27,34 @@ fn attempt(failures: u8, roll: u8, expected: Outcome) -> Result<()> {
     Ok(())
 }
 
-#[test]
-#[ignore = "Run counts prior failures. See docs/regressions.md."]
-fn the_first_attempt_succeeds_below_the_threshold() -> Result<()> {
-    attempt(0, threshold(1) - 1, Outcome::Escaped)
+gen3_regression! {
+    "Gen3 counts prior failures. See docs/regressions.md.",
+    #[test]
+    fn the_first_attempt_succeeds_below_the_threshold() -> Result<()> {
+        attempt(0, threshold(1) - 1, Outcome::Escaped)
+    }
 }
 #[test]
 fn the_first_attempt_fails_at_the_threshold() -> Result<()> {
     attempt(0, threshold(1), Outcome::InProgress)
 }
-#[test]
-#[ignore = "Run counts prior failures. See docs/regressions.md."]
-fn one_failure_increases_the_threshold_by_thirty() -> Result<()> {
-    attempt(1, threshold(2) - 1, Outcome::Escaped)
+gen3_regression! {
+    "Gen3 counts prior failures. See docs/regressions.md.",
+    #[test]
+    fn one_failure_increases_the_threshold_by_thirty() -> Result<()> {
+        attempt(1, threshold(2) - 1, Outcome::Escaped)
+    }
 }
 #[test]
 fn one_failure_is_insufficient_at_the_second_threshold() -> Result<()> {
     attempt(1, threshold(2), Outcome::InProgress)
 }
-#[test]
-#[ignore = "Run counts prior failures. See docs/regressions.md."]
-fn two_failures_increase_the_threshold_by_sixty() -> Result<()> {
-    attempt(2, threshold(3) - 1, Outcome::Escaped)
+gen3_regression! {
+    "Gen3 counts prior failures. See docs/regressions.md.",
+    #[test]
+    fn two_failures_increase_the_threshold_by_sixty() -> Result<()> {
+        attempt(2, threshold(3) - 1, Outcome::Escaped)
+    }
 }
 #[test]
 fn two_failures_are_insufficient_at_the_third_threshold() -> Result<()> {
@@ -179,4 +186,23 @@ fn a_knockout_permits_a_second_attempt_in_one_turn() -> Result<()> {
 #[test]
 fn both_attempts_can_fail_in_one_turn() -> Result<()> {
     second_choice(255, Outcome::InProgress)
+}
+
+core_only! {
+    // Reproduce the exact original discrepancy inputs, in addition to
+    // bracketing the measured boundaries above.
+    #[test]
+    fn roll_72_fails_on_attempt_1() -> Result<()> {
+        attempt(0, 72, Outcome::InProgress)
+    }
+
+    #[test]
+    fn roll_102_fails_on_attempt_2() -> Result<()> {
+        attempt(1, 102, Outcome::InProgress)
+    }
+
+    #[test]
+    fn roll_132_fails_on_attempt_3() -> Result<()> {
+        attempt(2, 132, Outcome::InProgress)
+    }
 }

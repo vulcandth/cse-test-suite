@@ -156,7 +156,16 @@ fn member(emu: &mut Emulator, prefix: &str, mon: &Mon) -> Result<u8> {
     emu.set(&field("Level"), mon.level)?;
     emu.set(&field("Status"), mon.status.encode()?)?;
     emu.set(&field("Happiness"), mon.happiness)?;
-    emu.write(&field("EVs"), &mon.evs)?;
+    let effort = if emu.rom.crystal.is_some() {
+        ensure!(
+            mon.evs == [0; 6],
+            "only zero EVs are comparable to zero stat experience"
+        );
+        "HPExp"
+    } else {
+        emu.write(&field("EVs"), &mon.evs)?;
+        "EVs"
+    };
     emu.write(&field("Nickname"), &[0x80, 0x50])?;
     emu.write(&field("OT"), &[0x80, 0x50])?;
     if emu.gen3 {
@@ -213,7 +222,7 @@ fn member(emu: &mut Emulator, prefix: &str, mon: &Mon) -> Result<u8> {
         current
     };
     emu.write(&field("Exp"), &exp.to_be_bytes()[1..])?;
-    emu.reg(Register::HL, emu.rom.symbol(&field("EVs"))?.address - 1);
+    emu.reg(Register::HL, emu.rom.symbol(&field(effort))?.address - 1);
     emu.reg(Register::DE, emu.rom.symbol(&field("MaxHP"))?.address);
     emu.reg(Register::BC, 0x0100);
     emu.call("CalcMonStats")?;

@@ -82,6 +82,8 @@ fn parse_symbols(input: &str) -> Result<HashMap<String, Symbol>> {
 /// Each emulator reads the same game data. The test software does not open a save file.
 pub struct Rom {
     pub(crate) bytes: Vec<u8>,
+    // Original Crystal stores one-byte IDs directly. CSE uses per-save tables.
+    pub(crate) crystal: Option<crate::crystal::Items>,
     symbols: HashMap<String, Symbol>,
     labels: BTreeMap<(u16, u16), String>,
 }
@@ -102,6 +104,16 @@ impl Rom {
     }
 
     fn open(profile: &str) -> Result<Self> {
+        // Only scripts/check-regressions.py --crystal opts into the historical
+        // comparison. The ordinary Core build cannot select another game.
+        let profile = if profile == "core"
+            && cfg!(feature = "crystal-reference")
+            && std::env::var("CSE_COMPARE_CRYSTAL").as_deref() == Ok("1")
+        {
+            "crystal"
+        } else {
+            profile
+        };
         let suite = Path::new(env!("CARGO_MANIFEST_DIR"));
         let root = suite.join(".local").join(profile);
         let pin = fs::read_to_string(suite.join("scripts").join(format!("{profile}.rev")))?;
@@ -126,7 +138,14 @@ impl Rom {
                 }
             }
         }
+        let crystal = if profile == "crystal" {
+            let source = fs::read_to_string(root.join("constants/item_constants.asm"))?;
+            Some(crate::crystal::Items::parse(&source)?)
+        } else {
+            None
+        };
         let rom = Self {
+            crystal,
             bytes,
             symbols,
             labels,
@@ -136,7 +155,7 @@ impl Rom {
             "unexpected game header"
         );
         let field = match profile {
-            "core" => "wBattleMonDVs",
+            "core" | "crystal" => "wBattleMonDVs",
             "gen3" => "wBattleMonIVs",
             _ => bail!("unknown profile {profile}"),
         };

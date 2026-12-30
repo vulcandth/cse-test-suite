@@ -89,18 +89,30 @@ impl Emulator {
 
     /// Resolve CSE's 16-bit index through its in-game ID table, then load the ROM move data.
     pub fn load_move(&mut self, index: u16) -> Result<()> {
-        self.reg(Register::HL, index);
-        let id = self.call("GetMoveIDFromIndex")?.a;
+        let id = self.allocate("Move", index)?;
         ensure!(id != 0, "could not allocate move {index}");
         let dest = self.rom.symbol(&self.user.var("MoveStruct"))?.address;
         self.reg(Register::DE, dest);
-        self.reg(Register::AF, u16::from(id) << 8);
+        // Original Crystal takes a zero-based offset in A. Switch banks
+        // first because Bankswitch itself takes the destination bank in A.
+        let input = if self.rom.crystal.is_some() {
+            let bank = self.rom.symbol("GetMoveData")?.bank;
+            self.reg(Register::AF, bank << 8);
+            self.call("Bankswitch")?;
+            id - 1
+        } else {
+            id
+        };
+        self.reg(Register::AF, u16::from(input) << 8);
         self.call("GetMoveData")?;
+        ensure!(
+            self.byte(&self.user.var("MoveStructAnimation"))? == id,
+            "loaded the wrong move for index {index}"
+        );
         Ok(())
     }
     pub fn species(&mut self, side: Side, index: u16) -> Result<()> {
-        self.reg(Register::HL, index);
-        let id = self.call("GetPokemonIDFromIndex")?.a;
+        let id = self.allocate("Pokemon", index)?;
         ensure!(id != 0, "could not allocate species {index}");
         self.set(&side.mon("Species"), id)
     }
@@ -108,6 +120,9 @@ impl Emulator {
     pub(crate) fn index(&self, kind: &str, id: u8) -> Result<u16> {
         if id == 0 {
             return Ok(0);
+        }
+        if let Some(items) = &self.rom.crystal {
+            return items.index(kind, id);
         }
         let name = format!("w{kind}IndexTableEntries");
         let (region, start) = self.rom.symbol(&name)?.ram()?;
@@ -127,6 +142,9 @@ impl Emulator {
     pub(crate) fn allocate(&mut self, kind: &str, index: u16) -> Result<u8> {
         if index == 0 {
             return Ok(0);
+        }
+        if let Some(items) = &self.rom.crystal {
+            return items.id(kind, index);
         }
         self.reg(Register::HL, index);
         let id = self.call(&format!("Get{kind}IDFromIndex"))?.a;

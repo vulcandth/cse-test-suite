@@ -49,6 +49,17 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 
 CI builds each branch independently. The default tests must pass. A separate step verifies the names and values of every known discrepancy against the report. Running `cargo regressions` directly returns a failing status while the discrepancies remain.
 
+## Compare Core with original Crystal
+
+To audit a Core failure, use the original Crystal revision merged into CSE. CI also runs this comparison.
+
+```sh
+bash scripts/build-rom.sh crystal
+python scripts/check-regressions.py core --crystal
+```
+
+The script verifies [Crystal v1.0](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/roms.sha1) and runs each reported Core test and [selected passing controls](scripts/crystal-controls.txt) against it. The [Core comparison](docs/sources.md#original-crystal-comparison) distinguishes changes made in CSE from inherited behavior. A documented CSE change takes precedence. The comparison uses Crystal’s native IDs and zero stat experience. It rejects fixtures with nonzero CSE EVs. The two CSE targets keep separate pins and expectations.
+
 ## Writing a battle
 
 Each [test module](tests/battles/main.rs) runs on both branches unless it uses `core_only!` or `gen3_only!`. The branch prelude selects the build. The same [side helpers](tests/battles/support/sides.rs) can put the attacker on either side. A shared `both_sides!` case can use `ignore_gen3` or `ignore_core` for a documented discrepancy on one generation. Keep the intended expectation in the test. [Damage comparisons](tests/battles/support.rs) run two battles with the same rolls and change one item or status. Use an exact HP assertion alongside the comparison when the amount matters.
