@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 publish = false
+autotests = false
 description = "Emulator-backed battle tests for CrystalShireEngine"
 repository = "https://github.com/vulcandth/cse-test-suite"
 
@@ -16,11 +17,17 @@ rom = []
 
 [[test]]
 name = "core"
+path = "tests/battles/core.rs"
 required-features = ["rom"]
 
 [[test]]
 name = "gen3"
+path = "tests/battles/gen3.rs"
 required-features = ["rom"]
 
 [profile.test]
+opt-level = 1
+debug = 1
+
+[profile.test.package.vibe-emu-core]
 opt-level = 3

@@ -1,5 +1,6 @@
 //! docs/sources.md#stat-stages. Use the link-mode flag to remove the extra AI miss roll.
-use super::*;
+use crate::PROFILE;
+use cse_test_suite::*;
 
 const LEVELS: [&str; 7] = [
     "AtkLevel",

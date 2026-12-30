@@ -18,6 +18,7 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo fmt --all --check
+      - run: rustfmt --edition 2024 --check tests/battles/main.rs
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo test --locked
 
@@ -43,5 +44,4 @@ jobs:
         run: JOBS=$(nproc) bash scripts/build-rom.sh ${{ matrix.profile }}
       - run: cargo ${{ matrix.profile }}
       - name: Recheck documented discrepancies
-        continue-on-error: true
-        run: cargo ${{ matrix.profile }} -- --ignored
+        run: python3 scripts/check-regressions.py ${{ matrix.profile }}

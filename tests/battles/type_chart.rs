@@ -1,6 +1,7 @@
 //! docs/sources.md#type-chart. Rows and columns follow the Gen II–V chart.
-//! Each row is a separate cargo test so one failure cannot hide other attack types.
-use super::*;
+//! Each pair is an independently selectable Cargo test.
+use crate::PROFILE;
+use cse_test_suite::*;
 
 const TYPES: [u8; 17] = [0, 20, 21, 23, 22, 25, 1, 3, 4, 2, 24, 7, 5, 8, 26, 27, 9];
 const NAMES: [&str; 17] = [
@@ -23,20 +24,57 @@ fn matchup(
     b.byte("wTypeMatchup")
 }
 
+fn single(attack: usize, defense: usize, expected: u8) -> Result<()> {
+    let factor = match expected {
+        b'.' => 10,
+        b'w' => 20,
+        b'r' => 5,
+        b'0' => 0,
+        _ => unreachable!(),
+    };
+    for side in SIDES {
+        let mut b = Battle::new(PROFILE, side)?;
+        assert_eq!(
+            matchup(&mut b, side, TYPES[attack], [TYPES[defense]; 2], false)?,
+            factor,
+            "{PROFILE} {side:?} {} vs {}",
+            NAMES[attack],
+            NAMES[defense]
+        );
+    }
+    Ok(())
+}
+macro_rules! defenders {
+    ($($name:ident $index:literal;)*) => {$(
+        #[test]
+        fn $name()->Result<()> { single(ATTACK,$index,ROW[$index]) }
+    )*}
+}
 macro_rules! chart {
     ($($name:ident $index:literal $row:literal;)*)=>{$(
-        #[test]
-        fn $name()->Result<()> {
-            let expected:&[u8;17]=$row;
-            for side in SIDES {
-                let mut b=Battle::new(PROFILE,side)?;
-                for (i,&def) in TYPES.iter().enumerate(){
-                    let factor=match expected[i]{b'.'=>10,b'w'=>20,b'r'=>5,b'0'=>0,_=>unreachable!()};
-                    assert_eq!(matchup(&mut b,side,TYPES[$index],[def;2],false)?,factor,
-                        "{PROFILE} {side:?} {} vs {}",NAMES[$index],NAMES[i]);
-                }
+        mod $name {
+            use super::*;
+            const ATTACK:usize=$index;
+            const ROW:&[u8;17]=$row;
+            defenders! {
+                against_normal 0;
+                against_fire 1;
+                against_water 2;
+                against_electric 3;
+                against_grass 4;
+                against_ice 5;
+                against_fighting 6;
+                against_poison 7;
+                against_ground 8;
+                against_flying 9;
+                against_psychic 10;
+                against_bug 11;
+                against_rock 12;
+                against_ghost 13;
+                against_dragon 14;
+                against_dark 15;
+                against_steel 16;
             }
-            Ok(())
         }
     )*}
 }

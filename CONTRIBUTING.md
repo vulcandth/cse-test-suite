@@ -14,7 +14,7 @@ Map each new test or group to evidence in [docs/sources.md](docs/sources.md). Ex
 
 ## Where a case belongs
 
-* Put common rules under `tests/common/` and register the module in `tests/common/mod.rs`. For branch-specific rules use `tests/core.rs`, `tests/gen3.rs` or a child module of the applicable target.
+* Put common rules under `tests/battles/` and register the module in `tests/battles/main.rs`. Wrap a branch-specific case in a core_only! or gen3_only! block next to its shared controls.
 * Use `Battle::new(PROFILE, side)` for a fresh machine. Test both values in `SIDES`. Use `load_move` or `species` for a 16-bit game index. Never assume that an in-memory ID equals a Pokédex number.
 * Use the same inputs for the control except for the condition under test. Include neighboring integer values at rounding boundaries. Keep the expected result independent of ROM data and identify the failing input in the assertion.
 * If a discrepancy survives a fixture check, retain the intended assertion. Record commit, reproduction command, expected and actual results, controls, evidence and uncertainties in [docs/regressions.md](docs/regressions.md). Mark only that case with a reasoned `#[ignore]` after reproducing it. Keep controls active and recheck ignored cases on every pin update. Remove the attribute when resolved.

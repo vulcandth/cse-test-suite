@@ -1,5 +1,6 @@
 //! docs/sources.md#screens. Compare pre-random damage with only the screen changed.
-use super::*;
+use crate::PROFILE;
+use cse_test_suite::*;
 
 fn check(movement: u16, matching: u8, other: u8) -> Result<()> {
     for side in SIDES {

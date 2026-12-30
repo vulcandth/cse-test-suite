@@ -1,5 +1,6 @@
 //! docs/sources.md#substitute. Stop before the success/failure UI.
-use super::*;
+use crate::PROFILE;
+use cse_test_suite::*;
 
 fn transaction(hp: u16, existing: bool, remaining: u16, created: bool) -> Result<()> {
     const FLAG: u8 = 1 << 4;
