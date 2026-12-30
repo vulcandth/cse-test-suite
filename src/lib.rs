@@ -12,28 +12,31 @@ mod state;
 mod team;
 mod turn;
 
-pub use battle::{Battle, BattleBuilder};
+pub use battle::{Battle, BattleBuilder, BattleStyle, WildKind};
 pub use dex::{Item, Move, Nature, Species, Type, item, moves, nature, species, types};
 pub use emulator::Emulator;
 pub use messages::Messages;
 pub use rom::{Rom, Symbol};
 pub use state::{Active, Member, Outcome, SIDES, Side, Stat, State, Weather};
 pub use team::{Mon, Status, Team, egg, mon};
-pub use turn::{AccuracyCheck, Action, Hit, MoveOrder, RandomCheck, Survival, Turn};
+pub use turn::{
+    AccuracyCheck, Action, FightMenu, Hit, MoveOrder, MoveRestriction, RandomCheck, Survival, Turn,
+    switch,
+};
 
 pub mod prelude {
     pub use crate::{
         AccuracyCheck, Action,
-        Action::{Auto, Continue},
-        Active, Hit, Item, Member, Messages, Mon, Move, MoveOrder, Nature, Outcome, RandomCheck,
-        Result, Side,
+        Action::{Auto, Continue, Run},
+        Active, BattleStyle, FightMenu, Hit, Item, Member, Messages, Mon, Move, MoveOrder,
+        MoveRestriction, Nature, Outcome, RandomCheck, Result, Side,
         Side::{Opponent, Player},
         Species, Stat,
         Stat::*,
-        State, Status, Survival, Team, Turn, Type, Weather, egg, item, mon,
+        State, Status, Survival, Team, Turn, Type, Weather, WildKind, egg, item, mon,
         moves::*,
         nature,
         species::*,
-        types,
+        switch, types,
     };
 }

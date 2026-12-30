@@ -134,6 +134,36 @@ impl Emulator {
         self.gb.edit().set_register(reg, value);
     }
 
+    // Continue from the selected menu branch in the current ROM bank.
+    pub(crate) fn jump(&mut self, label: &str) -> Result<()> {
+        let target = self.rom.symbol(label)?.breakpoint()?;
+        ensure!(
+            self.gb.inspect().rom_mapping(target.address) == Some(target.bank),
+            "wrong bank for {label}"
+        );
+        self.reg(Register::PC, target.address);
+        Ok(())
+    }
+
+    // This text script runs game logic before showing the move name.
+    // Verify text_far (command, pointer, bank) and text_asm, then let its
+    // CPU callback return to the caller in place of the text renderer.
+    pub(crate) fn used_move_text(&mut self) -> Result<()> {
+        let label = self.rom.symbol("UsedMoveText")?.breakpoint()?;
+        ensure!(
+            self.gb.inspect().rom_mapping(label.address) == Some(label.bank),
+            "wrong bank for UsedMoveText"
+        );
+        let mut header = [0; 5];
+        self.gb.inspect().read(label.address, &mut header);
+        ensure!(
+            matches!(header, [0x16, _, _, _, 0x08]),
+            "unrecognized UsedMoveText header {header:?}"
+        );
+        self.reg(Register::PC, label.address + 5);
+        Ok(())
+    }
+
     pub(crate) fn begin(&mut self, label: &str) -> Result<u16> {
         let target = self.rom.symbol(label)?.breakpoint()?;
         let sp = self.gb.inspect().cpu().sp;
@@ -158,13 +188,24 @@ impl Emulator {
     }
 
     pub(crate) fn until(&mut self, points: &[Breakpoint]) -> Result<Breakpoint> {
-        let end = self.gb.elapsed_dots() + 10 * 70_224;
+        // Repeated growth-curve divisions in CalcLevel can take several frames.
+        let end = self.gb.elapsed_dots() + 120 * 70_224;
         while self.gb.elapsed_dots() < end {
             let result = self.gb.run_until(end - self.gb.elapsed_dots(), points);
             match result.stop {
                 RunStop::Breakpoint(hit) => return Ok(hit),
                 RunStop::Frame | RunStop::Budget | RunStop::Serial if result.dots > 0 => {}
-                stop => bail!("execution stopped: {stop:?}"),
+                stop => {
+                    let cpu = self.gb.inspect().cpu();
+                    let bank = u16::from(self.byte("hROMBank")?);
+                    bail!(
+                        "execution stopped: {stop:?} at {bank:02x}:{:04x} in {} with SP={:04x}, return={:04x}",
+                        cpu.pc,
+                        self.rom.nearest(bank, cpu.pc),
+                        cpu.sp,
+                        self.return_address()
+                    )
+                }
             }
         }
         let pc = self.gb.inspect().cpu().pc;

@@ -11,7 +11,21 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
         _ => bail!("unsupported generation {GEN}"),
     };
     let mut emu = Emulator::new(profile, Side::Player)?;
-    emu.set("wOptions", 0x80)?;
+    // Set mode skips the free switch offer after an opposing faint.
+    emu.set(
+        "wOptions",
+        if options.style == crate::BattleStyle::Set {
+            0xc0
+        } else {
+            0x80
+        },
+    )?;
+    emu.set("wBattleType", options.kind as u8)?;
+    if !options.wild {
+        emu.set("wOtherTrainerID", 1)?;
+        emu.set("wOtherTrainerClass", 1)?;
+        emu.set("wTrainerClass", 1)?;
+    }
     emu.set("wBattleMode", if options.wild { 1 } else { 2 })?;
     emu.set("wBattleParticipantsNotFainted", 1)?;
     emu.set("wBattleParticipantsIncludingFainted", 1)?;
@@ -30,6 +44,10 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
     }
     emu.set("wCurPartyMon", 0)?;
     opponent(&mut emu, 1)?;
+    if options.wild {
+        emu.write("wWildMonMoves", &emu.read::<4>("wEnemyMonMoves")?)?;
+        emu.write("wWildMonPP", &emu.read::<4>("wEnemyMonPP")?)?;
+    }
     emu.call("InitBattleMon")?;
     emu.call("ResetEnemyStatLevels")?;
     emu.call("ResetPlayerStatLevels")?;

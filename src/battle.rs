@@ -7,16 +7,50 @@ use crate::{
 use crate::{Active, Emulator, Member, Outcome, Result, Side, Stat, State, Team, setup, state};
 use anyhow::ensure;
 
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+pub enum BattleStyle {
+    #[default]
+    Set,
+    Switch,
+}
+
+/// CSE battle types shared by both branches.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum WildKind {
+    #[default]
+    Normal,
+    Fish = 4,
+    Roaming = 5,
+    Contest = 6,
+    ForceShiny = 7,
+    Tree = 8,
+    Trap = 9,
+    ForceItem = 10,
+    Celebi = 11,
+    Suicune = 12,
+}
+
 #[derive(Debug)]
 pub struct BattleBuilder<const GEN: u8> {
     pub(crate) teams: [Team; 2],
     pub(crate) stages: Vec<(Side, Stat, i8)>,
     pub(crate) wild: bool,
+    pub(crate) kind: WildKind,
+    pub(crate) style: BattleStyle,
 }
 impl<const GEN: u8> BattleBuilder<GEN> {
     pub fn stage(mut self, side: Side, stat: Stat, value: i8) -> Self {
         self.stages.push((side, stat, value));
         self
+    }
+    pub fn style(mut self, style: BattleStyle) -> Self {
+        self.style = style;
+        self
+    }
+    pub fn wild_kind(mut self, kind: WildKind) -> Self {
+        self.kind = kind;
+        self.wild()
     }
     pub fn wild(mut self) -> Self {
         self.wild = true;
@@ -47,6 +81,21 @@ pub struct Battle<const GEN: u8> {
 }
 
 impl<const GEN: u8> Battle<GEN> {
+    pub fn check_action(&self, side: Side, action: impl Into<Action>) -> Result<()> {
+        ensure!(
+            self.state.outcome == Outcome::InProgress,
+            "battle already ended"
+        );
+        turn::selection(&self.emu, &self.state, side, action.into())?;
+        Ok(())
+    }
+    pub fn fight_menu(&self, side: Side) -> Result<crate::FightMenu> {
+        ensure!(
+            self.state.outcome == Outcome::InProgress,
+            "battle already ended"
+        );
+        Ok(crate::FightMenu::read(self.state.active(side)))
+    }
     pub fn turn(&mut self, player: impl Into<Action>, opponent: impl Into<Action>) -> Result<Turn> {
         let turn = turn::execute(
             &mut self.emu,
@@ -57,6 +106,33 @@ impl<const GEN: u8> Battle<GEN> {
         )?;
         self.state = turn.after;
         Ok(turn)
+    }
+    /// Choose a replacement after a faint or Baton Pass. Otherwise the
+    /// first healthy reserve is selected when CSE asks for one.
+    pub fn send_in(&mut self, side: Side, slot: u8) -> &mut Self {
+        self.choices.replacements[side as usize].push_back(slot);
+        self
+    }
+    /// Request a free switch when a trainer sends a replacement.
+    pub fn switch_on_offer(&mut self, slot: u8) -> &mut Self {
+        self.choices.offers.push_back(Some(slot));
+        self
+    }
+    pub fn decline_switch(&mut self) -> &mut Self {
+        self.choices.offers.push_back(None);
+        self
+    }
+    pub fn use_next(&mut self, slot: u8) -> &mut Self {
+        self.choices.use_next.push_back(true);
+        self.send_in(Side::Player, slot)
+    }
+    pub fn escape_on_faint(&mut self) -> &mut Self {
+        self.choices.use_next.push_back(false);
+        self
+    }
+    pub fn escape_roll(&mut self, byte: u8) -> &mut Self {
+        self.choices.escape.push_back(byte);
+        self
     }
     pub fn accuracy_roll(&mut self, side: Side, byte: u8) -> &mut Self {
         self.choices.accuracy[side as usize].push_back(byte);
@@ -91,6 +167,8 @@ impl<const GEN: u8> Battle<GEN> {
             teams: [player.into(), opponent.into()],
             stages: Vec::new(),
             wild: false,
+            kind: WildKind::Normal,
+            style: BattleStyle::Set,
         }
     }
     pub fn new(player: impl Into<Team>, opponent: impl Into<Team>) -> Result<Self> {

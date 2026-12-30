@@ -240,9 +240,16 @@ impl Active {
     pub fn minimized(&self) -> bool {
         self.minimized
     }
-    /// True if this member cannot switch after the opponent applied Mean Look.
-    pub fn trapped(&self) -> bool {
+    /// Mean Look and Spider Web store the flag on the user of the move.
+    pub fn mean_look(&self) -> bool {
         self.substatus[4] & 0x80 != 0
+    }
+    pub fn locked_in(&self) -> bool {
+        self.charging()
+            || self.recharging()
+            || self.rampaging()
+            || self.biding()
+            || self.rolling_out()
     }
     pub fn biding(&self) -> bool {
         self.substatus[2] & 1 != 0
@@ -397,7 +404,11 @@ impl Active {
             disabled_move: affected(disable, disabled)?,
             repeat_count: byte("RolloutCount")?,
             protection_count: byte("ProtectCount")?,
-            perish_count: byte("PerishCount")?,
+            perish_count: if substatus[0] & 16 != 0 {
+                byte("PerishCount")?
+            } else {
+                0
+            },
             wrap_turns: byte("WrapCount")?,
             turns_taken: byte("TurnsTaken")?,
             substatus,

@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**12 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 46 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**14 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 75 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 1,404 of 1,416 checks. Gen3 passed 1,695 of 1,741 checks.
-The tables below give the 58 failures in 7 groups.
+Core passed 1,786 of 1,800 checks. Gen3 passed 2,056 of 2,131 checks.
+The tables below give the 89 failures in 15 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/a03fe0e/docs/regressions.md) recorded 12 failures on each branch.
-Those Flail and Reversal checks still fail on the same revisions. The other 34 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/aec5d98/docs/regressions.md) recorded 12 failures on Core and 46 on Gen3.
+Those checks still fail on the same revisions. The other 31 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -25,6 +25,14 @@ The control tables show only tests that passed.
 | [Minimum roll at 67 damage](#minimum-roll-at-67-damage) | 2 | Two Gen3 attacks deal one more HP of damage at the lowest roll. |
 | [Speed after a stat drop](#speed-after-a-stat-drop) | 6 | Gen3 uses rounded Core percentages for three negative stages. |
 | [Two-stage moves in Gen3](#two-stage-moves-in-gen3) | 14 | Three moves leave the stat unchanged. Fake Tears applies one stage. |
+| [Spikes on a trainer switch](#spikes-on-a-trainer-switch) | 2 | A trainer can send in a grounded Pokémon without taking Spikes damage. |
+| [Additional layers of Spikes](#additional-layers-of-spikes) | 6 | Gen3 still applies one eighth of maximum HP with two or three layers. |
+| [Pursuit after Baton Pass](#pursuit-after-baton-pass) | 2 | The player gets the switch bonus against a trainer’s Baton Pass recipient. |
+| [Pursuit against a voluntary switch](#pursuit-against-a-voluntary-switch) | 6 | Gen3 doubles final damage and can miss a switching target. |
+| [Bad poison on return](#bad-poison-on-return) | 3 | A normal switch downgrades bad poison in Gen3. |
+| [Temporary conditions after Baton Pass](#temporary-conditions-after-baton-pass) | 6 | Gen3 passes three additional Core conditions to the new member. |
+| [Copying Baton Pass](#copying-baton-pass) | 4 | Mimic and Sketch cannot copy a successful Baton Pass in Gen3. |
+| [Sand Tomb does not bind](#sand-tomb-does-not-bind) | 2 | Gen3 allows an ordinary switch immediately after Sand Tomb hits. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -207,6 +215,170 @@ The [move index](move-sources.md) cites Feather Dance (710147), Metal Sound (739
 | Start each affected stat at its limit. | The stage remains +6 for Tail Glow or −6 for the drops. |
 | Change only the initial Special Defense stage to −5 for Fake Tears. | The drop stops at −6. |
 | Use Charm on the same target in place of Feather Dance. | Attack falls by two stages, or one from −5. |
+
+## Spikes on a trainer switch
+
+**Cause.** The [Core trainer switch routines](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/ai/items.asm#L646-L688) and [Gen3 trainer switch routines](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/ai/items.asm#L646-L685) load the replacement and reset the participants. Neither calls SpikesDamage. The [Core replacement paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L2311-L2335) and [Gen3 replacement paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L2342-L2366) do call it after a faint.
+
+**Possible correction.** Check Spikes once after the voluntary trainer switch. Keep the separate checks for a faint and a link switch so a new member is never hit twice.
+
+In [the entry tests](../tests/battles/hazards/grounded.rs), Forretress lays a single layer. The opponent recalls Mew and sends in Eevee. One eighth of 130 HP rounds down to 16. [Sources](sources.md#switches-and-entry-hazards).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Opponent. Opponent switches to Eevee. | Lose 16 HP. | Lost 0 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test hazards::grounded::grounded_member_loses_an_eighth::opponent --> <!-- observed 0, expected 16 --> |
+| Gen3. Opponent. Opponent switches to Eevee. | Lose 16 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hazards::grounded::grounded_member_loses_an_eighth::opponent --> <!-- observed 0, expected 16 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Both. Player switches to Eevee. | Lost 16 HP. |
+| Both. Opponent sends Eevee through Baton Pass. | Lost 16 HP. |
+| Both. Opponent switches to Eevee with no Spikes. | Lost 0 HP. |
+
+## Additional layers of Spikes
+
+**Cause.** [Spikes](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/spikes.asm#L1-L22) fails after setting one screen bit. [The entry routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L4080-L4119) always uses the one-layer fraction.
+
+**Possible correction.** Track the layer count for each side, cap it at three and use the corresponding fraction on entry. Clear the count with Rapid Spin.
+
+Use [Baton Pass](../tests/battles/hazards/grounded.rs) to avoid the separate trainer switch problem. The target is a full-health Eevee with 130 HP. [Sources](sources.md#switches-and-entry-hazards).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Two uses. | Lose 21 HP. | Lost 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hazards::grounded::two_layers_cost_one_sixth::player --> <!-- observed 16, expected 21 --> |
+| Gen3. Opponent. Two uses. | Lose 21 HP. | Lost 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hazards::grounded::two_layers_cost_one_sixth::opponent --> <!-- observed 16, expected 21 --> |
+| Gen3. Player. Three uses. | Lose 32 HP. | Lost 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hazards::grounded::three_layers_cost_one_quarter::player --> <!-- observed 16, expected 32 --> |
+| Gen3. Opponent. Three uses. | Lose 32 HP. | Lost 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hazards::grounded::three_layers_cost_one_quarter::opponent --> <!-- observed 16, expected 32 --> |
+| Gen3. Player. Four uses. | Lose 32 HP. | Lost 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hazards::grounded::fourth_attempt_does_not_increase_damage::player --> <!-- observed 16, expected 32 --> |
+| Gen3. Opponent. Four uses. | Lose 32 HP. | Lost 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hazards::grounded::fourth_attempt_does_not_increase_damage::opponent --> <!-- observed 16, expected 32 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. One use against either side. | Lost 16 HP. |
+| Core. Two uses against either side. | Lost 16 HP. The second use cannot add another layer. |
+
+## Pursuit after Baton Pass
+
+**Cause.** The [Core send-out paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/core.asm#L3065-L3076) and [Gen3 send-out paths](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L3100-L3111) mark the enemy as switching, including on Baton Pass. The [Core damage routines](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/move_effects/pursuit.asm#L1-L23) and [Gen3 damage routines](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/pursuit.asm#L1-L23) double damage whenever this flag is set.
+
+**Possible correction.** Distinguish a retreat that Pursuit can interrupt from Baton Pass. The later attack on the incoming member should use normal power.
+
+The slower Raichu hits a replacement Eevee in [pursuit](../tests/battles/switches/pursuit.rs). Both Eevee have the same defensive stats. [Sources](sources.md#switches-and-entry-hazards).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player. Player moves after Baton Pass. | 24 HP. | 48 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test switches::pursuit::baton_pass_does_not_double_damage::player --> <!-- observed 48, expected 24 --> |
+| Gen3. Player. Player moves after Baton Pass. | 24 HP. | 48 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::pursuit::baton_pass_does_not_double_damage::player --> <!-- observed 48, expected 24 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Both. Move second against Splash. | 24 HP. |
+| Both. Move before the trainer passes. | 24 HP. |
+| Both. Trainer moves after the player passes. | 24 HP. |
+
+## Pursuit against a voluntary switch
+
+**Cause.** [Pursuit](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/pursuit.asm#L1-L23) shifts the calculated damage. [The accuracy check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) still compares the random byte with reduced accuracy during interception.
+
+**Possible correction.** Apply the switch modifier to base power before the damage calculation in Gen3. Bypass the accuracy roll only when Pursuit intercepts the outgoing member.
+
+In [pursuit](../tests/battles/switches/pursuit.rs), level 50 Raichu has 110 Special Attack against 85 Special Defense. Power 80 gives 47 damage. Doubling the 24 from power 40 gives 48. The accuracy cases set the attacker to −6 and supply the maximum roll. [Sources](sources.md#switches-and-entry-hazards).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Faster attacker. | 47 HP. | 48 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::pursuit::switch_bonus_before_the_target_moves::player --> <!-- observed 48, expected 47 --> |
+| Gen3. Opponent. Faster attacker. | 47 HP. | 48 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::pursuit::switch_bonus_before_the_target_moves::opponent --> <!-- observed 48, expected 47 --> |
+| Gen3. Player. Slower attacker. | 47 HP. | 48 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::pursuit::switch_bonus_despite_lower_speed::player --> <!-- observed 48, expected 47 --> |
+| Gen3. Opponent. Slower attacker. | 47 HP. | 48 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::pursuit::switch_bonus_despite_lower_speed::opponent --> <!-- observed 48, expected 47 --> |
+| Gen3. Player. Reduced accuracy. | 1 hit. | 0 hits. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::pursuit::accuracy_when_the_target_switches::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Reduced accuracy. | 1 hit. | 0 hits. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::pursuit::accuracy_when_the_target_switches::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. Target stays in at either Speed. | 24 HP. |
+| Gen3. Target stays in against reduced accuracy. | No hit. |
+| Core. Target switches. | 48 HP at normal accuracy. The reduced-accuracy case misses. |
+
+## Bad poison on return
+
+**Cause.** The [player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L4045-L4072) and [trainer](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L3563-L3585) reset paths clear the toxic flag. Only the ordinary poison bit survives in the party. [Residual damage](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L992-L1126) then uses one eighth of maximum HP.
+
+**Possible correction.** Preserve bad poison for each party slot in Gen3 and restart its counter on entry. Keep the Core conversion to ordinary poison.
+
+The [recall](../tests/battles/switches/recall.rs) and [status](../tests/battles/switches/status.rs) scenarios return Mew after two turns of bad poison. At 175 HP, the first sixteenth is 10 and an eighth is 21. [Sources](sources.md#switches-and-entry-hazards).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player returns. | Bad poison. | Ordinary poison. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::recall::bad_poison_on_return_follows_the_generation --> <!-- observed Poison, expected Toxic --> |
+| Gen3. Player. Mew returns. | Lose 10 HP. | Lost 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::status::poison_damage_on_return::player --> <!-- observed 21, expected 10 --> |
+| Gen3. Opponent. Mew returns. | Lose 10 HP. | Lost 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::status::poison_damage_on_return::opponent --> <!-- observed 21, expected 10 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. Return with ordinary poison. | Lost 21 HP. |
+| Gen3. Stay in for the third tick. | Lost 30 HP. |
+| Core. Return after two turns of bad poison. | Ordinary poison and 21 HP lost. |
+
+## Temporary conditions after Baton Pass
+
+**Cause.** [Baton Pass cleanup](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/baton_pass.asm#L105-L143) clears several flags but leaves identification, Minimize and the Defense Curl flag in place.
+
+**Possible correction.** Clear those three flags on Gen3 entry. Keep the stat stages transferred by Minimize and Defense Curl.
+
+The [temporary](../tests/battles/switches/temporary.rs) cases compare an ordinary switch with a pass. Each verifies the new slot and checks any transferred stat stage separately. [Sources](sources.md#switches-and-entry-hazards).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Foresight. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::identification_after_baton_pass::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Foresight. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::identification_after_baton_pass::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Minimize. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::minimize_after_baton_pass::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Minimize. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::minimize_after_baton_pass::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Defense Curl. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::defense_curl_after_baton_pass::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Defense Curl. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::defense_curl_after_baton_pass::opponent --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. Use an ordinary switch. | All three flags clear on both sides. |
+| Core. Use Baton Pass. | All three flags remain on both sides. |
+
+## Copying Baton Pass
+
+**Cause.** [Player entry](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L3982-L4044) and [trainer entry](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L3146-L3162) clear both last counter moves. That leaves [Mimic](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mimic.asm#L1-L51) and [Sketch](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/sketch.asm#L1-L117) without a copy target.
+
+**Possible correction.** Keep the move available to a same-turn copy attempt in Gen3. Test the history of the replacement separately for Encore and Disable.
+
+In [history](../tests/battles/switches/history.rs), Mew moves before Smeargle. Inspect Smeargle’s first slot immediately after it acts. [Sources](sources.md#switches-and-entry-hazards).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. The player uses Baton Pass before Mimic. | Baton Pass. | Mimic. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::history::mimic_after_baton_pass::player --> <!-- observed MIMIC, expected BATON_PASS --> |
+| Gen3. The opponent uses Baton Pass before Mimic. | Baton Pass. | Mimic. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::history::mimic_after_baton_pass::opponent --> <!-- observed MIMIC, expected BATON_PASS --> |
+| Gen3. The player uses Baton Pass before Sketch. | Baton Pass. | Sketch. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::history::sketch_after_baton_pass::player --> <!-- observed SKETCH, expected BATON_PASS --> |
+| Gen3. The opponent uses Baton Pass before Sketch. | Baton Pass. | Sketch. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::history::sketch_after_baton_pass::opponent --> <!-- observed SKETCH, expected BATON_PASS --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. Remove the reserve. | Mimic and Sketch copy Baton Pass. |
+| Gen3. Mew uses Splash. | Both moves copy Splash. |
+| Core. Mew switches via Baton Pass. | Mimic and Sketch remain unchanged. |
+
+## Sand Tomb does not bind
+
+**Cause.** The [Sand Tomb record](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L364) selects an ordinary hit. It never reaches [the binding command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_2.asm#L151-L210).
+
+**Possible correction.** Give Sand Tomb a binding effect and add it to the binding text table.
+
+The [description](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/descriptions.asm#L1679-L1681) specifies two to five turns. The [traps](../tests/battles/switches/traps.rs) cases check both the live counter and the next switch choice. [Sources](sources.md#switches-and-entry-hazards).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. First turn after a hit. | Switch blocked. | Switch allowed. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::traps::sand_tomb_prevents_a_normal_switch::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. First turn after a hit. | Switch blocked. | Switch allowed. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::traps::sand_tomb_prevents_a_normal_switch::opponent --> <!-- observed false, expected true --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. Use Wrap on the same target. | Switch blocked. |
+| Gen3. Use Mud-Slap on the same target. | Switch allowed. |
 
 ## Repeat the checks
 

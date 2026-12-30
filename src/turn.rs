@@ -5,13 +5,16 @@ use anyhow::{Context, Result, bail, ensure};
 use vibe_emu_core::{debug::Register, gameboy::Breakpoint};
 
 mod actions;
+pub(crate) use actions::selection;
 mod choices;
 mod hits;
 
-pub use actions::Action;
+pub use actions::{Action, switch};
+mod menu;
 pub(crate) use choices::Choices;
 pub use choices::{AccuracyCheck, RandomCheck};
 pub use hits::{Hit, Survival};
+pub use menu::{FightMenu, MoveRestriction};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MoveOrder {
@@ -22,6 +25,8 @@ pub struct MoveOrder {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Turn {
     pub number: u32,
+    /// The next opposing species at the moment CSE offers a free switch.
+    pub switch_offer: Option<crate::Species>,
     /// The opponent decision at the start of combat. An early exit can prevent this decision.
     pub opponent_action: Option<Action>,
     pub accuracy_checks: Vec<AccuracyCheck>,
@@ -95,10 +100,37 @@ const DISPLAY: &[&str] = &[
     "_AppearUserLowerSub",
     "_AppearUserRaiseSub",
     "ApplyTilemap",
+    "AnimateExpBar.LoopBarAnimation",
+    "AnimateEndOfExpBar",
+    "PrintTempMonStats",
+    "WaitPressAorB_BlinkCursor",
+    "LoadStandardMenuHeader",
+    "ExitMenu",
+    "ClearBGPalettes",
+    "GetSGBLayout",
+    "EnemySwitch_TrainerHud",
+    "PlayVictoryMusic",
+    "SetUpBattlePartyMenu",
+    "_LoadBattleFontsHPBar",
+    "PlayerMonFaintedAnimation",
+    "EnemyMonFaintedAnimation",
+    "SlideBattlePicOut",
+    "ClearPalettes",
+    "_LoadHPBar",
+    "CloseWindow",
+    "GetMemSGBLayout",
+    "SetDefaultBGPAndOBP",
+    "PlayStereoCry",
+    "FinishBattleAnim",
+    "UpdatePlayerHUD",
+    "UpdateEnemyHUD",
+    "AnimateFrontpic",
 ];
 const EVENTS: &[&str] = &[
     "BattleTurn",
     "BattleMenu",
+    "LoadEnemyMon.Happiness",
+    "PrintText",
     "MoveSelectionScreen",
     "AIChooseMove",
     "AI_SwitchOrTryItem",
@@ -113,8 +145,16 @@ const EVENTS: &[&str] = &[
     "BattleCommand_ApplyDamage.done_damage",
     "HandleBetweenTurnEffects",
     "ResidualDamage",
-    "HandleEnemyMonFaint",
-    "HandlePlayerMonFaint",
+    "OfferSwitch",
+    "PickSwitchMonInBattle",
+    "TryToRunAwayFromBattle.fled",
+    "WildFled_EnemyFled_LinkBattleCanceled",
+    "BattleCommand_Teleport.run_away",
+    "CheckWhetherSwitchmonIsPredetermined",
+    "ForcePickPartyMonInBattle",
+    "PlaceYesNoBox",
+    "WinTrainerBattle",
+    "LostBattle",
 ];
 
 pub(crate) fn execute(
@@ -146,6 +186,10 @@ pub(crate) fn execute(
     let mut hits = hits::Hits::default();
     let mut first = None;
     let mut actions = 0;
+    let mut switch_offer = None;
+    let mut offer_slot = None;
+    let mut asking_switch = false;
+    let mut attempted_run = false;
     let mut after_first = None;
     let mut before_residual = None;
     let mut outcome = Outcome::InProgress;
@@ -163,9 +207,21 @@ pub(crate) fn execute(
             .with_context(|| format!("turn {number}, after {last}, rolls {:?}", choices.random))?;
         if point == RETURN {
             ensure!(
-                emu.byte("wBattleEnded")? != 0 || emu.byte("wForcedSwitch")? != 0,
+                outcome != Outcome::InProgress
+                    || emu.byte("wBattleEnded")? != 0
+                    || emu.byte("wForcedSwitch")? != 0,
                 "unexpected return from BattleTurn"
             );
+            if outcome == Outcome::InProgress && emu.byte("wForcedSwitch")? != 0 {
+                outcome = if side(emu)? == Side::Opponent {
+                    Outcome::Escaped
+                } else {
+                    Outcome::Fled
+                };
+            }
+            if emu.word("wEnemyMonHP")? == 0 {
+                outcome = Outcome::Won;
+            }
             break;
         }
         let index = points
@@ -201,29 +257,92 @@ pub(crate) fn execute(
                 }
                 emu.skip_display_call();
             }
-            "BattleMenu" | "MoveSelectionScreen" | "AI_SwitchOrTryItem" => {
-                if name == "BattleMenu" {
+            "BattleMenu" if player == Action::Run => {
+                ensure!(
+                    !attempted_run,
+                    "Run returned to the action menu, choose a fallback"
+                );
+                attempted_run = true;
+                emu.jump("BattleMenu_Run")?;
+            }
+            "TryToRunAwayFromBattle.fled" => {
+                outcome = Outcome::Escaped;
+                emu.gb.step();
+            }
+            "WildFled_EnemyFled_LinkBattleCanceled" => {
+                outcome = Outcome::Fled;
+                emu.gb.step();
+            }
+            "BattleCommand_Teleport.run_away" => {
+                outcome = if side(emu)? == Side::Player {
+                    Outcome::Escaped
+                } else {
+                    Outcome::Fled
+                };
+                emu.gb.step();
+            }
+            "BattleMenu" => {
+                if let Action::Switch(slot) = player {
+                    emu.set("wCurPartyMon", slot - 1)?;
+                    emu.jump("TryPlayerSwitch")?;
+                } else {
                     emu.set("wBattlePlayerAction", 0)?;
-                } else if name == "MoveSelectionScreen" {
-                    let (slot, id) = p.context("no selection supplied for the player")?;
-                    emu.set("wCurMoveNum", slot)?;
-                    emu.set("wCurPlayerMove", id)?;
+                    emu.jump("BattleMenu_Fight")?;
                 }
+            }
+            "MoveSelectionScreen" if player == Action::Move(Move::STRUGGLE) && p.is_none() => {
+                // MoveSelectionScreen starts with this check, returning Z on Struggle.
+                emu.jump("CheckPlayerHasUsableMoves")?;
+            }
+            "AI_SwitchOrTryItem" => {
+                if let Action::Switch(slot) = opponent {
+                    emu.set("wEnemySwitchMonIndex", slot)?;
+                    emu.jump("AI_TrySwitch")?;
+                } else if opponent == Action::Auto {
+                    emu.gb.step();
+                } else {
+                    emu.reg(Register::AF, 0x80);
+                    emu.skip_display_call();
+                }
+            }
+            "LoadEnemyMon.Happiness" if emu.byte("wBattleMode")? == 2 => {
+                // Supply the class-dependent genetic inputs before CalcMonStats.
+                // The trainer loader chooses the party slot and reads HP, moves and status.
+                let slot = emu.byte("wCurPartyMon")? + 1;
+                if emu.gen3 {
+                    emu.write(
+                        "wEnemyMonIVs",
+                        &emu.read::<6>(&format!("wOTPartyMon{slot}IVs"))?,
+                    )?;
+                } else {
+                    emu.write(
+                        "wEnemyMonDVs",
+                        &emu.read::<2>(&format!("wOTPartyMon{slot}DVs"))?,
+                    )?;
+                }
+                emu.gb.step();
+            }
+            "MoveSelectionScreen" => {
+                let (slot, id) = p.context("no selection supplied for the player")?;
+                emu.set("wCurMoveNum", slot)?;
+                emu.set("wCurPlayerMove", id)?;
                 emu.reg(Register::AF, 0x80);
                 emu.skip_display_call();
             }
-            "StdBattleTextbox" | "BattleTextbox" => {
+            "StdBattleTextbox" | "BattleTextbox" | "PrintText" => {
                 let bank = if name == "StdBattleTextbox" {
                     emu.rom.symbol("BattleText")?.bank
                 } else {
                     emu.byte("hROMBank")?.into()
                 };
-                messages.record(
-                    emu.rom
-                        .nearest(bank, u16::from_be_bytes([cpu.h, cpu.l]))
-                        .to_string(),
-                );
-                emu.skip_display_call();
+                let address = u16::from_be_bytes([cpu.h, cpu.l]);
+                messages.record(emu.rom.nearest(bank, address).to_string());
+                let used = emu.rom.symbol("UsedMoveText")?;
+                if name == "BattleTextbox" && used.bank == bank && used.address == address {
+                    emu.used_move_text()?;
+                } else {
+                    emu.skip_display_call();
+                }
             }
             "BattleRandom" => {
                 let roll = choices.random(emu)?;
@@ -231,15 +350,25 @@ pub(crate) fn execute(
                 emu.skip_display_call();
             }
             "Battle_PlayerFirst" | "Battle_EnemyFirst" => {
-                first = Some(if name == "Battle_PlayerFirst" {
-                    Side::Player
-                } else {
-                    Side::Opponent
-                });
+                if matches!(player, Action::Switch(_)) {
+                    after_first = Some(State::read(emu, Outcome::InProgress, number)?);
+                }
+                first = Some(
+                    if matches!(opponent, Action::Switch(_)) && !matches!(player, Action::Switch(_))
+                    {
+                        Side::Opponent
+                    } else if name == "Battle_PlayerFirst" {
+                        Side::Player
+                    } else {
+                        Side::Opponent
+                    },
+                );
                 emu.gb.step();
             }
             "DoPlayerTurn" | "DoEnemyTurn" => {
-                if actions == 1 && after_first.is_none() {
+                if (actions == 1 || matches!(opponent, Action::Switch(_)) && first.is_some())
+                    && after_first.is_none()
+                {
                     after_first = Some(State::read(emu, Outcome::InProgress, number)?);
                 }
                 actions += 1;
@@ -254,7 +383,7 @@ pub(crate) fn execute(
                 emu.gb.step();
             }
             "ResidualDamage" => {
-                if actions == 1 {
+                if actions == 1 && after_first.is_none() && first.is_some() {
                     after_first = Some(State::read(emu, Outcome::InProgress, number)?);
                 }
                 emu.gb.step();
@@ -263,8 +392,57 @@ pub(crate) fn execute(
                 before_residual = Some(State::read(emu, Outcome::InProgress, number)?);
                 emu.gb.step();
             }
-            "HandleEnemyMonFaint" | "HandlePlayerMonFaint" => {
-                outcome = if name == "HandleEnemyMonFaint" {
+            "CheckWhetherSwitchmonIsPredetermined" => {
+                if emu.byte("wEnemySwitchMonIndex")? == 0 {
+                    emu.set(
+                        "wEnemySwitchMonIndex",
+                        choices.replacement(emu, Side::Opponent)?,
+                    )?;
+                }
+                emu.gb.step();
+            }
+            "ForcePickPartyMonInBattle" => {
+                let slot = choices.replacement(emu, Side::Player)?;
+                emu.set("wCurPartyMon", slot - 1)?;
+                emu.reg(Register::AF, 0x80);
+                emu.skip_display_call();
+            }
+            "OfferSwitch" => {
+                let id = emu.index("Pokemon", emu.byte("wTempEnemyMonSpecies")?)?;
+                switch_offer =
+                    Some(crate::Species::from_id(id).context("unknown species in switch offer")?);
+                asking_switch = true;
+                emu.gb.step();
+            }
+            "PlaceYesNoBox" => {
+                let yes = if asking_switch {
+                    asking_switch = false;
+                    offer_slot = choices.offers.pop_front().flatten();
+                    offer_slot.is_some()
+                } else {
+                    let caller = emu.rom.nearest(
+                        emu.byte("hROMBank")?.into(),
+                        emu.return_address().saturating_sub(1),
+                    );
+                    ensure!(
+                        caller.starts_with("AskUseNextPokemon"),
+                        "unexpected yes/no prompt from {caller}"
+                    );
+                    choices.use_next.pop_front().unwrap_or(true)
+                };
+                emu.set("wMenuCursorY", if yes { 1 } else { 2 })?;
+                emu.reg(Register::AF, if yes { 0x80 } else { 0x10 });
+                emu.skip_display_call();
+            }
+            "PickSwitchMonInBattle" => {
+                let slot = offer_slot.take().context("no choice for free switch")?;
+                actions::reserve(emu, Side::Player, slot)?;
+                emu.set("wCurPartyMon", slot - 1)?;
+                emu.reg(Register::AF, 0x80);
+                emu.skip_display_call();
+            }
+            "WinTrainerBattle" | "LostBattle" => {
+                outcome = if name == "WinTrainerBattle" {
                     Outcome::Won
                 } else {
                     Outcome::Lost
@@ -277,13 +455,18 @@ pub(crate) fn execute(
         }
     }
     emu.reg(Register::SP, sp);
+    ensure!(
+        first.is_some() || outcome != Outcome::InProgress,
+        "no move order or battle outcome"
+    );
     choices.finish()?;
     let after = State::read(emu, outcome, number)?;
     let before_residual = before_residual.unwrap_or(after);
     Ok(Turn {
         before,
         number,
-        opponent_action: Some(opponent),
+        switch_offer,
+        opponent_action: first.map(|_| opponent),
         after,
         accuracy_checks: choices.checks,
         random_checks: choices.random,
@@ -292,7 +475,7 @@ pub(crate) fn execute(
         order: first.map(|_| MoveOrder {
             tie_roll: choices.tie,
         }),
-        first: first.context("no move order")?,
+        first: first.unwrap_or(Side::Player),
         after_first: after_first.unwrap_or(before_residual),
         before_residual,
     })

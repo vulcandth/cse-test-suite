@@ -5,6 +5,8 @@ use anyhow::{Context, Result, ensure};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     Move(Move),
+    Switch(u8),
+    Run,
     /// Leave the opponent's move selection to the game.
     Auto,
     /// Let a multi-turn move or recharge continue.
@@ -15,6 +17,19 @@ impl From<Move> for Action {
     fn from(movement: Move) -> Self {
         Self::Move(movement)
     }
+}
+
+/// Select a party member by its one-based slot.
+pub fn switch(slot: u8) -> Action {
+    Action::Switch(slot)
+}
+
+pub(crate) fn reserve(emu: &Emulator, side: Side, slot: u8) -> Result<()> {
+    ensure!(slot != side.slot(emu)?, "slot {slot} is already active");
+    let next = crate::state::party(emu, side, slot)?;
+    ensure!(!next.is_egg, "slot {slot} is an egg");
+    ensure!(!next.fainted(), "slot {slot} has fainted");
+    Ok(())
 }
 
 pub(crate) fn selection(
@@ -29,26 +44,65 @@ pub(crate) fn selection(
             ensure!(side == Side::Opponent, "only the opponent has AI");
             Ok(None)
         }
+        Action::Run => {
+            ensure!(
+                side == Side::Player && emu.byte("wBattleMode")? == 1,
+                "Run requires a player in a wild battle"
+            );
+            ensure!(!user.locked_in(), "locked into a move");
+            Ok(None)
+        }
+        Action::Switch(slot) => {
+            ensure!(
+                side == Side::Player || emu.byte("wBattleMode")? != 1,
+                "a wild opponent cannot switch"
+            );
+            ensure!(!user.locked_in(), "{side:?} is locked into a move");
+            ensure!(
+                user.wrap_turns == 0 && !state.active(side.other()).mean_look(),
+                "{side:?} is trapped"
+            );
+            reserve(emu, side, slot)?;
+            // ParseEnemyAction runs before the trainer chooses to switch.
+            if side == Side::Opponent {
+                let ids = emu.read::<4>(&side.mon("Moves"))?;
+                return Ok(ids
+                    .into_iter()
+                    .enumerate()
+                    .find(|&(i, id)| {
+                        id != 0
+                            && user.remaining_pp[i] > 0
+                            && user.disabled_move != Some(user.moves[i])
+                    })
+                    .map(|(i, id)| (i as u8, id)));
+            }
+            Ok(None)
+        }
         Action::Continue => {
             ensure!(
-                user.charging()
-                    || user.recharging()
-                    || user.rampaging()
-                    || user.biding()
-                    || user.rolling_out()
-                    || user.encored_move.is_some(),
+                user.locked_in() || user.encored_move.is_some(),
                 "{side:?} has no forced move"
             );
             Ok(None)
         }
         Action::Move(m) => {
+            let menu = super::FightMenu::read(user);
+            if let Some((_, reason)) = menu.blocked.iter().find(|(v, _)| *v == m) {
+                anyhow::bail!("{m:?} is blocked: {}", reason.description());
+            }
+            ensure!(
+                menu.actions.contains(&action),
+                "{side:?} cannot select {m:?} from {:?}",
+                menu.actions
+            );
+            if m == Move::STRUGGLE && !user.moves.contains(&m) {
+                return Ok(None);
+            }
             let i = user
                 .moves
                 .iter()
-                .position(|&v| v == m && v != Move::NO_MOVE)
-                .with_context(|| format!("{side:?} does not know {m:?}"))?;
-            ensure!(user.remaining_pp[i] > 0, "{m:?} has no PP");
-            ensure!(user.disabled_move != Some(m), "{m:?} is disabled");
+                .position(|&v| v == m)
+                .context("missing move")?;
             let id = emu.read::<4>(&side.mon("Moves"))?[i];
             Ok(Some((i as u8, id)))
         }

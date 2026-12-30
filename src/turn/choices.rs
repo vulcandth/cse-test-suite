@@ -20,6 +20,10 @@ pub struct RandomCheck {
 
 #[derive(Default, Debug)]
 pub(crate) struct Choices {
+    pub offers: VecDeque<Option<u8>>,
+    pub use_next: VecDeque<bool>,
+    pub escape: VecDeque<u8>,
+    pub replacements: [VecDeque<u8>; 2],
     pub accuracy: [VecDeque<u8>; 2],
     pub critical: [VecDeque<u8>; 2],
     pub variation: [VecDeque<u8>; 2],
@@ -34,6 +38,19 @@ pub(crate) struct Choices {
 }
 
 impl Choices {
+    pub fn replacement(&mut self, emu: &Emulator, side: Side) -> Result<u8> {
+        if let Some(slot) = self.replacements[side as usize].pop_front() {
+            super::actions::reserve(emu, side, slot)?;
+            return Ok(slot);
+        }
+        let count = emu.byte(&format!("{}Count", side.names().2))?;
+        for slot in 1..=count {
+            if slot != side.slot(emu)? && crate::state::party(emu, side, slot)?.can_battle() {
+                return Ok(slot);
+            }
+        }
+        anyhow::bail!("no replacement for {side:?}")
+    }
     pub fn random(&mut self, emu: &Emulator) -> Result<u8> {
         let bank = u16::from(emu.byte("hROMBank")?);
         let caller = emu
@@ -56,6 +73,8 @@ impl Choices {
             (self.variation[i].pop_front(), 255)
         } else if caller == "BattleCommand_EffectChance.got_move_chance" {
             (self.effects[i].pop_front(), 255)
+        } else if caller == "TryToRunAwayFromBattle.cant_escape_2" {
+            (self.escape.pop_front(), 128)
         } else if caller == "ParseEnemyAction.loop2" {
             (self.wild, 0)
         } else {
@@ -88,7 +107,11 @@ impl Choices {
     }
     pub fn finish(&self) -> Result<()> {
         ensure!(
-            self.rolls.is_empty()
+            self.offers.is_empty()
+                && self.use_next.is_empty()
+                && self.escape.is_empty()
+                && self.replacements.iter().all(VecDeque::is_empty)
+                && self.rolls.is_empty()
                 && self.ties.is_empty()
                 && self
                     .accuracy
@@ -97,7 +120,7 @@ impl Choices {
                     .chain(&self.variation)
                     .chain(&self.effects)
                     .all(VecDeque::is_empty),
-            "unused required rolls: {self:?}"
+            "unused required choices or rolls: {self:?}"
         );
         Ok(())
     }
