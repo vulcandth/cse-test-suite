@@ -15,18 +15,22 @@ Map each new test or group to evidence in [docs/sources.md](docs/sources.md). Ex
 ## Where a case belongs
 
 * Put common rules under `tests/battles/` and register the module in `tests/battles/main.rs`. Wrap a branch-specific case in a core_only! or gen3_only! block next to its shared controls.
-* Use `Battle::new(PROFILE, side)` for a fresh machine. Test both values in `SIDES`. Use `load_move` or `species` for a 16-bit game index. Never assume that an in-memory ID equals a Pokédex number.
+* Start with `use crate::support::prelude::*`, then `Battle::new(mon(...), mon(...))?` and `b.turn(...)?`. Use `Battle::builder(...).stage(...).start()?` for a starting stage. See [fixtures](tests/battles/fixtures.rs). For either orientation, use `battle`, `builder`, `play`, `held` and `both_sides!` in [support/sides.rs](tests/battles/support/sides.rs).
+* A targeted `accuracy_roll`, `critical_roll`, `damage_roll`, `effect_roll` or `speed_tie_roll` must be consumed in the next turn. Use `rolls` for other required raw bytes, or `optional_rolls` for a decision that may be skipped. Check `turn.random_checks` when diagnosing which routine made the request. A neutral attack defaults to a hit, no critical, maximum damage and no optional secondary effect. [Move helpers](tests/battles/support/attacks.rs) keep those assumptions in one place.
+* Use `Emulator::new(PROFILE, side)` for a routine-level test. Use `load_move` or `species` for a 16-bit game index. Never assume an in-memory ID equals a Pokédex number. Regenerate the typed identifiers with `python scripts/sync-ids.py` after building both pins.
 * Use the same inputs for the control except for the condition under test. Include neighboring integer values at rounding boundaries. Keep the expected result independent of ROM data and identify the failing input in the assertion.
 * If a discrepancy survives a fixture check, retain the intended assertion. Record commit, reproduction command, expected and actual results, controls, evidence and uncertainties in [docs/regressions.md](docs/regressions.md). Mark only that case with a reasoned `#[ignore]` after reproducing it. Keep controls active and recheck ignored cases on every pin update. Remove the attribute when resolved.
 
 ## Another generation
 
-Add `scripts/<target>.rev` with the full commit, a ROM-gated integration target in `Cargo.toml`, a Cargo alias, and `tests/<target>.rs`. The test binary name selects the checkout. Register the layout check in `src/rom.rs`. Validate the build tool version, bank layout, RAM fields, ID conversions and observation points before reusing helpers. Import only applicable groups, splitting the shared module if needed. Add the target to the workflow matrix, README and evidence index. Run both the old and new targets.
+Add `scripts/<target>.rev` with the full commit, a ROM-gated integration target in `Cargo.toml`, a Cargo alias, and `tests/battles/<target>.rs`. The test root supplies PROFILE and GEN. Add the generation mapping in src/setup.rs. Register the layout check in `src/rom.rs`. Validate the build tool version, bank layout, RAM fields, ID conversions and observation points before reusing helpers. Import only applicable groups, splitting the shared module if needed. Add the target to the workflow matrix, README and evidence index. Run both the old and new targets.
 
 ## Before submitting
 
 ```sh
 cargo fmt --all --check
+rustfmt --edition 2024 --check tests/battles/main.rs
+python scripts/sync-ids.py --check
 cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked
 cargo battle --no-fail-fast

@@ -12,8 +12,8 @@ const LEVELS: [&str; 7] = [
     "EvaLevel",
 ];
 
-fn fixture(side: Side) -> Result<Battle> {
-    let mut b = Battle::new(PROFILE, side)?;
+fn fixture(side: Side) -> Result<Emulator> {
+    let mut b = Emulator::new(PROFILE, side)?;
     b.set("wLinkMode", 2)?;
     for s in SIDES {
         b.write(&s.var("StatLevels"), &[7; 7])?;

@@ -1,6 +1,39 @@
-//! Battle routine harness for CrystalShireEngine.
-mod rom;
+//! Emulator-backed battle scenarios for Core and Gen3 of CrystalShireEngine.
+#![forbid(unsafe_code)]
+
 pub use anyhow::Result;
-pub use rom::Rom;
 mod battle;
-pub use battle::{Battle, SIDES, Side};
+pub mod dex;
+mod emulator;
+mod messages;
+mod rom;
+mod setup;
+mod state;
+mod team;
+mod turn;
+
+pub use battle::{Battle, BattleBuilder};
+pub use dex::{Item, Move, Nature, Species, Type, item, moves, nature, species, types};
+pub use emulator::Emulator;
+pub use messages::Messages;
+pub use rom::{Rom, Symbol};
+pub use state::{Active, Member, Outcome, SIDES, Side, Stat, State, Weather};
+pub use team::{Mon, Status, Team, egg, mon};
+pub use turn::{AccuracyCheck, Action, Hit, MoveOrder, RandomCheck, Survival, Turn};
+
+pub mod prelude {
+    pub use crate::{
+        AccuracyCheck, Action,
+        Action::{Auto, Continue},
+        Active, Hit, Item, Member, Messages, Mon, Move, MoveOrder, Nature, Outcome, RandomCheck,
+        Result, Side,
+        Side::{Opponent, Player},
+        Species, Stat,
+        Stat::*,
+        State, Status, Survival, Team, Turn, Type, Weather, egg, item, mon,
+        moves::*,
+        nature,
+        species::*,
+        types,
+    };
+}

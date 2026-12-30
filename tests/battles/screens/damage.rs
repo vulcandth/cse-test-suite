@@ -4,7 +4,7 @@ use cse_test_suite::*;
 
 fn check(movement: u16, matching: u8, other: u8) -> Result<()> {
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         b.load_move(movement)?;
         let mut damage = |screen| -> Result<u16> {
             b.set(&side.other().var("Screens"), screen)?;

@@ -10,7 +10,7 @@ const NAMES: [&str; 17] = [
 ];
 
 fn matchup(
-    b: &mut Battle,
+    b: &mut Emulator,
     side: Side,
     attack: u8,
     target: [u8; 2],
@@ -33,7 +33,7 @@ fn single(attack: usize, defense: usize, expected: u8) -> Result<()> {
         _ => unreachable!(),
     };
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         assert_eq!(
             matchup(&mut b, side, TYPES[attack], [TYPES[defense]; 2], false)?,
             factor,
@@ -103,7 +103,7 @@ chart! {
 #[test]
 fn dual_types_stack_in_either_order() -> Result<()> {
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         for (attack, x, y, factor) in [
             (25, 4, 2, 40),   // Ice vs Ground/Flying
             (20, 22, 21, 10), // Fire vs Grass/Water
@@ -125,7 +125,7 @@ fn dual_types_stack_in_either_order() -> Result<()> {
 #[test]
 fn foresight_only_removes_normal_and_fighting_ghost_immunity() -> Result<()> {
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         for (attack, target, after) in [
             (0, [8, 8], 10),
             (1, [8, 8], 10),

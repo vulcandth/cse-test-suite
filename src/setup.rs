@@ -1,0 +1,215 @@
+//! Translate PC-style fixtures into CSE's party format. Let the game allocate
+//! IDs and calculate base stats, experience, status penalties and types.
+use crate::{BattleBuilder, Emulator, Mon, SIDES, Side, Status, dex, nature};
+use anyhow::{Context, Result, bail, ensure};
+use vibe_emu_core::debug::Register;
+
+pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emulator> {
+    let profile = match GEN {
+        2 => "core",
+        3 => "gen3",
+        _ => bail!("unsupported generation {GEN}"),
+    };
+    let mut emu = Emulator::new(profile, Side::Player)?;
+    emu.set("wOptions", 0x80)?;
+    emu.set("wBattleMode", if options.wild { 1 } else { 2 })?;
+    emu.set("wBattleParticipantsNotFainted", 1)?;
+    emu.set("wBattleParticipantsIncludingFainted", 1)?;
+    for side in SIDES {
+        let team = &options.teams[side as usize].0;
+        let party = side.names().2;
+        let mut species = Vec::with_capacity(team.len() + 1);
+        for (i, mon) in team.iter().enumerate() {
+            let id = member(&mut emu, &format!("{party}Mon{}", i + 1), mon)
+                .with_context(|| format!("setting up {side:?} slot {}", i + 1))?;
+            species.push(if mon.egg { 0xfd } else { id });
+        }
+        emu.set(&format!("{party}Count"), team.len() as u8)?;
+        species.push(0xff);
+        emu.write(&format!("{party}Species"), &species)?;
+    }
+    emu.set("wCurPartyMon", 0)?;
+    opponent(&mut emu, 1)?;
+    emu.call("InitBattleMon")?;
+    emu.call("ResetEnemyStatLevels")?;
+    emu.call("ResetPlayerStatLevels")?;
+    emu.call("NewEnemyMonStatus")?;
+    emu.call("NewBattleMonStatus")?;
+    for side in SIDES {
+        let lead = &options.teams[side as usize].0[0];
+        let active = crate::Member::read(&emu, side.names().0)?;
+        let original = crate::state::party(&emu, side, 1)?;
+        ensure!(
+            active.species == lead.species
+                && active.item == lead.item
+                && active.hp == original.hp
+                && active.max_hp == original.max_hp
+                && active.level == lead.level
+                && active.status == original.status
+                && active.moves == original.moves
+                && active.remaining_pp == original.remaining_pp
+                && active.pp_up_counts == original.pp_up_counts,
+            "inconsistent {side:?} lead: {active:?} from {original:?}"
+        );
+        if lead.status == Status::Toxic {
+            emu.set(&side.var("SubStatus5"), 1)?;
+        }
+        let mut levels = [7; 7];
+        let mut configured = [false; 7];
+        for &(target, stat, value) in &options.stages {
+            if target == side {
+                ensure!((-6..=6).contains(&value), "stage outside -6..=6");
+                ensure!(
+                    !configured[stat as usize],
+                    "duplicate {side:?} {stat:?} stage"
+                );
+                configured[stat as usize] = true;
+                levels[stat as usize] = (value + 7) as u8;
+            }
+        }
+        if levels != [7; 7] {
+            emu.write(&side.var("StatLevels"), &levels)?;
+            emu.set("wApplyStatLevelMultipliersToEnemy", side as u8)?;
+            emu.call("ApplyStatLevelMultiplierOnAllStats")?;
+            emu.call(if side == Side::Player {
+                "ApplyStatusEffectOnPlayerStats"
+            } else {
+                "ApplyStatusEffectOnEnemyStats"
+            })?;
+        }
+    }
+    emu.set("hBattleTurn", 0)?;
+    Ok(emu)
+}
+
+// Ordinary trainer entry generates new IVs/DVs from the trainer class. A
+// scripted opponent instead starts with the requested party record. Keep
+// link and Tower entry separate so their copying logic can be tested intact.
+pub(crate) fn opponent(emu: &mut Emulator, slot: u8) -> Result<()> {
+    let prefix = format!("wOTPartyMon{slot}");
+    let src = |name: &str| format!("{prefix}{name}");
+    emu.set("wCurOTMon", slot - 1)?;
+    emu.write("wEnemyMonSpecies", &emu.read::<6>(&src("Species"))?)?;
+    if emu.gen3 {
+        emu.write("wEnemyMonIVs", &emu.read::<11>(&src("IVs"))?)?;
+    } else {
+        emu.write("wEnemyMonDVs", &emu.read::<7>(&src("DVs"))?)?;
+    }
+    emu.write("wEnemyMonLevel", &emu.read::<17>(&src("Level"))?)?;
+    emu.write("wEnemyMonNickname", &emu.read::<11>(&src("Nickname"))?)?;
+    emu.write("wEnemyStats", &emu.read::<10>(&src("Attack"))?)?;
+    let id = emu.byte(&src("Species"))?;
+    emu.set("wTempEnemyMonSpecies", id)?;
+    emu.set("wCurSpecies", id)?;
+    emu.call("GetBaseData")?;
+    emu.write("wEnemyMonType1", &emu.read::<2>("wBaseType1")?)?;
+    emu.write("wEnemyMonBaseStats", &emu.read::<5>("wBaseStats")?)?;
+    emu.set("wEnemyMonCatchRate", emu.byte("wBaseCatchRate")?)?;
+    emu.set("wEnemyMonBaseExp", emu.byte("wBaseExp")?)?;
+    emu.call("ApplyStatusEffectOnEnemyStats")?;
+    Ok(())
+}
+
+fn member(emu: &mut Emulator, prefix: &str, mon: &Mon) -> Result<u8> {
+    let field = |s: &str| format!("{prefix}{s}");
+    if !emu.gen3 {
+        ensure!(
+            mon.species.id() <= dex::CORE_NUM_POKEMON,
+            "{:?} is missing from Core",
+            mon.species
+        );
+        ensure!(
+            mon.nature == nature::HARDY && mon.ivs == [31; 6] && mon.form == 1 && !mon.female,
+            "Core uses DVs for stats and gender"
+        );
+    } else {
+        ensure!(mon.dvs == [15; 6], "use ivs for Gen3");
+    }
+    let id = emu.allocate("Pokemon", mon.species.id())?;
+    let item = emu.allocate(
+        "Item",
+        mon.item
+            .index(emu.gen3)
+            .with_context(|| format!("{:?} is absent", mon.item))?,
+    )?;
+    emu.set(&field("Species"), id)?;
+    emu.set(&field("Item"), item)?;
+    emu.set(&field("Level"), mon.level)?;
+    emu.set(&field("Status"), mon.status.encode()?)?;
+    emu.set(&field("Happiness"), mon.happiness)?;
+    emu.write(&field("EVs"), &mon.evs)?;
+    emu.write(&field("Nickname"), &[0x80, 0x50])?;
+    emu.write(&field("OT"), &[0x80, 0x50])?;
+    if emu.gen3 {
+        let [hp, atk, def, spe, spa, spd] = mon.ivs;
+        emu.write(
+            &field("IVs"),
+            &[
+                atk | ((spe >> 3) << 5),
+                def | (spe << 5),
+                spa | ((hp >> 3) << 5),
+                spd | (hp << 5),
+            ],
+        )?;
+        emu.write(
+            &field("Personality"),
+            &[
+                mon.nature.id(),
+                mon.form | ((mon.female as u8) << 7) | ((mon.egg as u8) << 6),
+            ],
+        )?;
+    } else {
+        let [hp, atk, def, spe, spa, spd] = mon.dvs;
+        ensure!(spa == spd, "Core uses one Special DV");
+        ensure!(
+            hp == ((atk & 1) << 3) | ((def & 1) << 2) | ((spe & 1) << 1) | (spa & 1),
+            "Core HP DV must match parity of other DVs"
+        );
+        emu.write(&field("DVs"), &[(atk << 4) | def, (spe << 4) | spa])?;
+    }
+    let mut moves = [0; 4];
+    let mut pp = [0; 4];
+    for (i, &m) in mon.moves.iter().enumerate() {
+        ensure!(
+            emu.gen3 || m.id() <= dex::CORE_NUM_ATTACKS,
+            "{m:?} is missing from Core"
+        );
+        emu.load_move(m.id())?;
+        moves[i] = emu.allocate("Move", m.id())?;
+        pp[i] = mon.initial_pp(m, emu.byte("wPlayerMoveStructPP")?)?;
+    }
+    emu.write(&field("Moves"), &moves)?;
+    emu.write(&field("PP"), &pp)?;
+    emu.set("wCurSpecies", id)?;
+    emu.set("wCurPartySpecies", id)?;
+    emu.set("wCurPartyLevel", mon.level)?;
+    emu.call("GetBaseData")?;
+    let current = experience(emu, mon.level)?;
+    let exp = if let Some(distance) = mon.xp_to_next {
+        experience(emu, mon.level + 1)?
+            .checked_sub(distance)
+            .filter(|&e| e >= current)
+            .context("xp_to_next exceeds level")?
+    } else {
+        current
+    };
+    emu.write(&field("Exp"), &exp.to_be_bytes()[1..])?;
+    emu.reg(Register::HL, emu.rom.symbol(&field("EVs"))?.address - 1);
+    emu.reg(Register::DE, emu.rom.symbol(&field("MaxHP"))?.address);
+    emu.reg(Register::BC, 0x0100);
+    emu.call("CalcMonStats")?;
+    let maximum = emu.word(&field("MaxHP"))?;
+    let hp = mon.hp.unwrap_or(maximum);
+    ensure!(
+        hp <= maximum && maximum > 0,
+        "invalid starting HP {hp}/{maximum}"
+    );
+    emu.put_word(&field("HP"), hp)?;
+    Ok(id)
+}
+
+fn experience(emu: &mut Emulator, level: u8) -> Result<u32> {
+    emu.reg(Register::DE, u16::from(level) << 8);
+    emu.call("CalcExpAtLevel")?;
+    Ok(u32::from_be_bytes(emu.read("hProduct")?))
+}

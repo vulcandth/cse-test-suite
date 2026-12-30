@@ -5,7 +5,7 @@ core_only! {
 #[test]
 fn low_kick_fixed_power() -> Result<()> {
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         b.load_move(0x43)?;
         for target in [25, 143] {
             b.species(side.other(), target)?;
@@ -26,7 +26,7 @@ gen3_only! {
 
 fn kick(target: u16, power: u8) -> Result<()> {
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         b.load_move(0x43)?;
         b.species(side, 25)?;
         b.species(side.other(), target)?;

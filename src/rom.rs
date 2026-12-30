@@ -1,7 +1,7 @@
 //! This module reads the game file and the RGBDS symbol file.
 use anyhow::{Context, Result, bail, ensure};
 use std::{
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     fs,
     path::Path,
     sync::{Arc, OnceLock},
@@ -83,6 +83,7 @@ fn parse_symbols(input: &str) -> Result<HashMap<String, Symbol>> {
 pub struct Rom {
     pub(crate) bytes: Vec<u8>,
     symbols: HashMap<String, Symbol>,
+    labels: BTreeMap<(u16, u16), String>,
 }
 
 impl Rom {
@@ -114,7 +115,22 @@ impl Rom {
         let bytes = fs::read(root.join("pokecrystal.gbc"))
             .with_context(|| format!("run bash scripts/build-rom.sh {profile} first"))?;
         let symbols = parse_symbols(&fs::read_to_string(root.join("pokecrystal.sym"))?)?;
-        let rom = Self { bytes, symbols };
+        let mut labels = BTreeMap::new();
+        for (name, symbol) in &symbols {
+            if symbol.address < 0x8000 {
+                let prev = labels
+                    .entry((symbol.bank, symbol.address))
+                    .or_insert_with(|| name.clone());
+                if name < prev {
+                    *prev = name.clone();
+                }
+            }
+        }
+        let rom = Self {
+            bytes,
+            symbols,
+            labels,
+        };
         ensure!(
             rom.bytes.get(0x134..0x13e) == Some(b"PM_CRYSTAL"),
             "unexpected game header"
@@ -143,6 +159,14 @@ impl Rom {
             .get(name)
             .copied()
             .with_context(|| format!("missing symbol {name}"))
+    }
+
+    pub(crate) fn nearest(&self, bank: u16, addr: u16) -> &str {
+        let bank = if addr < 0x4000 { 0 } else { bank };
+        self.labels
+            .range((bank, 0)..=(bank, addr))
+            .next_back()
+            .map_or("unknown", |(_, name)| name.as_str())
     }
 }
 

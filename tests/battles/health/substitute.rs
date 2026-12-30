@@ -5,7 +5,7 @@ use cse_test_suite::*;
 fn transaction(hp: u16, existing: bool, remaining: u16, created: bool) -> Result<()> {
     const FLAG: u8 = 1 << 4;
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         b.load_move(0xa4)?;
         b.put_word(&side.mon("MaxHP"), 403)?;
         b.put_word(&side.mon("HP"), hp)?;

@@ -1,6 +1,6 @@
 use crate::PROFILE;
 use cse_test_suite::*;
-fn check_hidden(b: &mut Battle, side: Side, index: u8, power: u8, input: &[u8]) -> Result<()> {
+fn check_hidden(b: &mut Emulator, side: Side, index: u8, power: u8, input: &[u8]) -> Result<()> {
     let types = [1, 2, 3, 4, 5, 7, 8, 9, 20, 21, 22, 23, 24, 25, 26, 27];
     b.set(&side.var("MoveStructType"), 0)?;
     let actual = b.call("BattleCommand_HiddenPower")?.d;
@@ -19,7 +19,7 @@ core_only! {
 fn hidden_power_dv_bits() -> Result<()> {
     // Exercise each type with every combination of power bits.
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         b.load_move(0xed)?;
         for t in 0..16u8 {
             for high in 0..16u8 {
@@ -46,7 +46,7 @@ gen3_only! {
 #[test]
 fn hidden_power_iv_bits() -> Result<()> {
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         b.load_move(0xed)?;
         for parity in 0..64u16 {
             for second in 0..64u16 {

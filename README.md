@@ -10,8 +10,8 @@ Each target builds a different game revision. Both targets run the [shared tests
 | [Core](tests/battles/core.rs) | [`5a45cbe7d`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7) | Generation II Hidden Power DVs and fixed-power Low Kick |
 | [Gen3](tests/battles/gen3.rs) | [`a7d64730b`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7d64730b8a0059f9d2730f31c9bee747aa19de4) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
-Shared checks cover all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect and Light Screen.
-The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) include three HP boundaries on each branch.
+The shared files cover move data, damage rolls, move order, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect and Light Screen.
+The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) list the failures, evidence and controls for each build.
 
 ## Run the tests
 
@@ -33,6 +33,8 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | --- | --- |
 | `cargo test --locked` | Harness unit tests without a game build |
 | `cargo battle` | Harness and both default battle suites |
+| `cargo core moves::tackle` | One move |
+| `cargo gen3 natures` | The 25 natures |
 | `cargo core type_chart` | Core type matchups |
 | `cargo gen3 low_kick` | Gen3 weight checks |
 | `cargo gen3 -- --list` | Test names |
@@ -42,11 +44,34 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 
 CI builds each branch independently. The default tests must pass. A separate step verifies the names and values of every known discrepancy against the report. Running `cargo regressions` directly returns a failing status while the discrepancies remain.
 
+## Writing a battle
+
+Each [test module](tests/battles/main.rs) runs on both branches unless it uses `core_only!` or `gen3_only!`. The branch prelude selects the build. The same [side helpers](tests/battles/support/sides.rs) can put the attacker on either side.
+
+```rust
+use crate::support::prelude::*;
+
+#[test]
+fn player_spends_pp_from_selected_slot() -> Result<()> {
+    let mut b = Battle::new(
+        mon(EEVEE, [TACKLE, GROWL, SPLASH, LEER]),
+        mon(MAGIKARP, [SPLASH]),
+    )?;
+    let before = b.player().pp(LEER);
+    b.turn(LEER, SPLASH)?;
+    assert_eq!(b.player().pp(LEER), before - 1);
+    Ok(())
+}
+```
+
+See [actions](tests/battles/actions.rs), [multi-turn fixtures](tests/battles/fixtures.rs), [individual moves](docs/move-sources.md) and [Gen3 natures](tests/battles/natures.rs).
+
 ## What runs
 
-The [Rust harness](src/battle.rs) runs the compiled routines with [vibe-emu-core](https://crates.io/crates/vibe-emu-core/1.0.0).
-It initializes RAM and the stack, resolves labels from the build's symbol table and uses CSE's own move and species ID conversion. Each test checks the player and enemy sides. The tests observe registers and battle RAM at specific points, including power before damage calculation. They do not drive menus, play complete turns, simulate link peers or verify animation timing.
+The [Rust harness](src/battle.rs) runs each CSE build with [vibe-emu-core 1.0.0](https://crates.io/crates/vibe-emu-core/1.0.0). It initializes independent parties and RAM, resolves game IDs through CSE's conversion tables, and calls the game's stat and move routines.
 
-Based on [vulcandth/pc-test-suite at 32c81cb](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb). The RGBDS symbol reader and emulator call pattern are adapted from [rom.rs](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb/src/rom.rs) and [emulator.rs](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb/src/emulator.rs). The [type chart](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb/tests/battles/type_chart.rs) and [power tests](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb/tests/battles/power) supplied test designs. Expected results are reviewed separately for CSE.
+[Turn tests](src/turn.rs) drive the compiled battle loop with scripted choices and random bytes. They record the move order, hit damage, accuracy checks, message labels and battle state. They bypass presentation routines. Tests of a specific routine can also use the [emulator](src/emulator.rs) directly. [Link and Tower entry](tests/battles/link/party.rs) checks an existing party record. It does not simulate a serial transfer. The scripted opponent uses its supplied stats so that a trainer class cannot overwrite the fixture.
+
+The [PC suite at 32c81cb](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb) supplied the team builder, state views, turn and hit records, side helpers, test organization and many case designs. The [evidence index](docs/sources.md) explains changes to their expectations.
 
 See [Contributing](CONTRIBUTING.md) to add a case or a generation.

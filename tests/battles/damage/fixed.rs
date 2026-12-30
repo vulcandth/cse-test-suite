@@ -4,7 +4,7 @@ use cse_test_suite::*;
 
 fn fixed(index: u16, cases: &[(u8, u16, u16)]) -> Result<()> {
     for side in SIDES {
-        let mut b = Battle::new(PROFILE, side)?;
+        let mut b = Emulator::new(PROFILE, side)?;
         b.load_move(index)?;
         for &(level, hp, damage) in cases {
             b.set(&side.mon("Level"), level)?;
