@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**86 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 494 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 596 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 4,017 of 4,103 checks. Gen3 passed 4,071 of 4,565 checks.
-The tables below give the 580 failures in 54 groups.
+Core passed 4,522 of 4,614 checks. Gen3 passed 4,544 of 5,140 checks.
+The tables below give the 688 failures in 63 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/b7484ab/docs/regressions.md) recorded 105 failures on Core and 494 on Gen3.
-The [Core comparison](sources.md#original-crystal-comparison) corrected 19 expectations. The other 86 Core and 494 Gen3 discrepancies still reproduce.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70c9ed9/docs/regressions.md) recorded 86 failures on Core and 494 on Gen3.
+Those checks still fail on the same revisions. The other 108 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -22,7 +22,7 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Flail and Reversal with more than 255 HP](#flail-and-reversal-with-more-than-255-hp) | 12 | Gen3 changes to a lower power one HP early at three limits. |
 | [Link and Battle Tower opponent data](#link-and-battle-tower-opponent-data) | 2 | Gen3 reads the opponent's caught location as its level and shifts the following fields. |
 | [Stockpile PP and the power of Dive and Leaf Blade](#stockpile-pp-and-the-power-of-dive-and-leaf-blade) | 7 | Gen3 uses later values for all three moves. |
-| [Bounce attacks on the first turn](#bounce-attacks-on-the-first-turn) | 3 | Gen3 deals damage during the turn that should only charge Bounce. |
+| [Bounce attacks on the first turn](#bounce-attacks-on-the-first-turn) | 5 | Gen3 deals damage during the turn that should only charge Bounce. |
 | [Minimum roll at 67 damage](#minimum-roll-at-67-damage) | 2 | Two Gen3 attacks deal one more HP of damage at the lowest roll. |
 | [Speed after a stat drop](#speed-after-a-stat-drop) | 6 | Gen3 uses rounded Core percentages for three negative stages. |
 | [Two-stage moves in Gen3](#two-stage-moves-in-gen3) | 14 | Three moves leave the stat unchanged. Fake Tears applies one stage. |
@@ -31,10 +31,10 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Pursuit after Baton Pass](#pursuit-after-baton-pass) | 2 | The player gets the switch bonus against a trainer’s Baton Pass recipient. |
 | [Pursuit against a voluntary switch](#pursuit-against-a-voluntary-switch) | 6 | Gen3 doubles final damage and can miss a switching target. |
 | [Bad poison on return](#bad-poison-on-return) | 3 | A normal switch downgrades bad poison in Gen3. |
-| [Temporary conditions after Baton Pass](#temporary-conditions-after-baton-pass) | 6 | Gen3 passes three additional Core conditions to the new member. |
+| [Temporary conditions after Baton Pass](#temporary-conditions-after-baton-pass) | 10 | Gen3 passes three additional Core conditions to the new member. |
 | [Copying Baton Pass](#copying-baton-pass) | 4 | Mimic and Sketch cannot copy a successful Baton Pass in Gen3. |
 | [Sand Tomb does not bind](#sand-tomb-does-not-bind) | 2 | Gen3 allows an ordinary switch immediately after Sand Tomb hits. |
-| [PP restoration on the active Pokémon](#pp-restoration-on-the-active-pokémon) | 19 | Gen3 copies PP over the active Pokémon’s IV and personality bytes. |
+| [PP restoration on the active Pokémon](#pp-restoration-on-the-active-pokémon) | 25 | Gen3 copies PP over the active Pokémon’s IV and personality bytes. |
 | [Guard Spec. after switching and on turn six](#guard-spec-after-switching-and-on-turn-six) | 2 | Gen3 ties Guard Spec. to its user with no five-turn limit. |
 | [X Accuracy in Gen3](#x-accuracy-in-gen3) | 2 | Gen3 bypasses accuracy checks instead of raising accuracy by one stage. |
 | [Escape attempts against a faster opponent](#escape-attempts-against-a-faster-opponent) | 4 | Gen3 uses a lower threshold and resets the attempt count on Fight. |
@@ -73,6 +73,15 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Move flinches during sleep on Gen3](#move-flinches-during-sleep-on-gen3) | 6 | Headbutt cannot interrupt waking, Snore or Sleep Talk. |
 | [Gen3 confusion damage reads the wrong Attack](#gen3-confusion-damage-reads-the-wrong-attack) | 82 | Most self-hits deal 2 HP. A +6 boost gives different results on each side. |
 | [Focus Band and confusion on Gen3](#focus-band-and-confusion-on-gen3) | 2 | A lethal self-hit bypasses Focus Band. |
+| [Disable on a depleted move with PP Ups](#disable-on-a-depleted-move-with-pp-ups) | 12 | Disable succeeds at zero remaining PP if a move has one or more PP Ups. |
+| [Disable duration on Gen3](#disable-duration-on-gen3) | 6 | Disable can persist for one, six or seven turns. |
+| [Disable during Encore on Gen3](#disable-during-encore-on-gen3) | 2 | An encored and disabled Tackle stops the user from attacking. |
+| [Bide duration on Gen3](#bide-duration-on-gen3) | 2 | One draw adds an extra turn before Bide releases. |
+| [Protect during a Gen3 rampage](#protect-during-a-gen3-rampage) | 18 | The user remains locked or becomes confused after hitting Protect. |
+| [Safeguard and Gen3 rampage confusion](#safeguard-and-gen3-rampage-confusion) | 6 | Safeguard prevents the user’s own confusion after a rampage. |
+| [Rollout and Ice Ball damage on Gen3](#rollout-and-ice-ball-damage-on-gen3) | 24 | The multiplier also scales the two fixed damage points. |
+| [Rage and Attack stages on Gen3](#rage-and-attack-stages-on-gen3) | 14 | Incoming hits leave the Attack stage unchanged. |
+| [Fury Cutter damage on Gen3](#fury-cutter-damage-on-gen3) | 12 | Consecutive moves multiply damage and Splash resets the count. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -164,11 +173,15 @@ The [Stockpile](../tests/battles/moves/stockpile.rs), [Dive](../tests/battles/mo
 
 All three [Bounce](../tests/battles/moves/bounce.rs) tests check the first turn before comparing damage or testing Protect. [とびはねる](https://wiki.pokemonwiki.com/wiki/とびはねる), revision 715317, requires two turns. The later assertions have not yet run.
 
+The [move lock checks](../tests/battles/locks/charge.rs) give Eevee 3 PP and select Splash for Mew. The extra hit prevents the checks of the forced action, PP cost and release from running. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Maximum roll. First turn. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::bounce::damage_at_the_highest_roll --> <!-- observed 1, expected 0 --> |
 | Minimum roll. First turn. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::bounce::damage_at_the_lowest_roll --> <!-- observed 1, expected 0 --> |
 | Protect on turn two. First turn. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::bounce::protect_prevents_damage --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Bounce with 3 PP. Turn one. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::charge::bounce_pays_one_pp_on_charge::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Bounce with 3 PP. Turn one. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::charge::bounce_pays_one_pp_on_charge::opponent --> <!-- observed 1, expected 0 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -359,6 +372,8 @@ The [recall](../tests/battles/switches/recall.rs) and [status](../tests/battles/
 
 The [temporary](../tests/battles/switches/temporary.rs) cases compare an ordinary switch with a pass. Each verifies the new slot and checks any transferred stat stage separately. [Sources](sources.md#switches-and-entry-hazards).
 
+The [Rollout and Ice Ball checks](../tests/battles/locks/rollout.rs) separately confirm that the replacement receives +1 Defense. The unexpected flag is visible before the follow-up attack. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Foresight. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::identification_after_baton_pass::player --> <!-- observed true, expected false --> |
@@ -367,6 +382,10 @@ The [temporary](../tests/battles/switches/temporary.rs) cases compare an ordinar
 | Gen3. Opponent. Minimize. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::minimize_after_baton_pass::opponent --> <!-- observed true, expected false --> |
 | Gen3. Player. Defense Curl. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::defense_curl_after_baton_pass::player --> <!-- observed true, expected false --> |
 | Gen3. Opponent. Defense Curl. | Flag clear. | Flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test switches::temporary::defense_curl_after_baton_pass::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Ice Ball after Defense Curl and Baton Pass. | Curl flag clear. | Curl flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_after_curl_and_baton_pass::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Ice Ball after Defense Curl and Baton Pass. | Curl flag clear. | Curl flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_after_curl_and_baton_pass::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Rollout after Defense Curl and Baton Pass. | Curl flag clear. | Curl flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_after_curl_and_baton_pass::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Rollout after Defense Curl and Baton Pass. | Curl flag clear. | Curl flag set. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_after_curl_and_baton_pass::opponent --> <!-- observed true, expected false --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -420,6 +439,8 @@ The [description](https://github.com/fellowship-of-the-roms/CrystalShireEngine/b
 
 Start two identical Mew with Growl, Tackle, Splash and Leer at 2, 3, 4 and 5 PP. Use an item on slot one. The byte checks select Tackle for single-move items. The snapshots cover four IV bytes and two personality bytes in memory order. These observations concern the active copy. [Fixture](../tests/battles/support/bag.rs) and [item sources](sources.md#the-bag).
 
+The [upgraded move checks](../tests/battles/locks/points.rs) start Leer at 32 of 36 PP and Tackle at the listed value out of 56 PP. Single-move items target Tackle. The control uses the same PP Up counts in Core. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Ether. Tackle. | 13 PP. | 3 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::ether::adds_ten_pp_to_tackle --> <!-- observed 3, expected 13 --> |
@@ -441,6 +462,12 @@ Start two identical Mew with Growl, Tackle, Splash and Leer at 2, 3, 4 and 5 PP.
 | Max Elixir. Splash. | 40 PP. | 4 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_elixir::restores_the_third_move_slot --> <!-- observed 4, expected 40 --> |
 | Max Elixir. Leer. | 30 PP. | 5 PP. | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_elixir::restores_the_last_move_slot --> <!-- observed 5, expected 30 --> |
 | Max Elixir. IV and personality bytes. | `[127, 255, 127, 255, 0, 1]` | `[127, 255, 40, 35, 40, 30]` | [Gen3 a7d64730][game-a7d64730] <!-- test bag::max_elixir::restoring_the_active_member_preserves_its_inherited_data --> <!-- observed [127, 255, 40, 35, 40, 30], expected [127, 255, 127, 255, 0, 1] --> |
+| Ether on Tackle at 42 PP. | 52 active PP. | 42 active PP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::points::ether_restores_ten_above_base_pp --> <!-- observed 42, expected 52 --> |
+| Ether on Tackle at 52 PP. | 56 active PP. | 52 active PP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::points::ether_stops_at_56_pp --> <!-- observed 52, expected 56 --> |
+| Max Ether on Tackle at 42 PP. | 56 active PP. | 42 active PP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::points::max_ether_restores_only_the_selected_move --> <!-- observed 42, expected 56 --> |
+| Elixir on Tackle at 52 PP. | 56 active PP. | 52 active PP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::points::elixir_respects_both_upgraded_limits --> <!-- observed 52, expected 56 --> |
+| Elixir on Tackle at 42 PP. | 52 active PP. | 42 active PP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::points::elixir_restores_ten_when_the_limit_permits --> <!-- observed 42, expected 52 --> |
+| Max Elixir on Tackle at 0 PP. | 56 active PP. | 0 active PP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::points::max_elixir_restores_both_upgraded_moves --> <!-- observed 0, expected 56 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -1589,6 +1616,255 @@ Give [a 2 HP Mew](../tests/battles/status/survival.rs) Focus Band and force a se
 | Change to roll 255. | Mew fainted. |
 | Remove Focus Band. | Mew fainted. |
 | Replace the self-hit with Dragon Rage. | Mew survived on roll 0 with 1 HP. |
+
+## Disable on a depleted move with PP Ups
+
+**Cause.** The [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/move_effects/disable.asm#L1-L73) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/disable.asm#L1-L73) checks test the whole PP byte. The two high bits record upgrades and can remain set at zero PP.
+
+**Possible correction.** Mask off the PP Up bits before checking whether the selected slot is empty.
+
+**Crystal.** Inherited. The [original PP check](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/move_effects/disable.asm#L31-L46) allows the same six cases. [CSE’s Struggle fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/8b1c4429448b7441335d839fe2c0a02468b880ad) applies to choosing a move after Disable. It does not cover eligibility for Disable itself. <!-- crystal matches -->
+
+In [the slot tests](../tests/battles/locks/slots.rs), Mew spends Tackle’s last point before Snorlax uses Disable. The high bits cannot pay for an attack. The same experiment with Encore rejects the empty move. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player. Tackle has 1 PP Up. | No disabled move. | Tackle disabled. | [Core 5a45cbe7][game-5a45cbe7] <!-- test locks::slots::disable_at_0_pp_with_1_upgrades::player --> <!-- observed Some(TACKLE), expected None --> |
+| Core. Opponent. Tackle has 1 PP Up. | No disabled move. | Tackle disabled. | [Core 5a45cbe7][game-5a45cbe7] <!-- test locks::slots::disable_at_0_pp_with_1_upgrades::opponent --> <!-- observed Some(TACKLE), expected None --> |
+| Gen3. Player. Tackle has 1 PP Up. | No disabled move. | Tackle disabled. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::slots::disable_at_0_pp_with_1_upgrades::player --> <!-- observed Some(TACKLE), expected None --> |
+| Gen3. Opponent. Tackle has 1 PP Up. | No disabled move. | Tackle disabled. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::slots::disable_at_0_pp_with_1_upgrades::opponent --> <!-- observed Some(TACKLE), expected None --> |
+| Core. Player. Tackle has 2 PP Ups. | No disabled move. | Tackle disabled. | [Core 5a45cbe7][game-5a45cbe7] <!-- test locks::slots::disable_at_0_pp_with_2_upgrades::player --> <!-- observed Some(TACKLE), expected None --> |
+| Core. Opponent. Tackle has 2 PP Ups. | No disabled move. | Tackle disabled. | [Core 5a45cbe7][game-5a45cbe7] <!-- test locks::slots::disable_at_0_pp_with_2_upgrades::opponent --> <!-- observed Some(TACKLE), expected None --> |
+| Gen3. Player. Tackle has 2 PP Ups. | No disabled move. | Tackle disabled. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::slots::disable_at_0_pp_with_2_upgrades::player --> <!-- observed Some(TACKLE), expected None --> |
+| Gen3. Opponent. Tackle has 2 PP Ups. | No disabled move. | Tackle disabled. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::slots::disable_at_0_pp_with_2_upgrades::opponent --> <!-- observed Some(TACKLE), expected None --> |
+| Core. Player. Tackle has 3 PP Ups. | No disabled move. | Tackle disabled. | [Core 5a45cbe7][game-5a45cbe7] <!-- test locks::slots::disable_at_0_pp_with_3_upgrades::player --> <!-- observed Some(TACKLE), expected None --> |
+| Core. Opponent. Tackle has 3 PP Ups. | No disabled move. | Tackle disabled. | [Core 5a45cbe7][game-5a45cbe7] <!-- test locks::slots::disable_at_0_pp_with_3_upgrades::opponent --> <!-- observed Some(TACKLE), expected None --> |
+| Gen3. Player. Tackle has 3 PP Ups. | No disabled move. | Tackle disabled. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::slots::disable_at_0_pp_with_3_upgrades::player --> <!-- observed Some(TACKLE), expected None --> |
+| Gen3. Opponent. Tackle has 3 PP Ups. | No disabled move. | Tackle disabled. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::slots::disable_at_0_pp_with_3_upgrades::opponent --> <!-- observed Some(TACKLE), expected None --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove the PP Ups. Keep Tackle at zero PP. | No disabled move. |
+| Leave 1 PP after use at each upgrade count. | Tackle disabled. |
+| Replace Disable with Encore. Tackle has no PP left. | No forced move. |
+
+## Disable duration on Gen3
+
+**Cause.** The [duration draw](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/disable.asm#L1-L73) masks the random byte to three bits and rejects zero. It uses the original one-to-seven range.
+
+**Possible correction.** Choose a duration of two to five actions. Include the turn stopped by a faster Disable.
+
+In [the duration tests](../tests/battles/locks/disable.rs), Mew uses Disable before Eevee can repeat Tackle. Read the count after Eevee loses its action. Check the permitted interval without choosing a specific mapping for the random byte. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Roll 1. | 2–5 turns. | 1 turn. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::disable::disable_duration_roll_1::player --> <!-- observed 1, expected 2 --> |
+| Gen3. Opponent. Roll 1. | 2–5 turns. | 1 turn. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::disable::disable_duration_roll_1::opponent --> <!-- observed 1, expected 2 --> |
+| Gen3. Player. Roll 6. | 2–5 turns. | 6 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::disable::disable_duration_roll_6::player --> <!-- observed 6, expected 5 --> |
+| Gen3. Opponent. Roll 6. | 2–5 turns. | 6 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::disable::disable_duration_roll_6::opponent --> <!-- observed 6, expected 5 --> |
+| Gen3. Player. Roll 7. | 2–5 turns. | 7 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::disable::disable_duration_roll_7::player --> <!-- observed 7, expected 5 --> |
+| Gen3. Opponent. Roll 7. | 2–5 turns. | 7 turns. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::disable::disable_duration_roll_7::opponent --> <!-- observed 7, expected 5 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use rolls 2 through 5. | The restriction lasts 2 through 5 turns. Tackle becomes available on expiry. |
+| Run all seven rolls on Core. | Each fits the 1–7 turn range. |
+
+## Disable during Encore on Gen3
+
+**Cause.** The [player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L592-L701) and [opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L5617-L5766) Encore paths load the previous move before the ordinary Struggle check. The disabled move cannot execute.
+
+**Possible correction.** When the only move permitted by Encore is disabled, allow Struggle on subsequent turns until either restriction ends.
+
+In [the overlap tests](../tests/battles/locks/conflict.rs), Mew uses Tackle twice. Snorlax uses Encore, then Disable. Check both restrictions and the move that actually hits on turn three. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Both restrictions active. | Struggle hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::conflict::disable_during_encore_requires_struggle::player --> <!-- observed None, expected Some(STRUGGLE) --> |
+| Gen3. Opponent. Both restrictions active. | Struggle hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::conflict::disable_during_encore_requires_struggle::opponent --> <!-- observed None, expected Some(STRUGGLE) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Disable with Splash. | Tackle hit. |
+| Replace Encore with Splash. | Water Gun hit. |
+| Keep both on Core. | No attack and no PP loss. |
+
+## Bide duration on Gen3
+
+**Cause.** The [initial timer](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/bide.asm#L72-L98) chooses two or three. The [release check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/bide.asm#L1-L71) waits for zero.
+
+**Possible correction.** Set the Gen3 timer to two, independent of the random byte.
+
+In [the Bide tests](../tests/battles/locks/bide.rs), Mew goes first while Snorlax uses Splash. Check the timer after setup, the release and the PP spent. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Initial duration roll 1. | 2 more turns. | 3 more turns. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::bide::long_wait_spends_one_pp::player --> <!-- observed 3, expected 2 --> |
+| Gen3. Opponent. Initial duration roll 1. | 2 more turns. | 3 more turns. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::bide::long_wait_spends_one_pp::opponent --> <!-- observed 3, expected 2 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the draw to zero. | Two more turns, then release. Only one PP spent. |
+| Keep the original draw on Core. | Three more turns. |
+
+## Protect during a Gen3 rampage
+
+**Cause.** The [first turn](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L4847-L4873) starts the lock and the [following turns](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L4812-L4846) update it before the hit check. On the last turn they can apply confusion before the target blocks the hit.
+
+**Possible correction.** Cancel a Gen3 rampage that hits Protect without applying fatigue. Resolve the final hit before deciding on confusion.
+
+In [the rampage tests](../tests/battles/locks/rampage.rs), level 40 Mew attacks Snorlax. Move Protect between the first, middle and final turn and record the lock and confusion flags separately. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Thrash into Protect on the opening turn. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::thrash_blocked_on_entry::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Thrash into Protect on the opening turn. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::thrash_blocked_on_entry::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Thrash into Protect on the second of three turns. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::thrash_blocked_on_middle_turn::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Thrash into Protect on the second of three turns. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::thrash_blocked_on_middle_turn::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Thrash into Protect on the second of two turns. | No confusion. | Confused. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::thrash_blocked_on_last_turn::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Thrash into Protect on the second of two turns. | No confusion. | Confused. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::thrash_blocked_on_last_turn::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Outrage into Protect on the opening turn. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::outrage_blocked_on_entry::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Outrage into Protect on the opening turn. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::outrage_blocked_on_entry::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Outrage into Protect on the second of three turns. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::outrage_blocked_on_middle_turn::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Outrage into Protect on the second of three turns. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::outrage_blocked_on_middle_turn::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Outrage into Protect on the second of two turns. | No confusion. | Confused. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::outrage_blocked_on_last_turn::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Outrage into Protect on the second of two turns. | No confusion. | Confused. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::outrage_blocked_on_last_turn::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Petal Dance into Protect on the opening turn. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::petal_dance_blocked_on_entry::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Petal Dance into Protect on the opening turn. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::petal_dance_blocked_on_entry::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Petal Dance into Protect on the second of three turns. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::petal_dance_blocked_on_middle_turn::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Petal Dance into Protect on the second of three turns. | Free to choose. | Locked into another attack. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::petal_dance_blocked_on_middle_turn::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Petal Dance into Protect on the second of two turns. | No confusion. | Confused. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::petal_dance_blocked_on_last_turn::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Petal Dance into Protect on the second of two turns. | No confusion. | Confused. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::petal_dance_blocked_on_last_turn::opponent --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Protect with Splash on the opening turn. | The user was locked into the same move. |
+| Continue without Protect for two or three turns. | Only the last turn caused confusion. PP fell by one in total. |
+| Keep Protect and run Core. | The attack sequence continued or ended in confusion at the usual time. |
+
+## Safeguard and Gen3 rampage confusion
+
+**Cause.** The [fatigue check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L4812-L4846) tests Safeguard before setting confusion.
+
+**Possible correction.** Let Safeguard block this effect on Core only.
+
+Set Safeguard and complete a two-turn sequence with no held item in [the fatigue cases](../tests/battles/locks/rampage.rs). [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Thrash after Safeguard. | Confused. | No confusion. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::thrash_after_safeguard::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Thrash after Safeguard. | Confused. | No confusion. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::thrash_after_safeguard::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Outrage after Safeguard. | Confused. | No confusion. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::outrage_after_safeguard::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Outrage after Safeguard. | Confused. | No confusion. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::outrage_after_safeguard::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Petal Dance after Safeguard. | Confused. | No confusion. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::petal_dance_after_safeguard::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Petal Dance after Safeguard. | Confused. | No confusion. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rampage::petal_dance_after_safeguard::opponent --> <!-- observed false, expected true --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Safeguard with Splash. | Confusion followed the last hit. |
+| Keep Safeguard on Core. | No confusion. |
+
+## Rollout and Ice Ball damage on Gen3
+
+**Cause.** The [Rollout command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/rollout.asm#L23-L89) shifts the current damage for prior hits and the Defense Curl bonus.
+
+**Possible correction.** Apply the multiplier to base power on Gen3. Count Defense Curl once, independently of its Defense stage.
+
+The [sequence](../tests/battles/locks/rollout.rs) uses level 25 Mew against level 80 Mew with neutral stats. Both attacks start at power 30 and deal 4 HP on the first hit. Power 60 should deal 6 HP. Double the finished hit and the result is 8 HP. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Rollout. Hit 2. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_hit_2_damage::player --> <!-- observed 8, expected 6 --> |
+| Gen3. Opponent. Rollout. Hit 2. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_hit_2_damage::opponent --> <!-- observed 8, expected 6 --> |
+| Gen3. Player. Rollout. Hit 3. | 11 HP. | 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_hit_3_damage::player --> <!-- observed 16, expected 11 --> |
+| Gen3. Opponent. Rollout. Hit 3. | 11 HP. | 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_hit_3_damage::opponent --> <!-- observed 16, expected 11 --> |
+| Gen3. Player. Rollout. Hit 4. | 20 HP. | 32 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_hit_4_damage::player --> <!-- observed 32, expected 20 --> |
+| Gen3. Opponent. Rollout. Hit 4. | 20 HP. | 32 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_hit_4_damage::opponent --> <!-- observed 32, expected 20 --> |
+| Gen3. Player. Rollout. Hit 5. | 39 HP. | 64 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_hit_5_damage::player --> <!-- observed 64, expected 39 --> |
+| Gen3. Opponent. Rollout. Hit 5. | 39 HP. | 64 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_hit_5_damage::opponent --> <!-- observed 64, expected 39 --> |
+| Gen3. Player. Rollout. Defense Curl, then Splash. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_after_curl_and_splash::player --> <!-- observed 8, expected 6 --> |
+| Gen3. Opponent. Rollout. Defense Curl, then Splash. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_after_curl_and_splash::opponent --> <!-- observed 8, expected 6 --> |
+| Gen3. Player. Rollout. Defense Curl twice. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_after_two_curls::player --> <!-- observed 8, expected 6 --> |
+| Gen3. Opponent. Rollout. Defense Curl twice. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::rollout_after_two_curls::opponent --> <!-- observed 8, expected 6 --> |
+| Gen3. Player. Ice Ball. Hit 2. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_hit_2_damage::player --> <!-- observed 8, expected 6 --> |
+| Gen3. Opponent. Ice Ball. Hit 2. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_hit_2_damage::opponent --> <!-- observed 8, expected 6 --> |
+| Gen3. Player. Ice Ball. Hit 3. | 11 HP. | 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_hit_3_damage::player --> <!-- observed 16, expected 11 --> |
+| Gen3. Opponent. Ice Ball. Hit 3. | 11 HP. | 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_hit_3_damage::opponent --> <!-- observed 16, expected 11 --> |
+| Gen3. Player. Ice Ball. Hit 4. | 20 HP. | 32 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_hit_4_damage::player --> <!-- observed 32, expected 20 --> |
+| Gen3. Opponent. Ice Ball. Hit 4. | 20 HP. | 32 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_hit_4_damage::opponent --> <!-- observed 32, expected 20 --> |
+| Gen3. Player. Ice Ball. Hit 5. | 39 HP. | 64 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_hit_5_damage::player --> <!-- observed 64, expected 39 --> |
+| Gen3. Opponent. Ice Ball. Hit 5. | 39 HP. | 64 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_hit_5_damage::opponent --> <!-- observed 64, expected 39 --> |
+| Gen3. Player. Ice Ball. Defense Curl, then Splash. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_after_curl_and_splash::player --> <!-- observed 8, expected 6 --> |
+| Gen3. Opponent. Ice Ball. Defense Curl, then Splash. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_after_curl_and_splash::opponent --> <!-- observed 8, expected 6 --> |
+| Gen3. Player. Ice Ball. Defense Curl twice. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_after_two_curls::player --> <!-- observed 8, expected 6 --> |
+| Gen3. Opponent. Ice Ball. Defense Curl twice. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rollout::ice_ball_after_two_curls::opponent --> <!-- observed 8, expected 6 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use either move without prior hits or Defense Curl. | 4 HP. |
+| Use Defense Curl, then switch normally. | The replacement dealt 4 HP. |
+| Use Rollout on Core. | 4, 8, 16, 32 and 64 HP. The next use started at 4. |
+
+## Rage and Attack stages on Gen3
+
+**Cause.** The [hit handler](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_2.asm#L217-L243) increments a counter for [Rage damage](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_2.asm#L244-L314). This implements the Generation II multiplier and does not change the Attack stage.
+
+**Possible correction.** Raise Attack once per qualifying hit on Gen3 and use standard stage limits. Do not add a separate damage multiplier to Rage.
+
+In [the Rage cases](../tests/battles/locks/rage.rs), Mew acts before Snorlax. For priority cases Eevee can use Quick Attack before Mew’s next action. Check the number of strikes before inspecting the Attack stage. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Tackle after Rage. | Attack +1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::tackle_after_rage::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Tackle after Rage. | Attack +1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::tackle_after_rage::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Two Double Kick hits. | Attack +2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::double_kick_after_rage::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Two Double Kick hits. | Attack +2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::double_kick_after_rage::opponent --> <!-- observed 0, expected 2 --> |
+| Gen3. Player. Two Bonemerang hits. | Attack +2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::bonemerang_after_rage::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Two Bonemerang hits. | Attack +2. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::bonemerang_after_rage::opponent --> <!-- observed 0, expected 2 --> |
+| Gen3. Player. Five Fury Swipes hits. | Attack +5. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::fury_swipes_after_rage::player --> <!-- observed 0, expected 5 --> |
+| Gen3. Opponent. Five Fury Swipes hits. | Attack +5. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::fury_swipes_after_rage::opponent --> <!-- observed 0, expected 5 --> |
+| Gen3. Player. Quick Attack after Rage, before Splash. | Attack +1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::quick_attack_before_splash::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Quick Attack after Rage, before Splash. | Attack +1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::quick_attack_before_splash::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Quick Attack before a second Rage. | Attack +1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::quick_attack_before_second_rage::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Quick Attack before a second Rage. | Attack +1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::quick_attack_before_second_rage::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Tackle after Splash, then Rage. | Attack +1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::tackle_after_first_rage::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Tackle after Splash, then Rage. | Attack +1. | Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test locks::rage::tackle_after_first_rage::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Rage with Splash before the same hits. | Attack stage 0. |
+| Move Quick Attack before the first Rage. | Attack stage 0. |
+| Use Tackle after Mew has changed to Splash. | Attack stage 0. |
+| Continue Rage on Core. | The next Rage scaled with hits taken. Attack stayed at stage 0. |
+
+## Fury Cutter damage on Gen3
+
+**Cause.** The [Fury Cutter loop](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/fury_cutter.asm#L1-L38) doubles the damage word. The [player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L592-L701) and [opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L5617-L5766) clear their counters upon selecting another move.
+
+**Possible correction.** Double Gen3 power before the damage calculation, up to 160. Retain the count across a different move until a miss or switch.
+
+Use level 30 Mew against Snorlax in [the sequence checks](../tests/battles/moves/fury_cutter.rs). Attack without a critical hit and use the highest damage roll. The [source index](sources.md#move-restrictions-and-pp) records the conflict about switching moves.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Hit 2. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_2_damage::player --> <!-- observed 8, expected 6 --> |
+| Gen3. Opponent. Hit 2. | 6 HP. | 8 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_2_damage::opponent --> <!-- observed 8, expected 6 --> |
+| Gen3. Player. Hit 3. | 11 HP. | 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_3_damage::player --> <!-- observed 16, expected 11 --> |
+| Gen3. Opponent. Hit 3. | 11 HP. | 16 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_3_damage::opponent --> <!-- observed 16, expected 11 --> |
+| Gen3. Player. Hit 4. | 21 HP. | 32 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_4_damage::player --> <!-- observed 32, expected 21 --> |
+| Gen3. Opponent. Hit 4. | 21 HP. | 32 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_4_damage::opponent --> <!-- observed 32, expected 21 --> |
+| Gen3. Player. Hit 5. | 41 HP. | 64 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_5_damage::player --> <!-- observed 64, expected 41 --> |
+| Gen3. Opponent. Hit 5. | 41 HP. | 64 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_5_damage::opponent --> <!-- observed 64, expected 41 --> |
+| Gen3. Player. Hit 6. | 41 HP. | 64 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_6_damage::player --> <!-- observed 64, expected 41 --> |
+| Gen3. Opponent. Hit 6. | 41 HP. | 64 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::hit_6_damage::opponent --> <!-- observed 64, expected 41 --> |
+| Gen3. Player. Second hit with Splash in between. | 6 HP. | 4 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::splash_between_strikes::player --> <!-- observed 4, expected 6 --> |
+| Gen3. Opponent. Second hit with Splash in between. | 6 HP. | 4 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::fury_cutter::sequence::splash_between_strikes::opponent --> <!-- observed 4, expected 6 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Fury Cutter once. | 4 HP. |
+| Miss or hit Protect before the next use. | The next hit dealt 4 HP. |
+| Repeat on Core. | The first five hits dealt 4, 8, 16, 32 and 64 HP. The sixth remained at 64. |
 
 ## Repeat the checks
 

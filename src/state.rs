@@ -254,6 +254,10 @@ impl Active {
     pub fn biding(&self) -> bool {
         self.substatus[2] & 1 != 0
     }
+    /// Remaining turns up to and including Bide's release.
+    pub fn bide_turns(&self) -> u8 {
+        if self.biding() { self.repeat_count } else { 0 }
+    }
     pub fn locked_on(&self) -> bool {
         self.substatus[4] & 0x20 != 0
     }

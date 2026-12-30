@@ -109,7 +109,10 @@ impl<const GEN: u8> Battle<GEN> {
             self.state.outcome == Outcome::InProgress,
             "battle already ended"
         );
-        Ok(crate::FightMenu::read(self.state.active(side)))
+        Ok(crate::FightMenu::read(
+            self.state.active(side),
+            self.emu.gen3,
+        ))
     }
     pub fn turn(&mut self, player: impl Into<Action>, opponent: impl Into<Action>) -> Result<Turn> {
         let turn = turn::execute(

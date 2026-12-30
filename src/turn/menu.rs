@@ -26,7 +26,7 @@ pub struct FightMenu {
 }
 
 impl FightMenu {
-    pub(crate) fn read(user: &Active) -> Self {
+    pub(crate) fn read(user: &Active, gen3: bool) -> Self {
         let mut actions = Vec::new();
         let mut blocked = Vec::new();
         if user.locked_in() {
@@ -47,7 +47,13 @@ impl FightMenu {
                 }
             }
             if actions.is_empty() {
-                actions.push(Action::Move(Move::STRUGGLE));
+                // Crystal forces another attempt at the disabled Encore
+                // move. Generation III substitutes Struggle on this turn.
+                if !gen3 && user.encored_move.is_some() && user.encored_move == user.disabled_move {
+                    actions.push(Action::Continue);
+                } else {
+                    actions.push(Action::Move(Move::STRUGGLE));
+                }
             }
         }
         Self { actions, blocked }

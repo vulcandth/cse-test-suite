@@ -10,7 +10,7 @@ pub enum Action {
     Run,
     /// Leave the opponent's move selection to the game.
     Auto,
-    /// Let a multi-turn move or recharge continue.
+    /// Let a multi-turn move, Encore or recharge continue.
     Continue,
 }
 
@@ -40,6 +40,9 @@ pub(crate) fn selection(
     action: Action,
 ) -> Result<Option<(u8, u8)>> {
     let user = state.active(side);
+    // Crystal still shows the command menu during Bide. Fight can
+    // only continue storing, but the player may switch or flee.
+    let can_leave = !user.locked_in() || (!emu.gen3 && user.biding());
     match action {
         Action::Auto => {
             ensure!(side == Side::Opponent, "only the opponent has AI");
@@ -47,7 +50,7 @@ pub(crate) fn selection(
         }
         Action::Item(selection) => {
             ensure!(side == Side::Player, "only the player can use the Bag");
-            ensure!(!user.locked_in(), "locked into a move");
+            ensure!(can_leave, "locked into a move");
             selection.validate(emu)?;
             Ok(None)
         }
@@ -56,7 +59,7 @@ pub(crate) fn selection(
                 side == Side::Player && emu.byte("wBattleMode")? == 1,
                 "Run requires a player in a wild battle"
             );
-            ensure!(!user.locked_in(), "locked into a move");
+            ensure!(can_leave, "locked into a move");
             Ok(None)
         }
         Action::Switch(slot) => {
@@ -64,7 +67,7 @@ pub(crate) fn selection(
                 side == Side::Player || emu.byte("wBattleMode")? != 1,
                 "a wild opponent cannot switch"
             );
-            ensure!(!user.locked_in(), "{side:?} is locked into a move");
+            ensure!(can_leave, "{side:?} is locked into a move");
             ensure!(
                 user.wrap_turns == 0 && !state.active(side.other()).mean_look(),
                 "{side:?} is trapped"
@@ -93,7 +96,7 @@ pub(crate) fn selection(
             Ok(None)
         }
         Action::Move(m) => {
-            let menu = super::FightMenu::read(user);
+            let menu = super::FightMenu::read(user, emu.gen3);
             if let Some((_, reason)) = menu.blocked.iter().find(|(v, _)| *v == m) {
                 anyhow::bail!("{m:?} is blocked: {}", reason.description());
             }

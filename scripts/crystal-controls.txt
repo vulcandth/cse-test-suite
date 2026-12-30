@@ -52,3 +52,18 @@ accuracy::avoidance::no_growl_during_fly::*
 accuracy::avoidance::no_foresight_during_dig::*
 accuracy::hidden::fly_avoids_tackle::*
 accuracy::hidden::dig_avoids_tackle::*
+
+# Disable at zero PP and the last point, Bide, and Rage.
+locks::slots::disable_at_0_pp_with_0_upgrades::*
+locks::slots::disable_at_1_pp_with_1_upgrades::*
+locks::slots::disable_at_1_pp_with_2_upgrades::*
+locks::slots::disable_at_1_pp_with_3_upgrades::*
+locks::conflict::disable_during_encore_prevents_the_action::*
+locks::bide::short_wait_spends_one_pp::*
+locks::bide::long_wait_spends_one_pp::*
+locks::bide::damage_before_storage_does_not_count::*
+locks::bide::damage_before_release_counts::*
+locks::rage::rage_after_protect::*
+locks::rage::rage_without_protect::*
+locks::rage::blocked_second_rage_preserves_the_multiplier::*
+locks::rage::splash_during_protect_loses_the_multiplier::*
