@@ -81,3 +81,30 @@ hits::ailments::twineedle_after_a_broken_substitute::*
 hits::ailments::twineedle_poisons_steel_only_on_core::*
 hits::records::tackle_hits_replacement::*
 moves::beat_up::party::one_available_reserve_can_flinch::*
+
+# Compare both accounts of Beat Up, and bracket zero damage.
+counterattacks::categories::counter_handles_beat_up::*
+counterattacks::categories::mirror_coat_handles_beat_up::*
+counterattacks::categories::counter_returns_hidden_power::*
+counterattacks::categories::mirror_coat_rejects_hidden_power::*
+counterattacks::categories::false_swipe_at_one_hp::*
+counterattacks::categories::false_swipe_at_two_hp::*
+counterattacks::items::counter_potion_after_a_hit
+counterattacks::items::mirror_coat_potion_after_a_hit
+counterattacks::items::counter_second_attack
+counterattacks::items::mirror_coat_second_attack
+# Protect, Detect and Endure share a counter.
+protection::chain::zero_then_a_failure::*
+protection::chain::zero_then_a_success::*
+protection::chain::protect_use_8_passes_at_1::*
+protection::chain::protect_use_9_fails_at_1::*
+protection::chain::potion_resets_protect
+protection::survival::protect_behind_a_substitute::*
+protection::survival::detect_behind_a_substitute::*
+protection::survival::endure_behind_a_substitute::*
+protection::field::protect_against_mean_look::*
+protection::field::protect_against_spider_web::*
+protection::roar::roar_against_protect::*
+protection::roar::whirlwind_against_protect::*
+protection::direct::endure_against_thief::*
+protection::direct::protect_against_thief::*

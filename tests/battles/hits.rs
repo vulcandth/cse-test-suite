@@ -9,7 +9,7 @@ const ACCURACY: &str = "BattleCommand_CheckHit.skip_brightpowder";
 const BAND: &str = "BattleCommand_ApplyDamage.focus_band";
 
 /// The first two outcomes need one draw. The two longer outcomes need a second.
-fn select_count(b: &mut Battle, count: usize) {
+pub(super) fn select_count(b: &mut Battle, count: usize) {
     match count {
         2 | 3 => {
             b.roll_for(COUNT, (count - 2) as u8);

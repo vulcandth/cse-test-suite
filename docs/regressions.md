@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 624 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 650 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 4,900 of 4,992 checks. Gen3 passed 4,934 of 5,558 checks.
-The tables below give the 716 failures in 67 groups.
+Core passed 5,737 of 5,829 checks. Gen3 passed 5,821 of 6,471 checks.
+The tables below give the 742 failures in 71 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/cfab277/docs/regressions.md) recorded 92 failures on Core and 596 on Gen3.
-Those checks still fail on the same revisions. The other 28 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/088dec2/docs/regressions.md) recorded 92 failures on Core and 624 on Gen3.
+Those checks still fail on the same revisions. The other 26 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -68,7 +68,7 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Thawing on a miss or into Protect](#thawing-on-a-miss-or-into-protect) | 8 | Gen3 requires Flame Wheel and Sacred Fire to hit before the user thaws. |
 | [Attract and the opponent’s gender](#attract-and-the-opponents-gender) | 4 | Gen3 treats a female opponent with a variable gender ratio as male. |
 | [Status damage before a slower attack](#status-damage-before-a-slower-attack) | 6 | Burn and poison already lowered Gen3 HP when the slower hit arrived. |
-| [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 2 | A healthy Gen3 target becomes poisoned. |
+| [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 4 | A healthy Gen3 target becomes poisoned. |
 | [Fake Out on the first turn](#fake-out-on-the-first-turn) | 4 | The Gen3 target can act after a successful Fake Out. |
 | [Move flinches during sleep on Gen3](#move-flinches-during-sleep-on-gen3) | 6 | Headbutt cannot interrupt waking, Snore or Sleep Talk. |
 | [Gen3 confusion damage reads the wrong Attack](#gen3-confusion-damage-reads-the-wrong-attack) | 82 | Most self-hits deal 2 HP. A +6 boost gives different results on each side. |
@@ -86,6 +86,10 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Focus Band during Double Kick on Gen3](#focus-band-during-double-kick-on-gen3) | 2 | A later hit can knock out a holder already saved by Focus Band. |
 | [King’s Rock on Gen3 multi-hit moves](#kings-rock-on-gen3-multi-hit-moves) | 8 | Eligible moves have one chance to flinch and Twineedle still has a chance. |
 | [Twineedle poisoning on Gen3](#twineedle-poisoning-on-gen3) | 4 | Steel can be poisoned and a broken substitute still blocks the second strike’s poison. |
+| [Mirror Coat against Beat Up on Gen3](#mirror-coat-against-beat-up-on-gen3) | 2 | Mirror Coat returns the hit. The references disagree. |
+| [Protection behind a substitute on Gen3](#protection-behind-a-substitute-on-gen3) | 6 | Protect, Detect and Endure fail behind the user’s own substitute. |
+| [Trapping through protection on Gen3](#trapping-through-protection-on-gen3) | 12 | Mean Look, Spider Web and Block can trap a protected target. |
+| [Knock Off and Trick against Endure on Gen3](#knock-off-and-trick-against-endure-on-gen3) | 4 | Knock Off leaves the item active and Trick leaves the user empty-handed. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -1448,10 +1452,14 @@ Let [Mew use Splash before Snorlax uses Tackle](../tests/battles/status/damage.r
 
 Use [Will-O-Wisp](../tests/battles/status/existing.rs) after a level 80 Eevee uses Splash. The attacker is level 10. [Status sources](sources.md#status-conditions).
 
+The [protection checks](../tests/battles/protection/direct.rs) repeat this interaction against Endure. Changing Endure to Protect or Detect keeps the same Mew healthy. See [protection](sources.md#protection).
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Healthy Eevee. | Burn. | Poison. | [Gen3 a7d64730][game-a7d64730] <!-- test status::existing::will_o_wisp_on_a_healthy_target::player --> <!-- observed Poison, expected Burn --> |
 | Gen3. Opponent. Healthy Eevee. | Burn. | Poison. | [Gen3 a7d64730][game-a7d64730] <!-- test status::existing::will_o_wisp_on_a_healthy_target::opponent --> <!-- observed Poison, expected Burn --> |
+| Gen3. Player. Will-O-Wisp against Endure. | Burned. | Poisoned. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::direct::endure_against_will_o_wisp::player --> <!-- observed Poison, expected Burn --> |
+| Gen3. Opponent. Will-O-Wisp against Endure. | Burned. | Poisoned. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::direct::endure_against_will_o_wisp::opponent --> <!-- observed Poison, expected Burn --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -1967,6 +1975,96 @@ Force a successful poison sample in [hits/ailments](../tests/battles/hits/ailmen
 | Keep the substitute and lower Mew to level 50. | Both strikes hit the substitute. Snorlax stayed healthy. |
 | Use Muk with the same successful sample. | Muk stayed healthy. |
 | Use Core or original Crystal. | Steelix was poisoned and Snorlax stayed healthy behind the initial substitute. |
+
+## Mirror Coat against Beat Up on Gen3
+
+**Cause.** The [move check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/mirror_coat.asm#L1-L62) looks up the base type. Beat Up is listed as [Dark](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L283) so the command doubles the last hit.
+
+**Rule to confirm.** Confirm whether CSE intends to use the Gen III special damage record here. The Japanese move and reply articles agree on failure in Gen III. Preserve that assertion until direct evidence or a maintainer decision resolves the conflict.
+
+In [counterattacks/categories](../tests/battles/counterattacks/categories.rs), a single level 35 Mew uses Beat Up on Lapras. Count return hits separately from the one incoming hit. [The evidence and disagreement](sources.md#which-reply-works-against-beat-up) include the Emerald code and a simulator cross-check.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Mirror Coat after Beat Up. | No return hit. | One return hit for twice the incoming damage. | [Gen3 a7d64730][game-a7d64730] <!-- test counterattacks::categories::mirror_coat_handles_beat_up::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Mirror Coat after Beat Up. | No return hit. | One return hit for twice the incoming damage. | [Gen3 a7d64730][game-a7d64730] <!-- test counterattacks::categories::mirror_coat_handles_beat_up::opponent --> <!-- observed 1, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Mirror Coat with Counter. | No return hit. |
+| Replace Beat Up with Water Gun. | Mirror Coat returned twice the damage. |
+| Repeat with Core and original Crystal. | Only Mirror Coat returned Beat Up, as expected for Gen II. |
+
+## Protection behind a substitute on Gen3
+
+**Cause.** The [shared protection check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/protect.asm#L12-L71) branches to failure when the user has a substitute, before sampling the success roll.
+
+**Possible correction.** Allow the first attempt through this check on Gen3. Keep the restriction on Core.
+
+In [protection/survival](../tests/battles/protection/survival.rs), Mew creates a 43 HP substitute, then uses a protection move against Dragon Rage. Read the success count at the end of the turn. See [protection](sources.md#protection).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Protect after Substitute. | Count 1. | Count 0. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::survival::protect_behind_a_substitute::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Protect after Substitute. | Count 1. | Count 0. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::survival::protect_behind_a_substitute::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Detect after Substitute. | Count 1. | Count 0. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::survival::detect_behind_a_substitute::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Detect after Substitute. | Count 1. | Count 0. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::survival::detect_behind_a_substitute::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Endure after Substitute. | Count 1. | Count 0. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::survival::endure_behind_a_substitute::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Endure after Substitute. | Count 1. | Count 0. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::survival::endure_behind_a_substitute::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Splash instead of Substitute. | Count 1 for all three moves. |
+| Keep the substitute on Core and original Crystal. | Count 0. Dragon Rage reduced the substitute to 3 HP. |
+
+## Trapping through protection on Gen3
+
+**Cause.** The [trapping script](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/effects.asm#L1447-L1452) skips the hit check. The [trap command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5953-L5973) rejects hidden and already trapped opponents without testing protection.
+
+**Possible correction.** Check Protect and Detect before applying the trap on Gen3.
+
+In [protection/field](../tests/battles/protection/field.rs), Eevee has Mew in reserve. Check the Snorlax trap flag and whether Eevee can switch. See [protection](sources.md#protection).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Protect against Mean Look. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::protect_against_mean_look::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Protect against Mean Look. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::protect_against_mean_look::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Detect against Mean Look. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::detect_against_mean_look::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Detect against Mean Look. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::detect_against_mean_look::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Protect against Spider Web. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::protect_against_spider_web::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Protect against Spider Web. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::protect_against_spider_web::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Detect against Spider Web. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::detect_against_spider_web::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Detect against Spider Web. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::detect_against_spider_web::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Protect against Block. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::protect_against_block::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Protect against Block. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::protect_against_block::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Detect against Block. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::detect_against_block::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Detect against Block. | No trap. | Trap set. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::field::detect_against_block::opponent --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the shield to Endure. | All three moves trapped Eevee. |
+| Use Splash in place of a trapping move. | No trap. |
+| Repeat Mean Look and Spider Web in Core and original Crystal. | Both bypassed protection under Gen II rules. |
+
+## Knock Off and Trick against Endure on Gen3
+
+**Cause.** Both [Trick](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L307) and [Knock Off](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L318) select the ordinary damage effect. Neither has a step that changes the held item’s ownership or availability.
+
+**Possible correction.** Give Trick a swap effect. Suppress the knocked-off item for the rest of the battle after a successful hit.
+
+Level 35 Eevee faces a 100 HP Mew holding Leftovers in [protection/direct](../tests/battles/protection/direct.rs). Replace Protect or Detect with Endure. Record Eevee’s item after Trick and compare Mew’s HP before and after held healing for Knock Off. See [protection](sources.md#protection).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Trick into Endure. | Eevee holds Leftovers. | Eevee holds nothing. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::direct::endure_against_trick::player --> <!-- observed NO_ITEM, expected LEFTOVERS --> |
+| Gen3. Opponent. Trick into Endure. | Eevee holds Leftovers. | Eevee holds nothing. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::direct::endure_against_trick::opponent --> <!-- observed NO_ITEM, expected LEFTOVERS --> |
+| Gen3. Player. Knock Off into Endure. | No healing. | Healed 10 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::direct::endure_against_knock_off::player --> <!-- observed 10, expected 0 --> |
+| Gen3. Opponent. Knock Off into Endure. | No healing. | Healed 10 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test protection::direct::endure_against_knock_off::opponent --> <!-- observed 10, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Protect or Detect. | Eevee held nothing and Mew recovered 10 HP. |
+| Use Thief against Endure. | Eevee took the Leftovers. |
 
 ## Repeat the checks
 

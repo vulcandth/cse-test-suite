@@ -92,7 +92,11 @@ pub(crate) fn prepare(emu: &mut Emulator, bag: &[(Item, u8)]) -> Result<()> {
                 item,
                 id,
                 pocket,
-                key,
+                key: if emu.rom.crystal.is_some() {
+                    u16::from(id)
+                } else {
+                    key
+                },
                 context,
             });
         }
@@ -104,7 +108,12 @@ fn stacks(emu: &Emulator, item: Item) -> Result<Vec<(u8, u8)>> {
     let Some(&entry) = emu.stock.iter().find(|s| s.item == item) else {
         return Ok(Vec::new());
     };
-    let width = if entry.pocket == "wNumItems" { 3 } else { 2 };
+    // Original Crystal stores an item ID and count in both pockets.
+    let width = if entry.pocket == "wNumItems" && emu.rom.crystal.is_none() {
+        3
+    } else {
+        2
+    };
     let end = 1 + width * usize::from(emu.byte(entry.pocket)?);
     let (region, start) = emu.rom.symbol(entry.pocket)?.ram()?;
     let view = emu.gb.inspect();

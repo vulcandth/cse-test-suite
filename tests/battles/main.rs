@@ -27,5 +27,7 @@ mod wild;
 mod rng;
 mod status;
 
+mod counterattacks;
 mod freeze;
 mod hits;
+mod protection;
