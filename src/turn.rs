@@ -18,7 +18,15 @@ pub use menu::{FightMenu, MoveRestriction};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MoveOrder {
+    /// Signed priority tiers returned by the game's own comparison.
+    priorities: [i8; 2],
     pub tie_roll: Option<u8>,
+}
+
+impl MoveOrder {
+    pub fn priority(self, side: Side) -> i8 {
+        self.priorities[side as usize]
+    }
 }
 
 /// This record contains the results of one turn. Subsequent turns do not change these snapshots.
@@ -33,6 +41,9 @@ pub struct Turn {
     pub accuracy_checks: Vec<AccuracyCheck>,
     /// Each BattleRandom result with the routine that requested it.
     pub random_checks: Vec<RandomCheck>,
+    /// Unscoped optional bytes actually consumed by this turn, in order.
+    pub optional_rolls: Vec<u8>,
+    pub(crate) next_seed: Option<u32>,
     pub hits: Vec<Hit>,
     /// The game displays these messages in this turn.
     pub messages: crate::Messages,
@@ -148,6 +159,7 @@ const EVENTS: &[&str] = &[
     "StdBattleTextbox",
     "BattleTextbox",
     "BattleRandom",
+    "GetMovePriority",
     "Battle_PlayerFirst",
     "Battle_EnemyFirst",
     "DoPlayerTurn",
@@ -197,6 +209,7 @@ pub(crate) fn execute(
     let mut bag = crate::bag::Menu::default();
     let mut hits = hits::Hits::default();
     let mut first = None;
+    let mut priorities = Vec::with_capacity(2);
     let mut actions = 0;
     let mut switch_offer = None;
     let mut offer_slot = None;
@@ -394,6 +407,23 @@ pub(crate) fn execute(
                     emu.skip_display_call();
                 }
             }
+            "GetMovePriority" => {
+                // CompareMovePriority asks for the player first, then the
+                // opponent. Read each return value without changing A or flags.
+                let ret = crate::Symbol {
+                    bank: emu.byte("hROMBank")?.into(),
+                    address: emu.return_address(),
+                };
+                if emu.rom.nearest(ret.bank, ret.address.saturating_sub(1)) == "CompareMovePriority"
+                {
+                    emu.until(&[ret.breakpoint()?])?;
+                    let tier = emu.gb.inspect().cpu().a;
+                    let base = if emu.gen3 { 6 } else { 1 };
+                    priorities.push(tier as i8 - base);
+                } else {
+                    emu.gb.step();
+                }
+            }
             "BattleRandom" => {
                 let roll = choices.random(emu)?;
                 emu.reg(Register::AF, (u16::from(roll) << 8) | u16::from(cpu.f));
@@ -522,11 +552,18 @@ pub(crate) fn execute(
         escape_checks: choices.escapes,
         accuracy_checks: choices.checks,
         random_checks: choices.random,
+        optional_rolls: choices.used_optional,
+        next_seed: choices.seed,
         hits: hits.finish()?,
         messages,
-        order: first.map(|_| MoveOrder {
-            tie_roll: choices.tie,
-        }),
+        order: match priorities.as_slice() {
+            [] => None,
+            &[a, b] => Some(MoveOrder {
+                priorities: [a, b],
+                tie_roll: choices.tie,
+            }),
+            _ => bail!("incomplete move comparison: {priorities:?}"),
+        },
         first: first.unwrap_or(Side::Player),
         after_first: after_first.unwrap_or(before_residual),
         before_residual,

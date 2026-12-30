@@ -10,7 +10,7 @@ Each target builds a different game revision. Both targets run the [shared tests
 | [Core](tests/battles/core.rs) | [`5a45cbe7d`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7) | Generation II Hidden Power DVs and fixed-power Low Kick |
 | [Gen3](tests/battles/gen3.rs) | [`a7d64730b`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7d64730b8a0059f9d2730f31c9bee747aa19de4) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
-The shared files cover move data, damage rolls, move order, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, berry timing and critical hits.
+The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, berry timing and critical hits.
 The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) list the failures, evidence and controls for each build.
 
 ## Run the tests
@@ -76,6 +76,8 @@ See [actions](tests/battles/actions.rs), [multi-turn fixtures](tests/battles/fix
 The [Rust harness](src/battle.rs) runs each CSE build with [vibe-emu-core 1.0.0](https://crates.io/crates/vibe-emu-core/1.0.0). It initializes independent parties and RAM, resolves game IDs through CSE's conversion tables, and calls the game's stat and move routines.
 
 [Turn tests](src/turn.rs) drive the compiled battle loop with scripted choices and random bytes. They record the move order, hit damage, accuracy checks, message labels and battle state. They bypass graphics and sound. The move-history callback inside the text script still runs. Script a voluntary change with `switch(2)`, queue a replacement with `b.send_in(Player, 3)`, or check a choice with `b.check_action(Player, TACKLE)`. Slot numbers start at one. Supply items with `.bag([(item::POTION, 2)])` on the builder. Select `use_item(item::POTION).on(2)` for the second party member or omit `.on(2)` to heal the active member. [Bag tests](tests/battles/bag.rs) also cover a refused item, a move choice for Ether and item consumption.
+
+For [random choices](tests/battles/rng.rs), use `accuracy_roll`, `critical_roll`, `damage_roll` or `effect_roll` to target a side. Use `roll_for` with the caller label from `turn.random_checks` for another decision. Required rolls must be consumed. The optional versions expire after one turn. `Battle::builder(...).seed(12345)` supplies repeatable bytes for otherwise unspecified rolls.
 
 Tests of a specific routine can also use the [emulator](src/emulator.rs) directly. [Link and Tower entry](tests/battles/link/party.rs) checks an existing party record. It does not simulate a serial transfer. The scripted opponent starts with its supplied stats. On trainer replacement the fixture supplies its genetic inputs before the game recalculates stats. Use zero EVs for trainer reserves, since this loader omits EVs.
 

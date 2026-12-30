@@ -28,10 +28,13 @@ pub struct RandomCheck {
 
 #[derive(Default, Debug)]
 pub(crate) struct Choices {
+    pub seed: Option<u32>,
+    pub used_optional: Vec<u8>,
     pub refusals: VecDeque<crate::ItemUse>,
     pub move_choices: VecDeque<Move>,
     pub run_refusal: bool,
     pub named: VecDeque<(&'static str, u8)>,
+    pub optional_named: VecDeque<(&'static str, u8)>,
     pub escapes: Vec<EscapeCheck>,
     pub offers: VecDeque<Option<u8>>,
     pub use_next: VecDeque<bool>,
@@ -101,7 +104,24 @@ impl Choices {
         };
         let roll = specific
             .or_else(|| self.rolls.pop_front())
-            .or_else(|| self.optional.pop_front())
+            .or_else(|| {
+                let i = self
+                    .optional_named
+                    .iter()
+                    .position(|&(name, _)| name == caller)?;
+                self.optional_named.remove(i).map(|(_, value)| value)
+            })
+            .or_else(|| {
+                let byte = self.optional.pop_front()?;
+                self.used_optional.push(byte);
+                Some(byte)
+            })
+            .or_else(|| {
+                // A deterministic test input stream, independent of host time.
+                let seed = self.seed.as_mut()?;
+                *seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                Some((*seed >> 24) as u8)
+            })
             .unwrap_or(default);
         if caller == "TryToRunAwayFromBattle.cant_escape_2" {
             self.escapes.push(EscapeCheck {

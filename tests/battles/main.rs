@@ -5,6 +5,7 @@ mod damage;
 mod inventory;
 mod items;
 gen3_only! { mod natures; }
+mod accuracy;
 mod berries;
 mod faints;
 mod fixtures;
@@ -13,6 +14,7 @@ mod health;
 mod link;
 mod locks;
 mod moves;
+mod order;
 mod power;
 mod screens;
 mod setup;
@@ -21,3 +23,5 @@ mod support;
 mod switches;
 mod type_chart;
 mod wild;
+
+mod rng;

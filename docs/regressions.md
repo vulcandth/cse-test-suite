@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**45 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 192 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**103 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 332 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 2,662 of 2,707 checks. Gen3 passed 2,800 of 2,992 checks.
-The tables below give the 237 failures in 31 groups.
+Core passed 3,153 of 3,256 checks. Gen3 passed 3,293 of 3,625 checks.
+The tables below give the 435 failures in 41 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/1cd4326/docs/regressions.md) recorded 17 failures on Core and 109 on Gen3.
-Those checks still fail on the same revisions. The other 111 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/89ca2c4/docs/regressions.md) recorded 45 failures on Core and 192 on Gen3.
+Those checks still fail on the same revisions. The other 198 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -49,6 +49,16 @@ The control tables show only tests that passed.
 | [Critical hit ranks on Gen3](#critical-hit-ranks-on-gen3) | 12 | Gen3 retains the Core base chance, Focus Energy bonus and fixed species rank. |
 | [Critical hit damage on Gen3](#critical-hit-damage-on-gen3) | 1 | A critical Tackle deals two less damage than twice the ordinary hit. |
 | [Attainable damage rolls on Gen3](#attainable-damage-rolls-on-gen3) | 4 | Gen3 produces 21 distinct losses where the generation formula gives 16. |
+| [Missing priority entries on Gen3](#missing-priority-entries-on-gen3) | 12 | Fake Out, Magic Coat, Revenge and Focus Punch return ordinary priority. |
+| [Snatch against Protect on Gen3](#snatch-against-protect-on-gen3) | 2 | Snatch ties Protect instead of preceding it. |
+| [Full paralysis on byte 63](#full-paralysis-on-byte-63) | 4 | The paralyzed user can move on the last byte in the first quarter. |
+| [Combined accuracy and evasion stages on Gen3](#combined-accuracy-and-evasion-stages-on-gen3) | 32 | Gen3 multiplies the two ranks independently and misses at equal ranks. |
+| [Foresight and lowered ranks on Gen3](#foresight-and-lowered-ranks-on-gen3) | 4 | Foresight cancels a user accuracy drop and retains a target evasion drop. |
+| [Lock-On and hidden targets](#lock-on-and-hidden-targets) | 48 | Growl, String Shot and Foresight fail even after taking aim. |
+| [Fly and Dig select opposite move lists](#fly-and-dig-select-opposite-move-lists) | 56 | Moves reach the wrong semi-invulnerable targets on both branches. |
+| [Sky Uppercut against Fly](#sky-uppercut-against-fly) | 2 | Sky Uppercut misses an airborne target on Gen3. |
+| [Dive and Bounce on Gen3](#dive-and-bounce-on-gen3) | 14 | Mew remains vulnerable to ordinary attacks on the first turn. |
+| [Magnitude command dispatch on Gen3](#magnitude-command-dispatch-on-gen3) | 24 | Magnitude skips its power draw. Player and opponent attacks give different HP losses. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -820,6 +830,371 @@ Level 100 Mew attacks level 50 Mew with [Strength or Waterfall](../tests/battles
 | Strength. Use the maximum roll. | 134 HP on Gen3. |
 | Waterfall. Use the maximum roll. | 134 HP on Gen3. |
 | Sweep the same inputs on Core. | All 39 multipliers matched the Core calculation for both attacks. |
+
+## Missing priority entries on Gen3
+
+**Cause.** [The comparison](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L827-L858) falls back to zero for moves outside [the priority table](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/effects_priorities.asm#L6-L20). All four moves are absent.
+
+**Possible correction.** Use +1 for Fake Out, +4 for Magic Coat, −4 for Revenge and −3 for Focus Punch.
+
+Use [Snorlax and Jolteon](../tests/battles/order/tiers.rs) in both positions. The checks read the signed priority before testing which side acted first. The named move is the one whose tier differs. [Priority and RNG sources](sources.md#move-order-and-random-choices).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Fake Out against Splash. | Priority 1. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_fake_out_against_splash::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Fake Out against Splash. | Priority 1. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_fake_out_against_splash::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Magic Coat against Endure. | Priority 4. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_magic_coat_against_endure::player --> <!-- observed 0, expected 4 --> |
+| Gen3. Opponent. Magic Coat against Endure. | Priority 4. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_magic_coat_against_endure::opponent --> <!-- observed 0, expected 4 --> |
+| Gen3. Player. Revenge against Counter. | Priority -4. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_revenge_against_counter::player --> <!-- observed 0, expected -4 --> |
+| Gen3. Opponent. Revenge against Counter. | Priority -4. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_revenge_against_counter::opponent --> <!-- observed 0, expected -4 --> |
+| Gen3. Player. Revenge against a slower Splash user. | Priority -4. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_splash_against_revenge::player --> <!-- observed 0, expected -4 --> |
+| Gen3. Opponent. Revenge against a slower Splash user. | Priority -4. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_splash_against_revenge::opponent --> <!-- observed 0, expected -4 --> |
+| Gen3. Player. Focus Punch against a slower Tackle user. | Priority -3. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_tackle_against_focus_punch::player --> <!-- observed 0, expected -3 --> |
+| Gen3. Opponent. Focus Punch against a slower Tackle user. | Priority -3. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_tackle_against_focus_punch::opponent --> <!-- observed 0, expected -3 --> |
+| Gen3. Player. Focus Punch against a slower Vital Throw user. | Priority -3. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_vital_throw_against_focus_punch::player --> <!-- observed 0, expected -3 --> |
+| Gen3. Opponent. Focus Punch against a slower Vital Throw user. | Priority -3. | Priority 0. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_vital_throw_against_focus_punch::opponent --> <!-- observed 0, expected -3 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Fake Out with Quick Attack. | +1. Snorlax moved first. |
+| Replace Magic Coat with Endure. | Both +3. Jolteon moved first. |
+| Replace Revenge or Focus Punch with Counter. | Counter returned −5 in each matchup. |
+
+## Snatch against Protect on Gen3
+
+**Cause.** The [Gen3 table](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/effects_priorities.asm#L6-L10) assigns +3 to both moves.
+
+**Rule to confirm.** CSE [set Snatch to +3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/f62fab72c16072d149d5b1aaf66090f92991cb58) in a table fix. The earlier [Gen3 target](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/0375d41c5035627494a513167b9e040a3fc92d91) is explicit. Without a documented exception use the Generation III tier of +4.
+
+Choose [Snatch](../tests/battles/order/tiers.rs) with Snorlax against Jolteon’s Protect. [Priority and RNG sources](sources.md#move-order-and-random-choices).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Snatch against Protect. | Priority 4. | Priority 3. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_snatch_against_protect::player --> <!-- observed 3, expected 4 --> |
+| Gen3. Opponent. Snatch against Protect. | Priority 4. | Priority 3. | [Gen3 a7d64730][game-a7d64730] <!-- test order::tiers::slower_snatch_against_protect::opponent --> <!-- observed 3, expected 4 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Protect on both sides. | Both +3. Jolteon moved first. |
+
+## Full paralysis on byte 63
+
+**Cause.** The status check in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L111-L339) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L104-L325) compares against 25 percent, encoded as 63. The [Core opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L375-L601) and [Gen3 opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L361-L577) use the same strict comparison. Only bytes 0 through 62 block the move.
+
+**Rule to confirm.** A quarter of 256 is 64. Retain 63 as the last blocked roll unless the original 63/256 approximation is intentional. The open question concerns a one-byte boundary. The test does not measure cartridge frequency.
+
+Have [a paralyzed Eevee](../tests/battles/rng.rs) choose Swords Dance against Magikarp. [Priority and RNG sources](sources.md#move-order-and-random-choices).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player. Roll 63. | Attack stage 0. | Attack stage +2. | [Core 5a45cbe7][game-5a45cbe7] <!-- test rng::full_paralysis_on_roll_63::player --> <!-- observed 2, expected 0 --> |
+| Core. Opponent. Roll 63. | Attack stage 0. | Attack stage +2. | [Core 5a45cbe7][game-5a45cbe7] <!-- test rng::full_paralysis_on_roll_63::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Roll 63. | Attack stage 0. | Attack stage +2. | [Gen3 a7d64730][game-a7d64730] <!-- test rng::full_paralysis_on_roll_63::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Roll 63. | Attack stage 0. | Attack stage +2. | [Gen3 a7d64730][game-a7d64730] <!-- test rng::full_paralysis_on_roll_63::opponent --> <!-- observed 2, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Roll 62. | Eevee stayed at stage 0. |
+| Roll 64. | Eevee reached stage +2. |
+
+## Combined accuracy and evasion stages on Gen3
+
+**Cause.** [The accuracy calculation](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) uses the Core two-pass multiplier with truncation after each division. At −1 accuracy and +1 evasion this gives 143 out of 256.
+
+**Possible correction.** Subtract target evasion from user accuracy, clamp to the range −6 through +6 and apply the resulting multiplier once. Equal ranks cancel.
+
+Use [Water Gun](../tests/battles/accuracy/modifiers.rs) against Snorlax. A difference of −2 gives 60% and should include byte 148. With identical ranks Water Gun needs no random draw. [Accuracy sources](sources.md#accuracy-and-evasion).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Accuracy −1, evasion +1. Roll 148. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::one_rank_each_way::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Accuracy −1, evasion +1. Roll 148. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::one_rank_each_way::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Accuracy −2, evasion +2. Roll 100. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::two_ranks_each_way::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Accuracy −2, evasion +2. Roll 100. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::two_ranks_each_way::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Accuracy −3, evasion +3. Roll 74. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::three_ranks_each_way::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Accuracy −3, evasion +3. Roll 74. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::three_ranks_each_way::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Accuracy −4, evasion +4. Roll 60. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::four_ranks_each_way::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Accuracy −4, evasion +4. Roll 60. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::four_ranks_each_way::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Accuracy −5, evasion +5. Roll 46. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::five_ranks_each_way::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Accuracy −5, evasion +5. Roll 46. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::five_ranks_each_way::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Accuracy −6, evasion +6. Roll 35. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::six_ranks_each_way::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Accuracy −6, evasion +6. Roll 35. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::six_ranks_each_way::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages +1. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_raised_by_1::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages +1. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_raised_by_1::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages +2. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_raised_by_2::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages +2. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_raised_by_2::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages +5. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_raised_by_5::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages +5. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_raised_by_5::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages +6. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_raised_by_6::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages +6. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_raised_by_6::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages −1. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_1::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages −1. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_1::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages −2. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_2::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages −2. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_2::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages −3. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_3::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages −3. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_3::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages −4. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_4::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages −4. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_4::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages −5. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_5::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages −5. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_5::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Both stages −6. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_6::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Both stages −6. Roll 255. | One hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::modifiers::both_lowered_by_6::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Keep either the drop or the increase alone. | All six comparison rolls hit. |
+| Keep each pair of stages and use byte 0. | All hit. |
+| Both stages +3 or +4. Roll 255. | Both hit. |
+
+## Foresight and lowered ranks on Gen3
+
+**Cause.** [The identification check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) compares the two stages before returning early, as on Core.
+
+**Possible correction.** Ignore the identified target’s evasion rank on Gen3, including reductions. Still apply the user’s accuracy.
+
+Use [Foresight](../tests/battles/accuracy/evasion.rs) against Snorlax before Water Gun at −1 accuracy or Tackle at −1 evasion. [Accuracy sources](sources.md#accuracy-and-evasion).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Water Gun. Roll 200. | Miss. | One hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::evasion::accuracy_drop_on_an_identified_target::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Water Gun. Roll 200. | Miss. | One hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::evasion::accuracy_drop_on_an_identified_target::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Tackle. Roll 250. | Miss. | One hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::evasion::evasion_drop_on_an_identified_target::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Tackle. Roll 250. | Miss. | One hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::evasion::evasion_drop_on_an_identified_target::opponent --> <!-- observed 1, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Water Gun. Omit Foresight. | The accuracy drop caused a miss. |
+| Tackle. Restore evasion to neutral. | Tackle missed. |
+| Tackle. Omit Foresight. | The evasion drop let Tackle hit. |
+
+## Lock-On and hidden targets
+
+**Cause.** The hit check in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L1596-L1883) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) clears the lock. Later the stat or identification command checks visibility again through [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L6611-L6622) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L6155-L6166). The second check sees an unmarked target.
+
+**Possible correction.** Keep the successful bypass through the effect check and consume the lock once for the entire move.
+
+The [CSE fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/3ba0c859f57b8aa3f817c198a731b280b728ed53) explicitly covers Foresight and stat reductions. In [the scenario](../tests/battles/accuracy/avoidance.rs), Snorlax takes aim while Mew uses Splash. Verify the lock immediately before Snorlax acts on turn two. [Accuracy sources](sources.md#accuracy-and-evasion).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player. Lock-On then Growl during Fly. | Attack −1. | Attack unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_growl_during_fly::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Lock-On then Growl during Fly. | Attack −1. | Attack unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_growl_during_fly::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Lock-On then Growl during Fly. | Attack −1. | Attack unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_growl_during_fly::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Lock-On then Growl during Fly. | Attack −1. | Attack unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_growl_during_fly::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Lock-On then String Shot during Fly. | Speed −1. | Speed unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_string_shot_during_fly::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Lock-On then String Shot during Fly. | Speed −1. | Speed unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_string_shot_during_fly::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Lock-On then String Shot during Fly. | Speed −1. | Speed unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_string_shot_during_fly::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Lock-On then String Shot during Fly. | Speed −1. | Speed unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_string_shot_during_fly::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Lock-On then Foresight during Fly. | Target identified. | Target stayed unidentified. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_foresight_during_fly::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Lock-On then Foresight during Fly. | Target identified. | Target stayed unidentified. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_foresight_during_fly::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Lock-On then Foresight during Fly. | Target identified. | Target stayed unidentified. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_foresight_during_fly::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Lock-On then Foresight during Fly. | Target identified. | Target stayed unidentified. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_foresight_during_fly::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Mind Reader then Growl during Fly. | Attack −1. | Attack unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_growl_during_fly::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Mind Reader then Growl during Fly. | Attack −1. | Attack unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_growl_during_fly::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Mind Reader then Growl during Fly. | Attack −1. | Attack unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_growl_during_fly::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Mind Reader then Growl during Fly. | Attack −1. | Attack unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_growl_during_fly::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Mind Reader then String Shot during Fly. | Speed −1. | Speed unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_string_shot_during_fly::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Mind Reader then String Shot during Fly. | Speed −1. | Speed unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_string_shot_during_fly::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Mind Reader then String Shot during Fly. | Speed −1. | Speed unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_string_shot_during_fly::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Mind Reader then String Shot during Fly. | Speed −1. | Speed unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_string_shot_during_fly::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Mind Reader then Foresight during Fly. | Target identified. | Target stayed unidentified. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_foresight_during_fly::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Mind Reader then Foresight during Fly. | Target identified. | Target stayed unidentified. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_foresight_during_fly::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Mind Reader then Foresight during Fly. | Target identified. | Target stayed unidentified. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_foresight_during_fly::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Mind Reader then Foresight during Fly. | Target identified. | Target stayed unidentified. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_foresight_during_fly::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Lock-On then Growl during Dig. | Attack −1. | Attack unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_growl_during_dig::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Lock-On then Growl during Dig. | Attack −1. | Attack unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_growl_during_dig::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Lock-On then Growl during Dig. | Attack −1. | Attack unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_growl_during_dig::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Lock-On then Growl during Dig. | Attack −1. | Attack unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_growl_during_dig::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Lock-On then String Shot during Dig. | Speed −1. | Speed unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_string_shot_during_dig::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Lock-On then String Shot during Dig. | Speed −1. | Speed unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_string_shot_during_dig::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Lock-On then String Shot during Dig. | Speed −1. | Speed unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_string_shot_during_dig::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Lock-On then String Shot during Dig. | Speed −1. | Speed unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_string_shot_during_dig::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Lock-On then Foresight during Dig. | Target identified. | Target stayed unidentified. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_foresight_during_dig::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Lock-On then Foresight during Dig. | Target identified. | Target stayed unidentified. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::lock_on_allows_foresight_during_dig::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Lock-On then Foresight during Dig. | Target identified. | Target stayed unidentified. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_foresight_during_dig::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Lock-On then Foresight during Dig. | Target identified. | Target stayed unidentified. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::lock_on_allows_foresight_during_dig::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Mind Reader then Growl during Dig. | Attack −1. | Attack unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_growl_during_dig::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Mind Reader then Growl during Dig. | Attack −1. | Attack unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_growl_during_dig::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Mind Reader then Growl during Dig. | Attack −1. | Attack unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_growl_during_dig::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Mind Reader then Growl during Dig. | Attack −1. | Attack unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_growl_during_dig::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Mind Reader then String Shot during Dig. | Speed −1. | Speed unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_string_shot_during_dig::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Mind Reader then String Shot during Dig. | Speed −1. | Speed unchanged. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_string_shot_during_dig::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Mind Reader then String Shot during Dig. | Speed −1. | Speed unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_string_shot_during_dig::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Mind Reader then String Shot during Dig. | Speed −1. | Speed unchanged. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_string_shot_during_dig::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Mind Reader then Foresight during Dig. | Target identified. | Target stayed unidentified. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_foresight_during_dig::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Mind Reader then Foresight during Dig. | Target identified. | Target stayed unidentified. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::avoidance::mind_reader_allows_foresight_during_dig::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Mind Reader then Foresight during Dig. | Target identified. | Target stayed unidentified. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_foresight_during_dig::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Mind Reader then Foresight during Dig. | Target identified. | Target stayed unidentified. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::avoidance::mind_reader_allows_foresight_during_dig::opponent --> <!-- observed false, expected true --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Fly or Dig with Harden. | All three moves succeeded after either setup. |
+| Replace the setup with Splash. | All three moves failed against a hidden target. |
+| Keep the lock. Use Mean Look, Spider Web or Transform. | Each succeeded during Fly and Dig. |
+
+## Fly and Dig select opposite move lists
+
+**Cause.** The [word-list conversion](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/8e21797f93d2661e21cfc427c918d68dad7c7f0f) selects the Fly list when the flying bit is clear. [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L1596-L1883) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) consequently select the Dig list when it is set.
+
+**Possible correction.** Use the flying list for Fly and the underground list for Dig. On Gen3 also remove Whirlwind from the flying list and Fissure from the underground list.
+
+A faster Mew uses [Fly or Dig](../tests/battles/accuracy/hidden.rs) before Snorlax moves. Check the hidden flag before judging the hit. Whirlwind has a healthy reserve. Rain cases use byte 255. Gen3 Magnitude has a separate command failure below. [Accuracy sources](sources.md#accuracy-and-evasion).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player. Gust during Fly. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_allows_gust::player --> <!-- observed 0, expected 1 --> |
+| Core. Opponent. Gust during Fly. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_allows_gust::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Gust during Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_allows_gust::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Gust during Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_allows_gust::opponent --> <!-- observed 0, expected 1 --> |
+| Core. Player. Twister during Fly. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_allows_twister::player --> <!-- observed 0, expected 1 --> |
+| Core. Opponent. Twister during Fly. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_allows_twister::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Twister during Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_allows_twister::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Twister during Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_allows_twister::opponent --> <!-- observed 0, expected 1 --> |
+| Core. Player. Thunder during Fly. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_allows_thunder::player --> <!-- observed 0, expected 1 --> |
+| Core. Opponent. Thunder during Fly. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_allows_thunder::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Thunder during Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_allows_thunder::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Thunder during Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_allows_thunder::opponent --> <!-- observed 0, expected 1 --> |
+| Core. Player. Earthquake during Fly. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_avoids_earthquake::player --> <!-- observed 1, expected 0 --> |
+| Core. Opponent. Earthquake during Fly. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_avoids_earthquake::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Earthquake during Fly. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_avoids_earthquake::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Earthquake during Fly. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_avoids_earthquake::opponent --> <!-- observed 1, expected 0 --> |
+| Core. Player. Fissure during Fly. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fissure_during_fly::player --> <!-- observed 1, expected 0 --> |
+| Core. Opponent. Fissure during Fly. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fissure_during_fly::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Fissure during Fly. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fissure_during_fly::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Fissure during Fly. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fissure_during_fly::opponent --> <!-- observed 1, expected 0 --> |
+| Core. Player. Magnitude during Fly. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_avoids_magnitude::player --> <!-- observed 1, expected 0 --> |
+| Core. Opponent. Magnitude during Fly. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fly_avoids_magnitude::opponent --> <!-- observed 1, expected 0 --> |
+| Core. Player. Gust during Dig. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_avoids_gust::player --> <!-- observed 1, expected 0 --> |
+| Core. Opponent. Gust during Dig. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_avoids_gust::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Gust during Dig. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_avoids_gust::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Gust during Dig. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_avoids_gust::opponent --> <!-- observed 1, expected 0 --> |
+| Core. Player. Twister during Dig. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_avoids_twister::player --> <!-- observed 1, expected 0 --> |
+| Core. Opponent. Twister during Dig. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_avoids_twister::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Twister during Dig. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_avoids_twister::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Twister during Dig. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_avoids_twister::opponent --> <!-- observed 1, expected 0 --> |
+| Core. Player. Thunder during Dig. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_avoids_thunder::player --> <!-- observed 1, expected 0 --> |
+| Core. Opponent. Thunder during Dig. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_avoids_thunder::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Thunder during Dig. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_avoids_thunder::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Thunder during Dig. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_avoids_thunder::opponent --> <!-- observed 1, expected 0 --> |
+| Core. Player. Earthquake during Dig. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_allows_earthquake::player --> <!-- observed 0, expected 1 --> |
+| Core. Opponent. Earthquake during Dig. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_allows_earthquake::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Earthquake during Dig. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_allows_earthquake::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Earthquake during Dig. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_allows_earthquake::opponent --> <!-- observed 0, expected 1 --> |
+| Core. Player. Fissure during Dig. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fissure_during_dig::player --> <!-- observed 0, expected 1 --> |
+| Core. Opponent. Fissure during Dig. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::fissure_during_dig::opponent --> <!-- observed 0, expected 1 --> |
+| Core. Player. Magnitude during Dig. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_allows_magnitude::player --> <!-- observed 0, expected 1 --> |
+| Core. Opponent. Magnitude during Dig. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::dig_allows_magnitude::opponent --> <!-- observed 0, expected 1 --> |
+| Core. Player. Thunder in rain during Fly. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::rain_lets_thunder_hit_during_fly::player --> <!-- observed 0, expected 1 --> |
+| Core. Opponent. Thunder in rain during Fly. | Hit. | Miss. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::rain_lets_thunder_hit_during_fly::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Thunder in rain during Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::rain_lets_thunder_hit_during_fly::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Thunder in rain during Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::rain_lets_thunder_hit_during_fly::opponent --> <!-- observed 0, expected 1 --> |
+| Core. Player. Thunder in rain during Dig. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::rain_does_not_reach_a_digging_target::player --> <!-- observed 1, expected 0 --> |
+| Core. Opponent. Thunder in rain during Dig. | Miss. | Hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::rain_does_not_reach_a_digging_target::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Thunder in rain during Dig. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::rain_does_not_reach_a_digging_target::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Thunder in rain during Dig. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::rain_does_not_reach_a_digging_target::opponent --> <!-- observed 1, expected 0 --> |
+| Core. Player. Whirlwind during Fly. | Target slot 2. | Target slot 1. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::whirlwind_can_reach_fly_only_on_core::player --> <!-- observed 1, expected 2 --> |
+| Core. Opponent. Whirlwind during Fly. | Target slot 2. | Target slot 1. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::whirlwind_can_reach_fly_only_on_core::opponent --> <!-- observed 1, expected 2 --> |
+| Core. Player. Whirlwind during Dig. | Target slot 1. | Target slot 2. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::whirlwind_misses_a_digging_target::player --> <!-- observed 2, expected 1 --> |
+| Core. Opponent. Whirlwind during Dig. | Target slot 1. | Target slot 2. | [Core 5a45cbe7][game-5a45cbe7] <!-- test accuracy::hidden::whirlwind_misses_a_digging_target::opponent --> <!-- observed 2, expected 1 --> |
+| Gen3. Player. Whirlwind during Dig. | Target slot 1. | Target slot 2. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::whirlwind_misses_a_digging_target::player --> <!-- observed 2, expected 1 --> |
+| Gen3. Opponent. Whirlwind during Dig. | Target slot 1. | Target slot 2. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::whirlwind_misses_a_digging_target::opponent --> <!-- observed 2, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Fly or Dig with Splash. | Gust, Twister, Thunder, Earthquake and Fissure hit on both branches. Core Magnitude also hit. |
+| Whirlwind against a visible target. | Slot 2 entered. |
+| Use Tackle without a lock. | Neither hidden target took damage. |
+| Keep the rain and use Harden. | Thunder hit. |
+
+## Sky Uppercut against Fly
+
+**Cause.** Neither move list in [the hit check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) includes Sky Uppercut.
+
+**Possible correction.** Include Sky Uppercut in the Gen3 airborne list as well as correcting the list selection.
+
+[Mew uses Fly](../tests/battles/accuracy/hidden.rs) before Snorlax uses Sky Uppercut on roll 0. [Accuracy sources](sources.md#accuracy-and-evasion).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_allows_sky_uppercut::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Fly. | Hit. | Miss. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_allows_sky_uppercut::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Splash. | Sky Uppercut hit. |
+| Use Dig. | Sky Uppercut missed. |
+
+## Dive and Bounce on Gen3
+
+**Cause.** [Dive](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L327) uses the charging script. [Charging](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5380-L5517) hides only Fly and Dig. [Bounce](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L376) uses the ordinary one-turn hit script.
+
+**Possible correction.** Give Dive a submerged state that allows Surf and Whirlpool. Make Bounce charge with the airborne state.
+
+Start [Dive or Bounce](../tests/battles/accuracy/hidden.rs) before Snorlax attacks. Compare the same target using Fly. [Accuracy sources](sources.md#accuracy-and-evasion).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Tackle during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_tackle::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Tackle during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_tackle::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Swift during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_swift::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Swift during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_swift::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Earthquake during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_earthquake::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Earthquake during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_earthquake::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Gust during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_gust::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Gust during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_gust::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Thunder during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_thunder::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Thunder during Dive. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dive_avoids_thunder::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Tackle during Bounce. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::bounce_avoids_tackle::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Tackle during Bounce. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::bounce_avoids_tackle::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Swift during Bounce. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::bounce_avoids_swift::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Swift during Bounce. | Miss. | Hit. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::bounce_avoids_swift::opponent --> <!-- observed 1, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the setup to Fly. | Tackle and Swift missed. |
+| Use Surf or Whirlpool against Dive. | Both hit. |
+| Use Tackle and Swift on a visible target. | Both hit. |
+
+## Magnitude command dispatch on Gen3
+
+**Cause.** After the [section split](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/264433fdbcfcf5bb4927b407458bd34ed2cd2323) and [indirection change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/3fe3d8c7c59af07bc3d51888df01009fec827b41), [command 0x51](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/battle/effect_commands_1.asm#L85) is in table 1, bank `34`. The linked [routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/magnitude.asm#L1-L26) is in bank `1f`. The same address `788a` in bank `34` falls inside [Baton Pass](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/baton_pass.asm#L1-L64). Bank and address values are hexadecimal.
+
+**Possible correction.** Place the handler in the same bank as its command table or use an explicit far call that preserves the power result.
+
+Use two [level 50 Mew](../tests/battles/moves/magnitude.rs) and one byte in each band. The opponent case reports the player’s HP loss. The [reach checks](../tests/battles/accuracy/hidden.rs) also require the game to draw a strength before testing accuracy. [Accuracy sources](sources.md#accuracy-and-evasion).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Magnitude 4. Byte 5. | Deal 6 HP. | Dealt 175 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_4_has_power_10::player --> <!-- observed 175, expected 6 --> |
+| Gen3. Opponent. Magnitude 4. Byte 5. | Deal 6 HP. | Dealt 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_4_has_power_10::opponent --> <!-- observed 0, expected 6 --> |
+| Gen3. Player. Magnitude 5. Byte 25. | Deal 15 HP. | Dealt 175 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_5_has_power_30::player --> <!-- observed 175, expected 15 --> |
+| Gen3. Opponent. Magnitude 5. Byte 25. | Deal 15 HP. | Dealt 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_5_has_power_30::opponent --> <!-- observed 0, expected 15 --> |
+| Gen3. Player. Magnitude 6. Byte 64. | Deal 24 HP. | Dealt 175 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_6_has_power_50::player --> <!-- observed 175, expected 24 --> |
+| Gen3. Opponent. Magnitude 6. Byte 64. | Deal 24 HP. | Dealt 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_6_has_power_50::opponent --> <!-- observed 0, expected 24 --> |
+| Gen3. Player. Magnitude 7. Byte 128. | Deal 32 HP. | Dealt 175 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_7_has_power_70::player --> <!-- observed 175, expected 32 --> |
+| Gen3. Opponent. Magnitude 7. Byte 128. | Deal 32 HP. | Dealt 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_7_has_power_70::opponent --> <!-- observed 0, expected 32 --> |
+| Gen3. Player. Magnitude 8. Byte 192. | Deal 41 HP. | Dealt 175 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_8_has_power_90::player --> <!-- observed 175, expected 41 --> |
+| Gen3. Opponent. Magnitude 8. Byte 192. | Deal 41 HP. | Dealt 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_8_has_power_90::opponent --> <!-- observed 0, expected 41 --> |
+| Gen3. Player. Magnitude 9. Byte 230. | Deal 50 HP. | Dealt 175 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_9_has_power_110::player --> <!-- observed 175, expected 50 --> |
+| Gen3. Opponent. Magnitude 9. Byte 230. | Deal 50 HP. | Dealt 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_9_has_power_110::opponent --> <!-- observed 0, expected 50 --> |
+| Gen3. Player. Magnitude 10. Byte 251. | Deal 68 HP. | Dealt 175 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_10_has_power_150::player --> <!-- observed 175, expected 68 --> |
+| Gen3. Opponent. Magnitude 10. Byte 251. | Deal 68 HP. | Dealt 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test moves::magnitude::magnitude_10_has_power_150::opponent --> <!-- observed 0, expected 68 --> |
+| Gen3. Player. Fly. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_avoids_magnitude::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Fly. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::fly_avoids_magnitude::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Dig. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_allows_magnitude::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Dig. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::dig_allows_magnitude::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Dig, accuracy −1. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::magnitude_can_miss_during_dig::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Dig, accuracy −1. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::magnitude_can_miss_during_dig::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Visible. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::visible_target_takes_magnitude::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Visible. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::visible_target_takes_magnitude::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Visible, accuracy −1. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::visible_target_avoids_inaccurate_magnitude::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Visible, accuracy −1. | One power draw. | No power draw. | [Gen3 a7d64730][game-a7d64730] <!-- test accuracy::hidden::visible_target_avoids_inaccurate_magnitude::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. Change Magnitude to Earthquake. | Both sides dealt 46 HP. |
+| Core. Same seven power selections. | Both sides dealt 6, 15, 24, 32, 41, 50 and 68 HP. |
+| Core. Keep the same visibility inputs. | The command drew a magnitude once in each case. |
 
 ## Repeat the checks
 

@@ -22,6 +22,11 @@ pub struct Emulator {
 }
 
 impl Emulator {
+    /// Elapsed emulator dots, useful for checking that queries do not advance a battle.
+    pub fn elapsed_dots(&self) -> u64 {
+        self.gb.elapsed_dots()
+    }
+
     pub fn new(profile: &'static str, user: Side) -> Result<Self> {
         let rom = Rom::configured(profile)?;
         let cart = Cartridge::try_from_bytes(rom.bytes.clone())?;

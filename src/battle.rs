@@ -31,8 +31,9 @@ pub enum WildKind {
     Suicune = 12,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct BattleBuilder<const GEN: u8> {
+    seed: Option<u32>,
     pub(crate) bag: Vec<(crate::Item, u8)>,
     pub(crate) teams: [Team; 2],
     pub(crate) stages: Vec<(Side, Stat, i8)>,
@@ -41,6 +42,12 @@ pub struct BattleBuilder<const GEN: u8> {
     pub(crate) style: BattleStyle,
 }
 impl<const GEN: u8> BattleBuilder<GEN> {
+    /// Supply a repeatable stream for BattleRandom calls without an explicit choice.
+    /// Omitting this keeps the usual non-critical, maximum-damage fixture defaults.
+    pub fn seed(mut self, seed: u32) -> Self {
+        self.seed = Some(seed);
+        self
+    }
     pub fn stage(mut self, side: Side, stat: Stat, value: i8) -> Self {
         self.stages.push((side, stat, value));
         self
@@ -74,7 +81,10 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         Ok(Battle {
             emu,
             state,
-            choices: Choices::default(),
+            choices: Choices {
+                seed: self.seed,
+                ..Choices::default()
+            },
         })
     }
 }
@@ -109,6 +119,7 @@ impl<const GEN: u8> Battle<GEN> {
             opponent.into(),
             std::mem::take(&mut self.choices),
         )?;
+        self.choices.seed = turn.next_seed;
         self.state = turn.after;
         Ok(turn)
     }
@@ -145,6 +156,12 @@ impl<const GEN: u8> Battle<GEN> {
         self.choices.named.push_back((caller, byte));
         self
     }
+    /// Supply a random byte only if the named call site is reached this turn.
+    /// Explicit required choices take precedence.
+    pub fn optional_roll_for(&mut self, caller: &'static str, byte: u8) -> &mut Self {
+        self.choices.optional_named.push_back((caller, byte));
+        self
+    }
     pub fn escape_roll(&mut self, byte: u8) -> &mut Self {
         self.choices.escape.push_back(byte);
         self
@@ -179,6 +196,7 @@ impl<const GEN: u8> Battle<GEN> {
     }
     pub fn builder(player: impl Into<Team>, opponent: impl Into<Team>) -> BattleBuilder<GEN> {
         BattleBuilder {
+            seed: None,
             bag: Vec::new(),
             teams: [player.into(), opponent.into()],
             stages: Vec::new(),
