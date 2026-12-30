@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**17 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 109 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**45 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 192 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 2,014 of 2,031 checks. Gen3 passed 2,257 of 2,366 checks.
-The tables below give the 126 failures in 22 groups.
+Core passed 2,662 of 2,707 checks. Gen3 passed 2,800 of 2,992 checks.
+The tables below give the 237 failures in 31 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/9fb0d7a/docs/regressions.md) recorded 14 failures on Core and 75 on Gen3.
-Those checks still fail on the same revisions. The other 37 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/1cd4326/docs/regressions.md) recorded 17 failures on Core and 109 on Gen3.
+Those checks still fail on the same revisions. The other 111 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -40,6 +40,15 @@ The control tables show only tests that passed.
 | [Roaming Pokémon with sleep or freeze](#roaming-pokémon-with-sleep-or-freeze) | 2 | Sleep and freeze stop a roaming Raikou from fleeing on Gen3. |
 | [Roar and Whirlwind against a higher level](#roar-and-whirlwind-against-a-higher-level) | 4 | Gen3 uses the Core draw for the level check. |
 | [Player Teleport below the wild level](#player-teleport-below-the-wild-level) | 1 | A lower-level player can fail to Teleport on Gen3. |
+| [Metal Powder and the damage calculation](#metal-powder-and-the-damage-calculation) | 14 | A Ditto holding Metal Powder takes just 2 HP from both attacks. |
+| [Rounding a type item bonus](#rounding-a-type-item-bonus) | 14 | Gen3 applies a ten-percent boost at the Core step. |
+| [Quick Claw activation](#quick-claw-activation) | 4 | Quick Claw moves a slow Gen3 holder first beyond the 20% range. |
+| [Focus Band and King’s Rock activation](#focus-band-and-kings-rock-activation) | 8 | Both Gen3 item effects trigger above ten percent. |
+| [BrightPowder against Water Gun](#brightpowder-against-water-gun) | 4 | Gen3 subtracts 20 accuracy units from Water Gun. |
+| [Moves with an increased critical hit ratio](#moves-with-an-increased-critical-hit-ratio) | 50 | Neither branch recognizes the high-critical move list in the hit check. |
+| [Critical hit ranks on Gen3](#critical-hit-ranks-on-gen3) | 12 | Gen3 retains the Core base chance, Focus Energy bonus and fixed species rank. |
+| [Critical hit damage on Gen3](#critical-hit-damage-on-gen3) | 1 | A critical Tackle deals two less damage than twice the ordinary hit. |
+| [Attainable damage rolls on Gen3](#attainable-damage-rolls-on-gen3) | 4 | Gen3 produces 21 distinct losses where the generation formula gives 16. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -541,6 +550,276 @@ Use [Teleport](../tests/battles/wild/restrictions.rs) at level 59 against a leve
 | --- | --- |
 | Player. Roll 15. | The player escaped. |
 | Wild user. Roll 14. | The battle continued. |
+
+## Metal Powder and the damage calculation
+
+**Cause.** The attack paths in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2593-L2674) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2499-L2580) pack offense into B and defense into C before calling Metal Powder. The [Core routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L2527-L2585) and [Gen3 routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2433-L2491) then treat BC as one 16-bit defense. Its cap of 999 becomes 3 Attack and 231 Defense. The Gen3 check also uses the original species and accepts special attacks.
+
+**Possible correction.** Apply the defense multiplier to the full defensive stat before packing the two operands. Use both defenses and a factor of 1.5 on Core. On Gen3 double only the physical Defense of an untransformed Ditto.
+
+[The tests](../tests/battles/items/metal_powder.rs) use a level 41 Raichu, a level 50 Ditto and maximum damage. The transformed control copies Raichu’s stats. A comparison that only asks whether damage decreased misses the magnitude. The [previous overflow fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/d260b366d38c537397fa49e6e236d40b27259070) targeted high Defense. [Held item sources](sources.md#held-modifiers).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player holds Metal Powder. Tackle. | Lose 13 HP. | Lost 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::metal_powder::tackle_with_metal_powder::player --> <!-- observed 2, expected 13 --> |
+| Core. Opponent holds Metal Powder. Tackle. | Lose 13 HP. | Lost 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::metal_powder::tackle_with_metal_powder::opponent --> <!-- observed 2, expected 13 --> |
+| Gen3. Player holds Metal Powder. Tackle. | Lose 10 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::tackle_with_metal_powder::player --> <!-- observed 2, expected 10 --> |
+| Gen3. Opponent holds Metal Powder. Tackle. | Lose 10 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::tackle_with_metal_powder::opponent --> <!-- observed 2, expected 10 --> |
+| Core. Player holds Metal Powder. Water Gun. | Lose 14 HP. | Lost 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::metal_powder::water_gun_with_metal_powder::player --> <!-- observed 2, expected 14 --> |
+| Core. Opponent holds Metal Powder. Water Gun. | Lose 14 HP. | Lost 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::metal_powder::water_gun_with_metal_powder::opponent --> <!-- observed 2, expected 14 --> |
+| Gen3. Player holds Metal Powder. Water Gun. | Lose 21 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::water_gun_with_metal_powder::player --> <!-- observed 2, expected 21 --> |
+| Gen3. Opponent holds Metal Powder. Water Gun. | Lose 21 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::water_gun_with_metal_powder::opponent --> <!-- observed 2, expected 21 --> |
+| Core. Player holds Metal Powder. Tackle after Transform. | Lose 14 HP. | Lost 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::metal_powder::transformed_defense_with_powder::player --> <!-- observed 2, expected 14 --> |
+| Core. Opponent holds Metal Powder. Tackle after Transform. | Lose 14 HP. | Lost 2 HP. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::metal_powder::transformed_defense_with_powder::opponent --> <!-- observed 2, expected 14 --> |
+| Gen3. Player holds Metal Powder. Tackle after Transform. | Lose 20 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::transformed_defense_with_powder::player --> <!-- observed 2, expected 20 --> |
+| Gen3. Opponent holds Metal Powder. Tackle after Transform. | Lose 20 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::transformed_defense_with_powder::opponent --> <!-- observed 2, expected 20 --> |
+| Compare Water Gun with and without Metal Powder. | Both lose 21 HP. | 2 HP with the item and 21 without. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::special_damage_is_reduced_only_on_core --> <!-- observed Less, expected Equal --> |
+| Compare Tackle after Transform. | Both lose 20 HP. | 2 HP with the item and 20 without. | [Gen3 a7d64730][game-a7d64730] <!-- test items::metal_powder::transformed_ditto_retains_the_boost_only_on_core --> <!-- observed Less, expected Equal --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Both. Remove the item before Tackle. | Ditto lost 18 HP. |
+| Both. Remove it before Water Gun. | Ditto lost 21 HP. |
+| Both. Remove it before Transform. | Tackle dealt 20 HP. |
+| Both. Replace Ditto with Eevee. | Tackle damage was unchanged by the item. |
+
+## Rounding a type item bonus
+
+**Cause.** [The damage calculation](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2922-L3131) applies the held item multiplier after division by Defense and 50. Truncating there changes the result by one HP in these examples.
+
+**Possible correction.** Apply the item to the relevant attacking stat before division on Gen3, with integer truncation at the stat step.
+
+In [the item fixture](../tests/battles/support/items.rs), Feraligatr attacks Snorlax at level 50. The attack is neutral and gets no same-type bonus. For Bite, a Special Attack of 99 becomes 108. The Gen3 calculation gives `floor(22 × 60 × 108 / 130 / 50) + 2 = 23`. The Core calculation gives `floor(20 × 1.1) + 2 = 24`. [Type item sources](sources.md#type-boosting-items).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. BlackGlasses. Bite. | Deal 23 HP. | Dealt 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::blackglasses::boosts_dark_by_ten_percent::player --> <!-- observed 24, expected 23 --> |
+| Gen3. Opponent. BlackGlasses. Bite. | Deal 23 HP. | Dealt 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::blackglasses::boosts_dark_by_ten_percent::opponent --> <!-- observed 24, expected 23 --> |
+| Gen3. Player. Dragon Fang. DragonBreath. | Deal 23 HP. | Dealt 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::dragon_fang::boosts_dragon_by_ten_percent::player --> <!-- observed 24, expected 23 --> |
+| Gen3. Opponent. Dragon Fang. DragonBreath. | Deal 23 HP. | Dealt 24 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::dragon_fang::boosts_dragon_by_ten_percent::opponent --> <!-- observed 24, expected 23 --> |
+| Gen3. Player. Hard Stone. Rock Slide. | Deal 55 HP. | Dealt 54 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::hard_stone::boosts_rock_by_ten_percent::player --> <!-- observed 54, expected 55 --> |
+| Gen3. Opponent. Hard Stone. Rock Slide. | Deal 55 HP. | Dealt 54 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::hard_stone::boosts_rock_by_ten_percent::opponent --> <!-- observed 54, expected 55 --> |
+| Gen3. Player. Miracle Seed. Razor Leaf. | Deal 22 HP. | Dealt 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::miracle_seed::boosts_grass_by_ten_percent::player --> <!-- observed 21, expected 22 --> |
+| Gen3. Opponent. Miracle Seed. Razor Leaf. | Deal 22 HP. | Dealt 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::miracle_seed::boosts_grass_by_ten_percent::opponent --> <!-- observed 21, expected 22 --> |
+| Gen3. Player. Sharp Beak. Wing Attack. | Deal 44 HP. | Dealt 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::sharp_beak::boosts_flying_by_ten_percent::player --> <!-- observed 43, expected 44 --> |
+| Gen3. Opponent. Sharp Beak. Wing Attack. | Deal 44 HP. | Dealt 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::sharp_beak::boosts_flying_by_ten_percent::opponent --> <!-- observed 43, expected 44 --> |
+| Gen3. Player. SilverPowder. Megahorn. | Deal 87 HP. | Dealt 86 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::silverpowder::boosts_bug_by_ten_percent::player --> <!-- observed 86, expected 87 --> |
+| Gen3. Opponent. SilverPowder. Megahorn. | Deal 87 HP. | Dealt 86 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::silverpowder::boosts_bug_by_ten_percent::opponent --> <!-- observed 86, expected 87 --> |
+| Gen3. Player. TwistedSpoon. Psychic. | Deal 34 HP. | Dealt 35 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::twistedspoon::boosts_psychic_by_ten_percent::player --> <!-- observed 35, expected 34 --> |
+| Gen3. Opponent. TwistedSpoon. Psychic. | Deal 34 HP. | Dealt 35 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test items::twistedspoon::boosts_psychic_by_ten_percent::opponent --> <!-- observed 35, expected 34 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use each attack without the item. | All seven unboosted results matched. Bite dealt 22 HP. |
+| Keep each item and change the move to Tackle. | No type boost. |
+| Use each item and move on Core. | The damage matched the Core calculation. |
+
+## Quick Claw activation
+
+**Cause.** [Move order](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L430-L548) compares a random byte against the [Quick Claw parameter](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/items/attributes.asm#L137-L138) of 60, as in Core.
+
+**Possible correction.** Use a 20% activation rate within a priority tier on Gen3.
+
+Give [Snorlax](../tests/battles/items/quick_claw.rs) Quick Claw against a faster Eevee. Use moves of equal priority. [Held item sources](sources.md#held-modifiers).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Roll 52. | Eevee acts first. | Snorlax acted first. | [Gen3 a7d64730][game-a7d64730] <!-- test items::quick_claw::roll_52_moves_first_only_on_core::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Roll 52. | Eevee acts first. | Snorlax acted first. | [Gen3 a7d64730][game-a7d64730] <!-- test items::quick_claw::roll_52_moves_first_only_on_core::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Roll 59. | Eevee acts first. | Snorlax acted first. | [Gen3 a7d64730][game-a7d64730] <!-- test items::quick_claw::roll_59_moves_first_only_on_core::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Roll 59. | Eevee acts first. | Snorlax acted first. | [Gen3 a7d64730][game-a7d64730] <!-- test items::quick_claw::roll_59_moves_first_only_on_core::opponent --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Roll 50. | Snorlax moved first. |
+| Roll 60. | Eevee moved first. |
+| Eevee uses Quick Attack. | Priority put Eevee first. |
+
+## Focus Band and King’s Rock activation
+
+**Cause.** [Damage application](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2116-L2205) and [Item flinching](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5297-L5324) both compare the byte with 30. See [Focus Band](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/items/attributes.asm#L197-L198) and [King’s Rock](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/items/attributes.asm#L147-L148).
+
+**Possible correction.** Apply the Generation III ten-percent chance to both items on Gen3.
+
+Hit a [2 HP Magikarp](../tests/battles/items/focus_band.rs) with Dragon Rage. Separately, let a [Raichu holding King’s Rock](../tests/battles/items/kings_rock.rs) use Tackle before Eevee uses Swords Dance. [Held item sources](sources.md#held-modifiers).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Focus Band. Roll 26. | 0 HP left. | 1 HP left. | [Gen3 a7d64730][game-a7d64730] <!-- test items::focus_band::roll_26_saves_only_on_core::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Focus Band. Roll 26. | 0 HP left. | 1 HP left. | [Gen3 a7d64730][game-a7d64730] <!-- test items::focus_band::roll_26_saves_only_on_core::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Focus Band. Roll 29. | 0 HP left. | 1 HP left. | [Gen3 a7d64730][game-a7d64730] <!-- test items::focus_band::roll_29_saves_only_on_core::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Focus Band. Roll 29. | 0 HP left. | 1 HP left. | [Gen3 a7d64730][game-a7d64730] <!-- test items::focus_band::roll_29_saves_only_on_core::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. King’s Rock. Roll 26. | Eevee’s Attack stage 2. | Eevee’s Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test items::kings_rock::roll_26_flinches_only_on_core::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. King’s Rock. Roll 26. | Eevee’s Attack stage 2. | Eevee’s Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test items::kings_rock::roll_26_flinches_only_on_core::opponent --> <!-- observed 0, expected 2 --> |
+| Gen3. Player. King’s Rock. Roll 29. | Eevee’s Attack stage 2. | Eevee’s Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test items::kings_rock::roll_29_flinches_only_on_core::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. King’s Rock. Roll 29. | Eevee’s Attack stage 2. | Eevee’s Attack stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test items::kings_rock::roll_29_flinches_only_on_core::opponent --> <!-- observed 0, expected 2 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Focus Band. Roll 24. | Magikarp survived at 1 HP. |
+| Focus Band. Roll 30. | Magikarp fainted. |
+| King’s Rock. Roll 24. | Eevee flinched. |
+| King’s Rock. Roll 30. | Swords Dance raised Attack by two stages. |
+
+## BrightPowder against Water Gun
+
+**Cause.** [The hit test](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1566-L1846) subtracts the [BrightPowder parameter](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/items/attributes.asm#L25-L26). The resulting threshold is 235.
+
+**Possible correction.** Apply the 0.9 accuracy multiplier on Gen3. Preserve the Core subtraction on the older branch.
+
+Raichu uses Water Gun against [an Eevee holding BrightPowder](../tests/battles/items/brightpowder.rs). Both rolls exceed 90% of 255. [Held item sources](sources.md#held-modifiers).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Roll 232. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::brightpowder::water_gun_on_roll_232::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Roll 232. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::brightpowder::water_gun_on_roll_232::opponent --> <!-- observed 1, expected 0 --> |
+| Gen3. Player. Roll 234. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::brightpowder::water_gun_on_roll_234::player --> <!-- observed 1, expected 0 --> |
+| Gen3. Opponent. Roll 234. | 0 hits. | 1 hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::brightpowder::water_gun_on_roll_234::opponent --> <!-- observed 1, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use roll 228. | Water Gun hit. |
+| Use roll 235. | Water Gun missed. |
+| Remove BrightPowder. | Water Gun skipped the check. |
+
+## Moves with an increased critical hit ratio
+
+**Cause.** After the move index lookup, [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/battle/effect_commands.asm#L1140-L1268) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1112-L1238) replace HL with the address of CriticalHitMoves before copying HL to BC. The [word search](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/home/array.asm#L27-L40) receives the table address as the search key. See the [16-bit conversion](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a562a77fb466510db1581554a581b5877218da74). The Gen3 list also omits four new moves.
+
+**Possible correction.** Save the move index in BC before loading the list address. Apply the appropriate generation’s rank increase and include Blaze Kick, Air Cutter, Poison Tail and Leaf Blade on Gen3.
+
+In [the move checks](../tests/battles/damage/chance.rs), use the last byte in the boosted range and compare with a low roll and the next byte. The combined cases also test the cap. [Scope Lens](../tests/battles/items/scope_lens.rs) checks a second holder. [Damage and critical hit sources](sources.md#damage-distribution-and-critical-hits).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Player. Karate Chop. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::karate_chop_last_critical::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Karate Chop. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::karate_chop_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Karate Chop. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::karate_chop_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Karate Chop. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::karate_chop_last_critical::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Razor Leaf. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::razor_leaf_last_critical::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Razor Leaf. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::razor_leaf_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Razor Leaf. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::razor_leaf_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Razor Leaf. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::razor_leaf_last_critical::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Crabhammer. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::crabhammer_last_critical::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Crabhammer. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::crabhammer_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Crabhammer. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::crabhammer_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Crabhammer. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::crabhammer_last_critical::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Slash. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::slash_last_critical::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Slash. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::slash_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Slash. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::slash_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Slash. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::slash_last_critical::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Aeroblast. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::aeroblast_last_critical::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Aeroblast. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::aeroblast_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Aeroblast. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::aeroblast_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Aeroblast. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::aeroblast_last_critical::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Cross Chop. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::cross_chop_last_critical::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Cross Chop. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::cross_chop_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Cross Chop. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::cross_chop_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Cross Chop. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::cross_chop_last_critical::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Razor Wind. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::razor_wind_last_critical::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Razor Wind. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::razor_wind_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Sky Attack. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::sky_attack_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Sky Attack. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::sky_attack_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Blaze Kick. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::blaze_kick_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Blaze Kick. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::blaze_kick_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Air Cutter. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::air_cutter_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Air Cutter. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::air_cutter_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Poison Tail. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::poison_tail_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Poison Tail. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::poison_tail_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Leaf Blade. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::leaf_blade_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Leaf Blade. Roll 31. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::leaf_blade_last_critical::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Focus Energy and Slash. Roll 83. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::focus_and_slash_below_rank_three::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Focus Energy and Slash. Roll 83. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::focus_and_slash_below_rank_three::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Focus Energy and Slash. Roll 83. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::focus_and_slash_below_rank_three::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Focus Energy and Slash. Roll 83. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::focus_and_slash_below_rank_three::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Focus Energy, Scope Lens and Slash. Roll 127. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::focus_lens_and_slash_last_critical::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Focus Energy, Scope Lens and Slash. Roll 127. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test damage::chance::focus_lens_and_slash_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Focus Energy, Scope Lens and Slash. Roll 127. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::focus_lens_and_slash_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Focus Energy, Scope Lens and Slash. Roll 127. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::focus_lens_and_slash_last_critical::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Scope Lens and Slash. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::scope_lens::slash_also_raises_the_critical_rank::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Scope Lens and Slash. Roll 63. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::scope_lens::slash_also_raises_the_critical_rank::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Scope Lens and Slash. Roll 63. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::scope_lens::slash_also_raises_the_critical_rank::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Scope Lens and Slash. Roll 63. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::scope_lens::slash_also_raises_the_critical_rank::opponent --> <!-- observed false, expected true --> |
+| Core. Player. Scope Lens and Slash. Roll 64. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::scope_lens::slash_and_lens_on_roll_64::player --> <!-- observed false, expected true --> |
+| Core. Opponent. Scope Lens and Slash. Roll 64. | Critical hit. | Ordinary hit. | [Core 5a45cbe7][game-5a45cbe7] <!-- test items::scope_lens::slash_and_lens_on_roll_64::opponent --> <!-- observed false, expected true --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Each move. Change only the roll to 0. | All were critical hits. |
+| Each move. Raise the last boosted roll by one. | All were ordinary hits. |
+| Focus Energy and Slash. Roll 31. | Critical hit. |
+| Scope Lens and Slash. Roll 31. | Critical hit. |
+| Focus Energy, Scope Lens and Slash. Roll 63. | Critical hit. |
+
+## Critical hit ranks on Gen3
+
+**Cause.** [The rank calculation](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1112-L1238) adds one for Focus Energy and jumps straight to rank two for Lucky Punch and Stick. The [base threshold](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/battle/critical_hit_chances.asm#L1-L8) is 17.
+
+**Possible correction.** Use 16/256 at rank zero, add two ranks for Focus Energy and allow the species items to stack with other bonuses on Gen3. The Slash cases also require the move lookup correction.
+
+[The chance tests](../tests/battles/damage/chance.rs) vary one bonus at a time. [Stick](../tests/battles/items/stick.rs) and [Lucky Punch](../tests/battles/items/lucky_punch.rs) use their respective species. [Damage and critical hit sources](sources.md#damage-distribution-and-critical-hits).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Tackle. Roll 16. | Ordinary hit. | Critical hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::ordinary_first_ordinary::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Tackle. Roll 16. | Ordinary hit. | Critical hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::ordinary_first_ordinary::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Razor Wind. Roll 16. | Ordinary hit. | Critical hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::razor_wind_first_ordinary::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Razor Wind. Roll 16. | Ordinary hit. | Critical hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::razor_wind_first_ordinary::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Focus Energy. Roll 63. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::focus_energy_last_critical::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Focus Energy. Roll 63. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::focus_energy_last_critical::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Focus Energy and Scope Lens. Roll 83. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::focus_and_lens_below_rank_three::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Focus Energy and Scope Lens. Roll 83. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::chance::focus_and_lens_below_rank_three::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Farfetch’d with Stick. Slash on roll 64. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stick::slash_stacks_only_in_gen3::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Farfetch’d with Stick. Slash on roll 64. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::stick::slash_stacks_only_in_gen3::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Chansey with Lucky Punch. Slash on roll 64. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::lucky_punch::slash_stacks_only_in_gen3::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Chansey with Lucky Punch. Slash on roll 64. | Critical hit. | Ordinary hit. | [Gen3 a7d64730][game-a7d64730] <!-- test items::lucky_punch::slash_stacks_only_in_gen3::opponent --> <!-- observed false, expected true --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Tackle or Razor Wind on roll 15. | Critical hit. |
+| Tackle on roll 17. | Ordinary hit. |
+| Focus Energy on roll 31. | Critical hit. |
+| Focus Energy and Scope Lens on roll 63. | Critical hit. |
+| Same species and item. Slash on roll 63. | Critical hit. |
+| Change Slash to Tackle on roll 64. | Ordinary hit. |
+
+## Critical hit damage on Gen3
+
+**Cause.** [The shared damage formula](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2922-L3131) doubles the quotient before adding two. This is the Core order of operations.
+
+**Possible correction.** For Gen3 double the result after adding two. Keep the generation-specific placement of type, weather and random modifiers.
+
+Level 50 Mew uses [Tackle](../tests/battles/damage/critical.rs) against Snorlax with a maximum damage roll. No screens, items or stage changes apply. [Damage and critical hit sources](sources.md#damage-distribution-and-critical-hits).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Critical Tackle. | Deal 46 HP. | Dealt 44 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::critical::a_critical_hit_doubles_the_generation_specific_base --> <!-- observed 44, expected 46 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Gen3. Use an ordinary hit. | Tackle dealt 23 HP. |
+| Core. Use a critical hit. | Tackle dealt 44 HP. |
+
+## Attainable damage rolls on Gen3
+
+**Cause.** [Damage variation](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1516-L1565) accepts a byte from 217 through 255 after rotation and divides by 255. Several percentages that should be impossible are reachable, and the 85% minimum is missing in this fixture.
+
+**Possible correction.** Use the 16 integers from 85 through 100 as the percentage multipliers on Gen3. Avoid rounding one byte to the nearest percentage.
+
+Level 100 Mew attacks level 50 Mew with [Strength or Waterfall](../tests/battles/damage/rolls.rs). Maximum damage is 134. Each check sweeps the accepted input range and compares distinct HP losses. This checks the attainable values only. [Damage and critical hit sources](sources.md#damage-distribution-and-critical-hits).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Strength. | `{113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 134}` | All integers from 114 to 134. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::rolls::physical_damage_values::player --> <!-- observed {114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134}, expected {113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 134} --> |
+| Gen3. Opponent. Strength. | `{113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 134}` | All integers from 114 to 134. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::rolls::physical_damage_values::opponent --> <!-- observed {114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134}, expected {113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 134} --> |
+| Gen3. Player. Waterfall. | `{113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 134}` | All integers from 114 to 134. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::rolls::special_damage_values::player --> <!-- observed {114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134}, expected {113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 134} --> |
+| Gen3. Opponent. Waterfall. | `{113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 134}` | All integers from 114 to 134. | [Gen3 a7d64730][game-a7d64730] <!-- test damage::rolls::special_damage_values::opponent --> <!-- observed {114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134}, expected {113, 115, 116, 117, 119, 120, 121, 123, 124, 125, 127, 128, 129, 131, 132, 134} --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Strength. Use the maximum roll. | 134 HP on Gen3. |
+| Waterfall. Use the maximum roll. | 134 HP on Gen3. |
+| Sweep the same inputs on Core. | All 39 multipliers matched the Core calculation for both attacks. |
 
 ## Repeat the checks
 

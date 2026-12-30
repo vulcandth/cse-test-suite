@@ -5,6 +5,7 @@ mod damage;
 mod inventory;
 mod items;
 gen3_only! { mod natures; }
+mod berries;
 mod faints;
 mod fixtures;
 mod hazards;

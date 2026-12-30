@@ -83,18 +83,16 @@ both_sides!(
     strength(BATON_PASS.into(), true, 24),
     ignore_player = "Pursuit doubles damage after the trainer passes. See docs/regressions.md."
 );
-core_only! {
-    both_sides!(switch_bonus_before_the_target_moves, strength(switch(2),false,if crate::GEN==2 {48}else{47}));
-}
-gen3_only! {
-    both_sides!(switch_bonus_before_the_target_moves, strength(switch(2),false,if crate::GEN==2 {48}else{47}), ignore_both = "Gen3 doubles the damage instead of the power. See docs/regressions.md.");
-}
-core_only! {
-    both_sides!(switch_bonus_despite_lower_speed, strength(switch(2),true,if crate::GEN==2 {48}else{47}));
-}
-gen3_only! {
-    both_sides!(switch_bonus_despite_lower_speed, strength(switch(2),true,if crate::GEN==2 {48}else{47}), ignore_both = "Gen3 doubles the damage instead of the power. See docs/regressions.md.");
-}
+both_sides!(
+    switch_bonus_before_the_target_moves,
+    strength(switch(2), false, if crate::GEN == 2 { 48 } else { 47 }),
+    ignore_gen3 = "Gen3 doubles the damage instead of the power. See docs/regressions.md."
+);
+both_sides!(
+    switch_bonus_despite_lower_speed,
+    strength(switch(2), true, if crate::GEN == 2 { 48 } else { 47 }),
+    ignore_gen3 = "Gen3 doubles the damage instead of the power. See docs/regressions.md."
+);
 
 fn accuracy(side: Side, change: Action, strikes: usize) -> Result<()> {
     let mut b = builder(
@@ -114,12 +112,11 @@ both_sides!(
     reduced_accuracy_can_miss_a_stationary_target,
     accuracy(SPLASH.into(), 0)
 );
-core_only! {
-    both_sides!(accuracy_when_the_target_switches, accuracy(switch(2),usize::from(crate::GEN==3)));
-}
-gen3_only! {
-    both_sides!(accuracy_when_the_target_switches, accuracy(switch(2),usize::from(crate::GEN==3)), ignore_both = "Gen3 still checks accuracy on a switch. See docs/regressions.md.");
-}
+both_sides!(
+    accuracy_when_the_target_switches,
+    accuracy(switch(2), usize::from(crate::GEN == 3)),
+    ignore_gen3 = "Gen3 still checks accuracy on a switch. See docs/regressions.md."
+);
 
 fn status(hp: u16, expected: Status) -> Result<()> {
     let mut b = Battle::new(

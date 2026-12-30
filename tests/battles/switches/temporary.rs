@@ -43,24 +43,21 @@ both_sides!(
     a_switch_ends_the_rollout_bonus,
     mark(DEFENSE_CURL, switch(2), false)
 );
-core_only! {
-    both_sides!(identification_after_baton_pass, mark(FORESIGHT,BATON_PASS.into(),crate::GEN==2));
-}
-gen3_only! {
-    both_sides!(identification_after_baton_pass, mark(FORESIGHT,BATON_PASS.into(),crate::GEN==2), ignore_both = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md.");
-}
-core_only! {
-    both_sides!(minimize_after_baton_pass, mark(MINIMIZE,BATON_PASS.into(),crate::GEN==2));
-}
-gen3_only! {
-    both_sides!(minimize_after_baton_pass, mark(MINIMIZE,BATON_PASS.into(),crate::GEN==2), ignore_both = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md.");
-}
-core_only! {
-    both_sides!(defense_curl_after_baton_pass, mark(DEFENSE_CURL,BATON_PASS.into(),crate::GEN==2));
-}
-gen3_only! {
-    both_sides!(defense_curl_after_baton_pass, mark(DEFENSE_CURL,BATON_PASS.into(),crate::GEN==2), ignore_both = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md.");
-}
+both_sides!(
+    identification_after_baton_pass,
+    mark(FORESIGHT, BATON_PASS.into(), crate::GEN == 2),
+    ignore_gen3 = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md."
+);
+both_sides!(
+    minimize_after_baton_pass,
+    mark(MINIMIZE, BATON_PASS.into(), crate::GEN == 2),
+    ignore_gen3 = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md."
+);
+both_sides!(
+    defense_curl_after_baton_pass,
+    mark(DEFENSE_CURL, BATON_PASS.into(), crate::GEN == 2),
+    ignore_gen3 = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md."
+);
 
 fn attraction(side: Side, change: Action, expected: bool) -> Result<()> {
     let user = mon(EEVEE, [SPLASH, BATON_PASS]);

@@ -119,18 +119,26 @@ both_sides!(
     mimic_copies_splash_if_the_user_stays,
     copy(MIMIC, SPLASH, true, SPLASH)
 );
-core_only! {
-    both_sides!(sketch_after_baton_pass, copy(SKETCH,BATON_PASS,true,if crate::GEN==2 {SKETCH}else{BATON_PASS}));
-}
-gen3_only! {
-    both_sides!(sketch_after_baton_pass, copy(SKETCH,BATON_PASS,true,if crate::GEN==2 {SKETCH}else{BATON_PASS}), ignore_both = "Gen3 clears the copy target on Baton Pass. See docs/regressions.md.");
-}
-core_only! {
-    both_sides!(mimic_after_baton_pass, copy(MIMIC,BATON_PASS,true,if crate::GEN==2 {MIMIC}else{BATON_PASS}));
-}
-gen3_only! {
-    both_sides!(mimic_after_baton_pass, copy(MIMIC,BATON_PASS,true,if crate::GEN==2 {MIMIC}else{BATON_PASS}), ignore_both = "Gen3 clears the copy target on Baton Pass. See docs/regressions.md.");
-}
+both_sides!(
+    sketch_after_baton_pass,
+    copy(
+        SKETCH,
+        BATON_PASS,
+        true,
+        if crate::GEN == 2 { SKETCH } else { BATON_PASS }
+    ),
+    ignore_gen3 = "Gen3 clears the copy target on Baton Pass. See docs/regressions.md."
+);
+both_sides!(
+    mimic_after_baton_pass,
+    copy(
+        MIMIC,
+        BATON_PASS,
+        true,
+        if crate::GEN == 2 { MIMIC } else { BATON_PASS }
+    ),
+    ignore_gen3 = "Gen3 clears the copy target on Baton Pass. See docs/regressions.md."
+);
 
 both_sides!(
     sketch_copies_baton_pass_without_a_reserve,

@@ -44,3 +44,13 @@ fn full_heal_cures_berserk_gene_confusion() -> Result<()> {
 fn splash_leaves_berserk_gene_confusion() -> Result<()> {
     cure(SPLASH.into(), true)
 }
+
+fn no_gene(side: Side) -> Result<()> {
+    let mut b = battle(side, mon(MEW, [SPLASH]), mon(SNORLAX, [SPLASH]))?;
+    let t = play(&mut b, side, SPLASH, SPLASH)?;
+    let user = t.after.active(side);
+    assert!(!user.confused());
+    assert_eq!(user.stage(Attack), 0);
+    Ok(())
+}
+both_sides!(no_confusion_or_boost_without_the_item, no_gene());

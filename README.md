@@ -10,7 +10,7 @@ Each target builds a different game revision. Both targets run the [shared tests
 | [Core](tests/battles/core.rs) | [`5a45cbe7d`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7) | Generation II Hidden Power DVs and fixed-power Low Kick |
 | [Gen3](tests/battles/gen3.rs) | [`a7d64730b`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7d64730b8a0059f9d2730f31c9bee747aa19de4) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
-The shared files cover move data, damage rolls, move order, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape and items.
+The shared files cover move data, damage rolls, move order, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, berry timing and critical hits.
 The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) list the failures, evidence and controls for each build.
 
 ## Run the tests
@@ -34,6 +34,9 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo test --locked` | Harness unit tests without a game build |
 | `cargo battle` | Harness and both default battle suites |
 | `cargo core moves::tackle` | One move |
+| `cargo core items::metal_powder` | Exact damage against Ditto |
+| `cargo gen3 berries::conditions` | Held status cures |
+| `cargo gen3 damage::chance` | Critical hit ranks |
 | `cargo core bag::ether` | Restore PP from the Bag |
 | `cargo gen3 wild::speed` | Escape checks with controlled random bytes |
 | `cargo gen3 natures` | The 25 natures |
@@ -48,7 +51,7 @@ CI builds each branch independently. The default tests must pass. A separate ste
 
 ## Writing a battle
 
-Each [test module](tests/battles/main.rs) runs on both branches unless it uses `core_only!` or `gen3_only!`. The branch prelude selects the build. The same [side helpers](tests/battles/support/sides.rs) can put the attacker on either side.
+Each [test module](tests/battles/main.rs) runs on both branches unless it uses `core_only!` or `gen3_only!`. The branch prelude selects the build. The same [side helpers](tests/battles/support/sides.rs) can put the attacker on either side. A shared `both_sides!` case can use `ignore_gen3` or `ignore_core` for a documented discrepancy on one generation. Keep the intended expectation in the test. [Damage comparisons](tests/battles/support.rs) run two battles with the same rolls and change one item or status. Use an exact HP assertion alongside the comparison when the amount matters.
 
 ```rust
 use crate::support::prelude::*;
