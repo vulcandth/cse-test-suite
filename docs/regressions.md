@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 650 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 814 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 5,737 of 5,829 checks. Gen3 passed 5,821 of 6,471 checks.
-The tables below give the 742 failures in 71 groups.
+Core passed 6,603 of 6,695 checks. Gen3 passed 6,571 of 7,385 checks.
+The tables below give the 906 failures in 80 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/088dec2/docs/regressions.md) recorded 92 failures on Core and 624 on Gen3.
-Those checks still fail on the same revisions. The other 26 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/29705b6/docs/regressions.md) recorded 92 failures on Core and 650 on Gen3.
+Those checks still fail on the same revisions. The other 164 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -90,6 +90,15 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Protection behind a substitute on Gen3](#protection-behind-a-substitute-on-gen3) | 6 | Protect, Detect and Endure fail behind the user’s own substitute. |
 | [Trapping through protection on Gen3](#trapping-through-protection-on-gen3) | 12 | Mean Look, Spider Web and Block can trap a protected target. |
 | [Knock Off and Trick against Endure on Gen3](#knock-off-and-trick-against-endure-on-gen3) | 4 | Knock Off leaves the item active and Trick leaves the user empty-handed. |
+| [Recovery by time and weather on Gen3](#recovery-by-time-and-weather-on-gen3) | 66 | The time of day still affects recovery. Sunlight uses the old multiplier. |
+| [Jump Kick and Hi Jump Kick crash damage on Gen3](#jump-kick-and-hi-jump-kick-crash-damage-on-gen3) | 12 | A miss or shield costs one eighth of the potential damage. |
+| [Double-Edge recoil on Gen3](#double-edge-recoil-on-gen3) | 20 | Double-Edge still charges one quarter of damage. |
+| [Volt Tackle recoil on Gen3](#volt-tackle-recoil-on-gen3) | 24 | Volt Tackle deals damage without recoil. |
+| [Draining moves against a substitute on Gen3](#draining-moves-against-a-substitute-on-gen3) | 16 | Four absorption moves fail before reaching the substitute. |
+| [Recoil against a substitute on Gen3](#recoil-against-a-substitute-on-gen3) | 16 | The user loses 1 HP regardless of damage to the substitute. |
+| [Curse with both boosts capped on Gen3](#curse-with-both-boosts-capped-on-gen3) | 2 | Curse does not lower Speed when Attack and Defense are at +6. |
+| [Destiny Bond duration on Gen3](#destiny-bond-duration-on-gen3) | 4 | The opponent taking a harmless action clears Destiny Bond early. |
+| [Destiny Bond on the first Double Kick strike](#destiny-bond-on-the-first-double-kick-strike) | 4 | Gen3 takes the attacker down even when the attack stops after one strike. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -2065,6 +2074,323 @@ Level 35 Eevee faces a 100 HP Mew holding Leftovers in [protection/direct](../te
 | --- | --- |
 | Use Protect or Detect. | Eevee held nothing and Mew recovered 10 HP. |
 | Use Thief against Endure. | Eevee took the Leftovers. |
+
+## Recovery by time and weather on Gen3
+
+**Cause.** The [recovery command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L6061-L6154) still adjusts its table index for time of day outside link battles. Sun doubles the selected amount.
+
+**Possible correction.** Ignore the clock on Gen3. Restore half of maximum HP in clear weather, two thirds in sun and one quarter in rain, sand or hail. Truncate before applying the HP limit.
+
+Use a 175 HP Mew at 50 HP in [health/healing](../tests/battles/health/healing.rs). Snorlax sets weather or uses Splash on turn one. Measure the change on Mew’s next action before further weather damage. In matching sunlight the old full heal runs into the 125 HP limit. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Morning Sun, morning, sun. | Restored 116 HP. | Restored 125 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_morning_sun::player --> <!-- observed 125, expected 116 --> |
+| Gen3. Opponent. Morning Sun, morning, sun. | Restored 116 HP. | Restored 125 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_morning_sun::opponent --> <!-- observed 125, expected 116 --> |
+| Gen3. Player. Morning Sun, day, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_clear::player --> <!-- observed 43, expected 87 --> |
+| Gen3. Opponent. Morning Sun, day, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_clear::opponent --> <!-- observed 43, expected 87 --> |
+| Gen3. Player. Morning Sun, day, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_rain::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Morning Sun, day, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_rain::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Morning Sun, day, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_sand::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Morning Sun, day, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_sand::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Morning Sun, day, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_hail::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Morning Sun, day, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_hail::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Morning Sun, day, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_sun::player --> <!-- observed 87, expected 116 --> |
+| Gen3. Opponent. Morning Sun, day, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_day_sun::opponent --> <!-- observed 87, expected 116 --> |
+| Gen3. Player. Morning Sun, night, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_clear::player --> <!-- observed 43, expected 87 --> |
+| Gen3. Opponent. Morning Sun, night, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_clear::opponent --> <!-- observed 43, expected 87 --> |
+| Gen3. Player. Morning Sun, night, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_rain::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Morning Sun, night, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_rain::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Morning Sun, night, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_sand::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Morning Sun, night, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_sand::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Morning Sun, night, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_hail::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Morning Sun, night, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_hail::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Morning Sun, night, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_sun::player --> <!-- observed 87, expected 116 --> |
+| Gen3. Opponent. Morning Sun, night, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::morning_sun_night_sun::opponent --> <!-- observed 87, expected 116 --> |
+| Gen3. Player. Synthesis, morning, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_clear::player --> <!-- observed 43, expected 87 --> |
+| Gen3. Opponent. Synthesis, morning, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_clear::opponent --> <!-- observed 43, expected 87 --> |
+| Gen3. Player. Synthesis, morning, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_rain::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Synthesis, morning, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_rain::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Synthesis, morning, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_sand::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Synthesis, morning, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_sand::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Synthesis, morning, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_hail::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Synthesis, morning, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_hail::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Synthesis, morning, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_sun::player --> <!-- observed 87, expected 116 --> |
+| Gen3. Opponent. Synthesis, morning, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_morning_sun::opponent --> <!-- observed 87, expected 116 --> |
+| Gen3. Player. Synthesis, day, sun. | Restored 116 HP. | Restored 125 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_day_sun::player --> <!-- observed 125, expected 116 --> |
+| Gen3. Opponent. Synthesis, day, sun. | Restored 116 HP. | Restored 125 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_day_sun::opponent --> <!-- observed 125, expected 116 --> |
+| Gen3. Player. Synthesis, night, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_clear::player --> <!-- observed 43, expected 87 --> |
+| Gen3. Opponent. Synthesis, night, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_clear::opponent --> <!-- observed 43, expected 87 --> |
+| Gen3. Player. Synthesis, night, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_rain::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Synthesis, night, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_rain::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Synthesis, night, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_sand::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Synthesis, night, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_sand::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Synthesis, night, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_hail::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Synthesis, night, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_hail::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Synthesis, night, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_sun::player --> <!-- observed 87, expected 116 --> |
+| Gen3. Opponent. Synthesis, night, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::synthesis_night_sun::opponent --> <!-- observed 87, expected 116 --> |
+| Gen3. Player. Moonlight, morning, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_clear::player --> <!-- observed 43, expected 87 --> |
+| Gen3. Opponent. Moonlight, morning, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_clear::opponent --> <!-- observed 43, expected 87 --> |
+| Gen3. Player. Moonlight, morning, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_rain::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Moonlight, morning, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_rain::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Moonlight, morning, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_sand::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Moonlight, morning, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_sand::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Moonlight, morning, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_hail::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Moonlight, morning, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_hail::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Moonlight, morning, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_sun::player --> <!-- observed 87, expected 116 --> |
+| Gen3. Opponent. Moonlight, morning, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_morning_sun::opponent --> <!-- observed 87, expected 116 --> |
+| Gen3. Player. Moonlight, day, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_clear::player --> <!-- observed 43, expected 87 --> |
+| Gen3. Opponent. Moonlight, day, clear. | Restored 87 HP. | Restored 43 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_clear::opponent --> <!-- observed 43, expected 87 --> |
+| Gen3. Player. Moonlight, day, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_rain::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Moonlight, day, rain. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_rain::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Moonlight, day, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_sand::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Moonlight, day, sand. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_sand::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Moonlight, day, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_hail::player --> <!-- observed 21, expected 43 --> |
+| Gen3. Opponent. Moonlight, day, hail. | Restored 43 HP. | Restored 21 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_hail::opponent --> <!-- observed 21, expected 43 --> |
+| Gen3. Player. Moonlight, day, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_sun::player --> <!-- observed 87, expected 116 --> |
+| Gen3. Opponent. Moonlight, day, sun. | Restored 116 HP. | Restored 87 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_day_sun::opponent --> <!-- observed 87, expected 116 --> |
+| Gen3. Player. Moonlight, night, sun. | Restored 116 HP. | Restored 125 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_night_sun::player --> <!-- observed 125, expected 116 --> |
+| Gen3. Opponent. Moonlight, night, sun. | Restored 116 HP. | Restored 125 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::healing::moonlight_night_sun::opponent --> <!-- observed 125, expected 116 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change only the clock to morning for Morning Sun, day for Synthesis or night for Moonlight. | Each restored 87 HP in clear weather and 43 in rain, sand and hail. |
+| Change sun to clear at that preferred time. | All three restored 87 HP. |
+| Start at 174 HP in sun. | All three restored exactly 1 HP. |
+| Replay the time comparisons on Core and original Crystal, excluding hail. | The Gen II fractions matched at every time. |
+
+## Jump Kick and Hi Jump Kick crash damage on Gen3
+
+**Cause.** The [failure routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2206-L2262) performs three right shifts on the calculated damage and forces a minimum of one.
+
+**Possible correction.** Shift once on Gen3. Keep the minimum and the type immunity check.
+
+In [health/crash](../tests/battles/health/crash.rs), run a non-critical hit by level 35 Mew into Snorlax, then repeat with an accuracy miss or a shield. Record Mew’s HP loss. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Jump Kick, Miss. | Lost 24 HP. | Lost 6 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::jump_kick_into_miss::player --> <!-- observed 6, expected 24 --> |
+| Gen3. Opponent. Jump Kick, Miss. | Lost 24 HP. | Lost 6 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::jump_kick_into_miss::opponent --> <!-- observed 6, expected 24 --> |
+| Gen3. Player. Jump Kick, Protect. | Lost 24 HP. | Lost 6 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::jump_kick_into_protect::player --> <!-- observed 6, expected 24 --> |
+| Gen3. Opponent. Jump Kick, Protect. | Lost 24 HP. | Lost 6 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::jump_kick_into_protect::opponent --> <!-- observed 6, expected 24 --> |
+| Gen3. Player. Jump Kick, Detect. | Lost 24 HP. | Lost 6 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::jump_kick_into_detect::player --> <!-- observed 6, expected 24 --> |
+| Gen3. Opponent. Jump Kick, Detect. | Lost 24 HP. | Lost 6 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::jump_kick_into_detect::opponent --> <!-- observed 6, expected 24 --> |
+| Gen3. Player. Hi Jump Kick, Miss. | Lost 29 HP. | Lost 7 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::hi_jump_kick_into_miss::player --> <!-- observed 7, expected 29 --> |
+| Gen3. Opponent. Hi Jump Kick, Miss. | Lost 29 HP. | Lost 7 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::hi_jump_kick_into_miss::opponent --> <!-- observed 7, expected 29 --> |
+| Gen3. Player. Hi Jump Kick, Protect. | Lost 29 HP. | Lost 7 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::hi_jump_kick_into_protect::player --> <!-- observed 7, expected 29 --> |
+| Gen3. Opponent. Hi Jump Kick, Protect. | Lost 29 HP. | Lost 7 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::hi_jump_kick_into_protect::opponent --> <!-- observed 7, expected 29 --> |
+| Gen3. Player. Hi Jump Kick, Detect. | Lost 29 HP. | Lost 7 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::hi_jump_kick_into_detect::player --> <!-- observed 7, expected 29 --> |
+| Gen3. Opponent. Hi Jump Kick, Detect. | Lost 29 HP. | Lost 7 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::crash::hi_jump_kick_into_detect::opponent --> <!-- observed 7, expected 29 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Hit Snorlax without protection. | Mew lost no HP and Snorlax took direct damage. |
+| Repeat against Gastly. | No crash on type immunity. |
+| Miss against Shuckle at level 1. | Lost 1 HP with either kick. |
+| Repeat on Core and original Crystal. | The Gen II one-eighth cost matched on a miss and both shields. |
+
+## Double-Edge recoil on Gen3
+
+**Cause.** The [move data](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L64) select the [recoil command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_2.asm#L89-L150). It halves the damage twice without checking the move.
+
+**Possible correction.** Use one third for Double-Edge on Gen3. Keep rounding down, a minimum of 1 HP and the existing rate for Take Down and Submission.
+
+Check the last HP of a level 20 Eevee and a surviving Snorlax in [health/recoil](../tests/battles/health/recoil.rs). The uncovered Snorlax controls from [health/substitute](../tests/battles/health/substitute.rs) isolate this rate from the separate damage-record issue. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Double-Edge, last 6 HP. | Lost 2 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_6_hp::player --> <!-- observed 1, expected 2 --> |
+| Gen3. Opponent. Double-Edge, last 6 HP. | Lost 2 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_6_hp::opponent --> <!-- observed 1, expected 2 --> |
+| Gen3. Player. Double-Edge, last 7 HP. | Lost 2 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_7_hp::player --> <!-- observed 1, expected 2 --> |
+| Gen3. Opponent. Double-Edge, last 7 HP. | Lost 2 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_7_hp::opponent --> <!-- observed 1, expected 2 --> |
+| Gen3. Player. Double-Edge, last 11 HP. | Lost 3 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_11_hp::player --> <!-- observed 2, expected 3 --> |
+| Gen3. Opponent. Double-Edge, last 11 HP. | Lost 3 HP. | Lost 2 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_11_hp::opponent --> <!-- observed 2, expected 3 --> |
+| Gen3. Player. Double-Edge, last 12 HP. | Lost 4 HP. | Lost 3 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_12_hp::player --> <!-- observed 3, expected 4 --> |
+| Gen3. Opponent. Double-Edge, last 12 HP. | Lost 4 HP. | Lost 3 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_12_hp::opponent --> <!-- observed 3, expected 4 --> |
+| Gen3. Player. Double-Edge, last 13 HP. | Lost 4 HP. | Lost 3 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_13_hp::player --> <!-- observed 3, expected 4 --> |
+| Gen3. Opponent. Double-Edge, last 13 HP. | Lost 4 HP. | Lost 3 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_13_hp::opponent --> <!-- observed 3, expected 4 --> |
+| Gen3. Player. Double-Edge, last 20 HP. | Lost 6 HP. | Lost 5 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_20_hp::player --> <!-- observed 5, expected 6 --> |
+| Gen3. Opponent. Double-Edge, last 20 HP. | Lost 6 HP. | Lost 5 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_last_20_hp::opponent --> <!-- observed 5, expected 6 --> |
+| Gen3. Player. Double-Edge, ordinary hit. | Lost 13 HP. | Lost 10 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_ordinary::player --> <!-- observed 10, expected 13 --> |
+| Gen3. Opponent. Double-Edge, ordinary hit. | Lost 13 HP. | Lost 10 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_ordinary::opponent --> <!-- observed 10, expected 13 --> |
+| Gen3. Player. Double-Edge, critical hit. | Lost 26 HP. | Lost 19 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_critical::player --> <!-- observed 19, expected 26 --> |
+| Gen3. Opponent. Double-Edge, critical hit. | Lost 26 HP. | Lost 19 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::double_edge_critical::opponent --> <!-- observed 19, expected 26 --> |
+| Gen3. Player. Level 25 against uncovered Snorlax. | Lost 7 HP. | Lost 5 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_without_substitute_at_25::player --> <!-- observed 5, expected 7 --> |
+| Gen3. Opponent. Level 25 against uncovered Snorlax. | Lost 7 HP. | Lost 5 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_without_substitute_at_25::opponent --> <!-- observed 5, expected 7 --> |
+| Gen3. Player. Level 100 against uncovered Snorlax. | Lost 78 HP. | Lost 58 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_without_substitute_at_100::player --> <!-- observed 58, expected 78 --> |
+| Gen3. Opponent. Level 100 against uncovered Snorlax. | Lost 78 HP. | Lost 58 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_without_substitute_at_100::opponent --> <!-- observed 58, expected 78 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the last HP to 1, 3, 4 or 8. | The two rounded rates agree at 1, 1, 1 and 2 HP. |
+| Use Take Down or Submission. | Lost one quarter of damage with a minimum of 1 HP. |
+| Use Protect. | No recoil. |
+
+## Volt Tackle recoil on Gen3
+
+**Cause.** The [move entry](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/moves.asm#L380) still selects a normal hit. No recoil command runs.
+
+**Possible correction.** Apply the Gen III one-third recoil after a hit, with a minimum of 1 HP. Base it on the damage dealt.
+
+Use Mew against the last HP of Eevee, then repeat against a surviving Snorlax with and without a critical hit in [health/recoil](../tests/battles/health/recoil.rs). Verify damage before checking the attacker. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Volt Tackle, last 1 HP. | Lost 1 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_1_hp::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Volt Tackle, last 1 HP. | Lost 1 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_1_hp::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Volt Tackle, last 3 HP. | Lost 1 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_3_hp::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Volt Tackle, last 3 HP. | Lost 1 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_3_hp::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Volt Tackle, last 4 HP. | Lost 1 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_4_hp::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Volt Tackle, last 4 HP. | Lost 1 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_4_hp::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Volt Tackle, last 6 HP. | Lost 2 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_6_hp::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Volt Tackle, last 6 HP. | Lost 2 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_6_hp::opponent --> <!-- observed 0, expected 2 --> |
+| Gen3. Player. Volt Tackle, last 7 HP. | Lost 2 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_7_hp::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Volt Tackle, last 7 HP. | Lost 2 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_7_hp::opponent --> <!-- observed 0, expected 2 --> |
+| Gen3. Player. Volt Tackle, last 8 HP. | Lost 2 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_8_hp::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Volt Tackle, last 8 HP. | Lost 2 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_8_hp::opponent --> <!-- observed 0, expected 2 --> |
+| Gen3. Player. Volt Tackle, last 11 HP. | Lost 3 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_11_hp::player --> <!-- observed 0, expected 3 --> |
+| Gen3. Opponent. Volt Tackle, last 11 HP. | Lost 3 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_11_hp::opponent --> <!-- observed 0, expected 3 --> |
+| Gen3. Player. Volt Tackle, last 12 HP. | Lost 4 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_12_hp::player --> <!-- observed 0, expected 4 --> |
+| Gen3. Opponent. Volt Tackle, last 12 HP. | Lost 4 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_12_hp::opponent --> <!-- observed 0, expected 4 --> |
+| Gen3. Player. Volt Tackle, last 13 HP. | Lost 4 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_13_hp::player --> <!-- observed 0, expected 4 --> |
+| Gen3. Opponent. Volt Tackle, last 13 HP. | Lost 4 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_13_hp::opponent --> <!-- observed 0, expected 4 --> |
+| Gen3. Player. Volt Tackle, last 20 HP. | Lost 6 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_20_hp::player --> <!-- observed 0, expected 6 --> |
+| Gen3. Opponent. Volt Tackle, last 20 HP. | Lost 6 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_last_20_hp::opponent --> <!-- observed 0, expected 6 --> |
+| Gen3. Player. Volt Tackle, ordinary hit. | Lost 9 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_ordinary::player --> <!-- observed 0, expected 9 --> |
+| Gen3. Opponent. Volt Tackle, ordinary hit. | Lost 9 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_ordinary::opponent --> <!-- observed 0, expected 9 --> |
+| Gen3. Player. Volt Tackle, critical hit. | Lost 17 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_critical::player --> <!-- observed 0, expected 17 --> |
+| Gen3. Opponent. Volt Tackle, critical hit. | Lost 17 HP. | Lost 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::recoil::volt_tackle_critical::opponent --> <!-- observed 0, expected 17 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Protect or target Sandshrew. | No hit and no recoil. |
+| Use Take Down for the last HP. | The user lost 1 HP. |
+
+## Draining moves against a substitute on Gen3
+
+**Cause.** The [drain check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1673-L1687) rejects both ordinary drains and Dream Eater. The [old drain removal](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ba85a67b5f9dcd8833112ff022890769d914e614) changed animation code only.
+
+**Possible correction.** Allow ordinary draining hits on Gen3. Heal from damage to the substitute. Keep the Dream Eater restriction.
+
+In [health/substitute](../tests/battles/health/substitute.rs), Eevee builds a 32 HP substitute against Mew at 10 HP. Use level 25 and level 100 to cover partial damage and a break. Count hits before checking recovery. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Absorb, level 25. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::absorb_on_partial::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Absorb, level 25. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::absorb_on_partial::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Absorb, level 100. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::absorb_on_break::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Absorb, level 100. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::absorb_on_break::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Mega Drain, level 25. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::mega_drain_on_partial::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Mega Drain, level 25. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::mega_drain_on_partial::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Mega Drain, level 100. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::mega_drain_on_break::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Mega Drain, level 100. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::mega_drain_on_break::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Giga Drain, level 25. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::giga_drain_on_partial::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Giga Drain, level 25. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::giga_drain_on_partial::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Giga Drain, level 100. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::giga_drain_on_break::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Giga Drain, level 100. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::giga_drain_on_break::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Leech Life, level 25. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::leech_life_on_partial::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Leech Life, level 25. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::leech_life_on_partial::opponent --> <!-- observed 0, expected 1 --> |
+| Gen3. Player. Leech Life, level 100. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::leech_life_on_break::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. Leech Life, level 100. | One hit. | No hit. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::leech_life_on_break::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Have Eevee use Splash instead of Substitute. | Each move hit and restored HP at both levels. |
+| Use Dream Eater after Rest. | It failed behind a substitute and worked without one. |
+| Repeat on Core and original Crystal. | All four moves failed behind the substitute as expected in Gen II. |
+
+## Recoil against a substitute on Gen3
+
+**Cause.** The [substitute routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L3472-L3528) clears damage before [recoil](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_2.asm#L89-L150) reads it. The minimum of 1 HP applies even to a break.
+
+**Possible correction.** Retain the substitute HP actually lost for attacks with recoil. Apply the Gen III move fraction separately.
+
+Use level 25 or level 100 Mew against Snorlax’s substitute in [health/substitute](../tests/battles/health/substitute.rs). For Struggle, use up the last PP on Splash. Check strike destination, break and attacker HP. Double-Edge without a substitute has its own rate discrepancy above. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Take Down, level 25. | Lost 4 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::take_down_on_partial::player --> <!-- observed 1, expected 4 --> |
+| Gen3. Opponent. Take Down, level 25. | Lost 4 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::take_down_on_partial::opponent --> <!-- observed 1, expected 4 --> |
+| Gen3. Player. Take Down, level 100. | Lost 14 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::take_down_on_break::player --> <!-- observed 1, expected 14 --> |
+| Gen3. Opponent. Take Down, level 100. | Lost 14 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::take_down_on_break::opponent --> <!-- observed 1, expected 14 --> |
+| Gen3. Player. Submission, level 25. | Lost 8 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::submission_on_partial::player --> <!-- observed 1, expected 8 --> |
+| Gen3. Opponent. Submission, level 25. | Lost 8 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::submission_on_partial::opponent --> <!-- observed 1, expected 8 --> |
+| Gen3. Player. Submission, level 100. | Lost 14 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::submission_on_break::player --> <!-- observed 1, expected 14 --> |
+| Gen3. Opponent. Submission, level 100. | Lost 14 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::submission_on_break::opponent --> <!-- observed 1, expected 14 --> |
+| Gen3. Player. Double-Edge, level 25. | Lost 7 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_on_partial::player --> <!-- observed 1, expected 7 --> |
+| Gen3. Opponent. Double-Edge, level 25. | Lost 7 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_on_partial::opponent --> <!-- observed 1, expected 7 --> |
+| Gen3. Player. Double-Edge, level 100. | Lost 19 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_on_break::player --> <!-- observed 1, expected 19 --> |
+| Gen3. Opponent. Double-Edge, level 100. | Lost 19 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::double_edge_on_break::opponent --> <!-- observed 1, expected 19 --> |
+| Gen3. Player. Struggle, level 25. | Lost 2 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::struggle_on_partial::player --> <!-- observed 1, expected 2 --> |
+| Gen3. Opponent. Struggle, level 25. | Lost 2 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::struggle_on_partial::opponent --> <!-- observed 1, expected 2 --> |
+| Gen3. Player. Struggle, level 100. | Lost 14 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::struggle_on_break::player --> <!-- observed 1, expected 14 --> |
+| Gen3. Opponent. Struggle, level 100. | Lost 14 HP. | Lost 1 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test health::substitute::struggle_on_break::opponent --> <!-- observed 1, expected 14 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace Substitute with Splash. | Take Down, Submission and Struggle cost one quarter of damage at both levels. |
+| Keep the substitute on Core and original Crystal. | Each move cost 1 HP on partial damage and on a break. |
+
+## Curse with both boosts capped on Gen3
+
+**Cause.** The [non-Ghost path](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/curse.asm#L1-L87) takes the failure branch on the Defense cap when Attack is already at +6. It never tests Speed.
+
+**Possible correction.** Allow the Speed drop on Gen3 unless all three stages are at their respective limits.
+
+Eevee uses Curse against Mew in [health/curse](../tests/battles/health/curse.rs). Read Attack, Defense and Speed in that order. No HP changes or Ghost curse should occur. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Start at +6, +6, 0. | Stages `[6, 6, -1]`. | Stages `[6, 6, 0]`. | [Gen3 a7d64730][game-a7d64730] <!-- test health::curse::speed_alone_changes_only_in_gen3::player --> <!-- observed [6, 6, 0], expected [6, 6, -1] --> |
+| Gen3. Opponent. Start at +6, +6, 0. | Stages `[6, 6, -1]`. | Stages `[6, 6, 0]`. | [Gen3 a7d64730][game-a7d64730] <!-- test health::curse::speed_alone_changes_only_in_gen3::opponent --> <!-- observed [6, 6, 0], expected [6, 6, -1] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Lower Defense to 0. | Attack stayed at +6, Defense rose to +1 and Speed fell to −1. |
+| Set Speed to −6 with both boosts capped. | All stages stayed at their limits. |
+| Repeat on Core and original Crystal with neutral Speed. | All three stages stayed unchanged as in Gen II. |
+
+## Destiny Bond duration on Gen3
+
+**Cause.** The [end-of-action routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/core.asm#L960-L969) clears the opponent’s bond alongside Protect and Endure.
+
+**Possible correction.** On Gen3, retain the bond after the opponent acts. Clear it when the user acts again or leaves the field.
+
+Jolteon uses Destiny Bond before Mew uses Splash in [health/destiny_bond](../tests/battles/health/destiny_bond.rs). Check the flag, then let Quick Attack take the last HP before Jolteon moves again. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. After Splash. | Bond active. | Bond cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test health::destiny_bond::an_opponents_action_expires_a_faster_bond_only_on_core::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. After Splash. | Bond active. | Bond cleared. | [Gen3 a7d64730][game-a7d64730] <!-- test health::destiny_bond::an_opponents_action_expires_a_faster_bond_only_on_core::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. Quick Attack on the next turn. | Mew fainted. | Mew survived. | [Gen3 a7d64730][game-a7d64730] <!-- test health::destiny_bond::priority_attack_after_early_bond::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. Quick Attack on the next turn. | Mew fainted. | Mew survived. | [Gen3 a7d64730][game-a7d64730] <!-- test health::destiny_bond::priority_attack_after_early_bond::opponent --> <!-- observed false, expected true --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Splash in place of Destiny Bond. | Quick Attack left Mew alive. |
+| Use Destiny Bond after Mew acts. | The next Quick Attack took Mew down too. |
+| Let Jolteon act before Tackle on the next turn. | The previous bond no longer applied. |
+
+## Destiny Bond on the first Double Kick strike
+
+**Cause.** The [faint check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2340-L2421) takes down the attacker whenever the target has the bond. It makes no distinction between an interrupted and a completed Double Kick.
+
+**Rule to confirm.** Confirm whether CSE wants the retail Gen III exception for an interrupted multistrike move. The expected result follows the narrower published description until a decision is available.
+
+Jolteon uses Destiny Bond at 1 HP. Snorlax knocks it out with the first Double Kick strike in [health/destiny_bond](../tests/battles/health/destiny_bond.rs). Compare 32 HP with the same attack. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Snorlax with no item. | Snorlax survived. | Snorlax fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test health::destiny_bond::destiny_bond_against_double_kick_no_item::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Snorlax with no item. | Snorlax survived. | Snorlax fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test health::destiny_bond::destiny_bond_against_double_kick_no_item::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Snorlax with Focus Band. | Snorlax survived. | Snorlax fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test health::destiny_bond::destiny_bond_against_double_kick_focus_band::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Snorlax with Focus Band. | Snorlax survived. | Snorlax fainted. | [Gen3 a7d64730][game-a7d64730] <!-- test health::destiny_bond::destiny_bond_against_double_kick_focus_band::opponent --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Start Jolteon at 32 HP with no item on Snorlax. | The second strike knocked out Jolteon and Snorlax fainted. |
+| Use Splash in place of Destiny Bond. | Snorlax survived both KO timings. |
+| Repeat the first hit on Core and original Crystal. | The bond took Snorlax down as expected in Gen II. |
 
 ## Repeat the checks
 

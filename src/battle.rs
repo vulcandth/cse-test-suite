@@ -14,6 +14,16 @@ pub enum BattleStyle {
     Switch,
 }
 
+/// World clock period used by time-dependent moves.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum TimeOfDay {
+    #[default]
+    Morning,
+    Day,
+    Night,
+}
+
 /// CSE battle types shared by both branches.
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 #[repr(u8)]
@@ -40,6 +50,7 @@ pub struct BattleBuilder<const GEN: u8> {
     pub(crate) wild: bool,
     pub(crate) kind: WildKind,
     pub(crate) style: BattleStyle,
+    pub(crate) time: TimeOfDay,
 }
 impl<const GEN: u8> BattleBuilder<GEN> {
     /// Supply a repeatable stream for BattleRandom calls without an explicit choice.
@@ -54,6 +65,11 @@ impl<const GEN: u8> BattleBuilder<GEN> {
     }
     pub fn bag(mut self, items: impl IntoIterator<Item = (crate::Item, u8)>) -> Self {
         self.bag.extend(items);
+        self
+    }
+    /// Set the time before the first turn. The default is morning.
+    pub fn time_of_day(mut self, time: TimeOfDay) -> Self {
+        self.time = time;
         self
     }
     pub fn style(mut self, style: BattleStyle) -> Self {
@@ -206,6 +222,7 @@ impl<const GEN: u8> Battle<GEN> {
             wild: false,
             kind: WildKind::Normal,
             style: BattleStyle::Set,
+            time: TimeOfDay::default(),
         }
     }
     pub fn new(player: impl Into<Team>, opponent: impl Into<Team>) -> Result<Self> {

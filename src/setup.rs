@@ -20,6 +20,7 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
             0x80
         },
     )?;
+    emu.set("wTimeOfDay", options.time as u8)?;
     emu.set("wBattleType", options.kind as u8)?;
     if !options.wild {
         emu.set("wOtherTrainerID", 1)?;
