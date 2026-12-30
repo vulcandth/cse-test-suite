@@ -28,3 +28,4 @@ mod rng;
 mod status;
 
 mod freeze;
+mod hits;

@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 596 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**92 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 624 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 4,522 of 4,614 checks. Gen3 passed 4,544 of 5,140 checks.
-The tables below give the 688 failures in 63 groups.
+Core passed 4,900 of 4,992 checks. Gen3 passed 4,934 of 5,558 checks.
+The tables below give the 716 failures in 67 groups.
 A check is one Rust battle test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70c9ed9/docs/regressions.md) recorded 86 failures on Core and 494 on Gen3.
-Those checks still fail on the same revisions. The other 108 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/cfab277/docs/regressions.md) recorded 92 failures on Core and 596 on Gen3.
+Those checks still fail on the same revisions. The other 28 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -82,6 +82,10 @@ Each Core group also records a [comparison with original Crystal](sources.md#ori
 | [Rollout and Ice Ball damage on Gen3](#rollout-and-ice-ball-damage-on-gen3) | 24 | The multiplier also scales the two fixed damage points. |
 | [Rage and Attack stages on Gen3](#rage-and-attack-stages-on-gen3) | 14 | Incoming hits leave the Attack stage unchanged. |
 | [Fury Cutter damage on Gen3](#fury-cutter-damage-on-gen3) | 12 | Consecutive moves multiply damage and Splash resets the count. |
+| [Triple Kick on Gen3](#triple-kick-on-gen3) | 14 | One accuracy roll sets up a random sequence with the Gen II damage multiplier. |
+| [Focus Band during Double Kick on Gen3](#focus-band-during-double-kick-on-gen3) | 2 | A later hit can knock out a holder already saved by Focus Band. |
+| [King’s Rock on Gen3 multi-hit moves](#kings-rock-on-gen3-multi-hit-moves) | 8 | Eligible moves have one chance to flinch and Twineedle still has a chance. |
+| [Twineedle poisoning on Gen3](#twineedle-poisoning-on-gen3) | 4 | Steel can be poisoned and a broken substitute still blocks the second strike’s poison. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -1865,6 +1869,104 @@ Use level 30 Mew against Snorlax in [the sequence checks](../tests/battles/moves
 | Use Fury Cutter once. | 4 HP. |
 | Miss or hit Protect before the next use. | The next hit dealt 4 HP. |
 | Repeat on Core. | The first five hits dealt 4, 8, 16, 32 and 64 HP. The sixth remained at 64. |
+
+## Triple Kick on Gen3
+
+**Cause.** The [move script](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/effects.asm#L1397-L1423) checks accuracy once. The [loop](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5112-L5240) samples a count after the first hit and returns to the critical check. The [damage command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/move_effects/triple_kick.asm#L1-L26) multiplies the whole result, including the fixed two points.
+
+**Possible correction.** Roll accuracy before each kick, stop at the first miss and use 10, 20 and 30 base power in the damage formula.
+
+Use level 35 Mew against Lanturn in [hits/triple_kick](../tests/battles/hits/triple_kick.rs). For roll counts, hold the number of successful hits constant. For a later miss, leave the original count sample at three and change one accuracy byte. Check damage in separate turns with maximum variation and no critical. See [individual strikes](sources.md#individual-strikes).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. One kick then a miss. Accuracy checks. | 2 checks. | 1 check. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::one_kick::player --> <!-- observed 1, expected 2 --> |
+| Gen3. Opponent. One kick then a miss. Accuracy checks. | 2 checks. | 1 check. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::one_kick::opponent --> <!-- observed 1, expected 2 --> |
+| Gen3. Player. Two kicks then a miss. Accuracy checks. | 3 checks. | 1 check. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::two_kicks::player --> <!-- observed 1, expected 3 --> |
+| Gen3. Opponent. Two kicks then a miss. Accuracy checks. | 3 checks. | 1 check. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::two_kicks::opponent --> <!-- observed 1, expected 3 --> |
+| Gen3. Player. Three hits. Accuracy checks. | 3 checks. | 1 check. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::three_kicks::player --> <!-- observed 1, expected 3 --> |
+| Gen3. Opponent. Three hits. Accuracy checks. | 3 checks. | 1 check. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::three_kicks::opponent --> <!-- observed 1, expected 3 --> |
+| Gen3. Player. Second accuracy roll misses. | 1 hit. | 3 hits. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::second_miss_stops_sequence::player --> <!-- observed 3, expected 1 --> |
+| Gen3. Opponent. Second accuracy roll misses. | 1 hit. | 3 hits. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::second_miss_stops_sequence::opponent --> <!-- observed 3, expected 1 --> |
+| Gen3. Player. Second kick. | 8 HP. | 10 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::second_kick_damage::player --> <!-- observed 10, expected 8 --> |
+| Gen3. Opponent. Second kick. | 8 HP. | 10 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::second_kick_damage::opponent --> <!-- observed 10, expected 8 --> |
+| Gen3. Player. Third accuracy roll misses. | 2 hits. | 3 hits. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::third_miss_stops_sequence::player --> <!-- observed 3, expected 2 --> |
+| Gen3. Opponent. Third accuracy roll misses. | 2 hits. | 3 hits. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::third_miss_stops_sequence::opponent --> <!-- observed 3, expected 2 --> |
+| Gen3. Player. Third kick. | 12 HP. | 15 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::third_kick_damage::player --> <!-- observed 15, expected 12 --> |
+| Gen3. Opponent. Third kick. | 12 HP. | 15 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::triple_kick::third_kick_damage::opponent --> <!-- observed 15, expected 12 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Miss the first roll. | One check and no hits. |
+| Use three successful accuracy bytes. | Three hits. The first dealt 5 HP. |
+| Run Core and original Crystal with count samples 1, 2 and 3. | One check each. The three-hit sequence dealt 5, 10 and 15 HP. |
+
+## Focus Band during Double Kick on Gen3
+
+**Cause.** Each call to the [damage command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L2116-L2205) starts a new Focus Band check. A high sample loses the earlier protection.
+
+**Possible correction.** Carry a successful Focus Band activation through the rest of this attack. Clear it before the next attack.
+
+In [hits/survival](../tests/battles/hits/survival.rs), Eevee has 2 HP and each kick can knock it out. Force a success on the first kick and offer 255 on the second. See [individual strikes](sources.md#individual-strikes).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. HP after the second kick. | 1 HP. | 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::survival::focus_band_second_roll_high::player --> <!-- observed 0, expected 1 --> |
+| Gen3. Opponent. HP after the second kick. | 1 HP. | 0 HP. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::survival::focus_band_second_roll_high::opponent --> <!-- observed 0, expected 1 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change the second sample to 0. | Eevee survived both kicks at 1 HP. |
+| Fail on the first kick. | The first kick knocked out Eevee. |
+| Use Endure while holding the band. | Both kicks credited Endure. Neither needed a band roll. |
+| Repeat the low then high pair on original Crystal and Core. | Eevee fainted on the second kick. |
+
+## King’s Rock on Gen3 multi-hit moves
+
+**Cause.** The [multi-hit scripts](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/effects.asm#L839-L891) reach [King’s Rock](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L5297-L5324) once, after the loop. The poison variant uses the same check.
+
+**Possible correction.** Check item eligibility for the current move, excluding Twineedle. Give each successful strike of an eligible move a separate chance.
+
+In [hits/reaction](../tests/battles/hits/reaction.rs), level 35 Mew moves before Snorlax. Set all but the last sample to 255 and the last to 0 for two or five hits. Supply only zeroes for Twineedle. Read Snorlax’s Attack stage after Swords Dance. See [individual strikes](sources.md#individual-strikes).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Double Kick. Only the last roll succeeds. | Attack stayed at stage 0. | Swords Dance raised Attack to +2. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::reaction::double_kick_extra_chance_in_gen3::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Double Kick. Only the last roll succeeds. | Attack stayed at stage 0. | Swords Dance raised Attack to +2. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::reaction::double_kick_extra_chance_in_gen3::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Bonemerang. Only the last roll succeeds. | Attack stayed at stage 0. | Swords Dance raised Attack to +2. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::reaction::bonemerang_extra_chance_in_gen3::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Bonemerang. Only the last roll succeeds. | Attack stayed at stage 0. | Swords Dance raised Attack to +2. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::reaction::bonemerang_extra_chance_in_gen3::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Fury Swipes. Only the last roll succeeds. | Attack stayed at stage 0. | Swords Dance raised Attack to +2. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::reaction::fury_swipes_extra_chance_in_gen3::player --> <!-- observed 2, expected 0 --> |
+| Gen3. Opponent. Fury Swipes. Only the last roll succeeds. | Attack stayed at stage 0. | Swords Dance raised Attack to +2. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::reaction::fury_swipes_extra_chance_in_gen3::opponent --> <!-- observed 2, expected 0 --> |
+| Gen3. Player. Twineedle. All rolls low. | Swords Dance raised Attack to +2. | Attack stayed at stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::reaction::twineedle_flinch_only_on_core::player --> <!-- observed 0, expected 2 --> |
+| Gen3. Opponent. Twineedle. All rolls low. | Swords Dance raised Attack to +2. | Attack stayed at stage 0. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::reaction::twineedle_flinch_only_on_core::opponent --> <!-- observed 0, expected 2 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use 0 on the first Double Kick, Bonemerang or Fury Swipes roll. | The target flinched. |
+| Use 255 throughout on all four moves. | Swords Dance raised Attack to +2. |
+| Repeat on Core. | Only one attempt, including Twineedle. |
+
+## Twineedle poisoning on Gen3
+
+**Cause.** The [poison command](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L3638-L3670) tests for Poison typing without checking Steel. The [Twineedle script](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/moves/effects.asm#L865-L891) calls the [effect check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/battle/effect_commands_1.asm#L1847-L1874) before either strike, when the substitute still exists.
+
+**Possible correction.** Respect Steel immunity and evaluate the single Gen III chance on the second strike, using the cover present at that strike.
+
+Force a successful poison sample in [hits/ailments](../tests/battles/hits/ailments.rs). Use Steelix for the type check. Level 100 Mew breaks Snorlax’s substitute and hits Snorlax with the next strike. See [individual strikes](sources.md#individual-strikes).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Player. Steelix without a substitute. | Healthy. | Poisoned. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::ailments::twineedle_poisons_steel_only_on_core::player --> <!-- observed Poison, expected Healthy --> |
+| Gen3. Opponent. Steelix without a substitute. | Healthy. | Poisoned. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::ailments::twineedle_poisons_steel_only_on_core::opponent --> <!-- observed Poison, expected Healthy --> |
+| Gen3. Player. Snorlax after the first strike breaks the substitute. | Poisoned. | Healthy. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::ailments::twineedle_after_a_broken_substitute::player --> <!-- observed Healthy, expected Poison --> |
+| Gen3. Opponent. Snorlax after the first strike breaks the substitute. | Poisoned. | Healthy. | [Gen3 a7d64730][game-a7d64730] <!-- test hits::ailments::twineedle_after_a_broken_substitute::opponent --> <!-- observed Healthy, expected Poison --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove Snorlax’s substitute at the same levels. | Snorlax was poisoned. |
+| Keep the substitute and lower Mew to level 50. | Both strikes hit the substitute. Snorlax stayed healthy. |
+| Use Muk with the same successful sample. | Muk stayed healthy. |
+| Use Core or original Crystal. | Steelix was poisoned and Snorlax stayed healthy behind the initial substitute. |
 
 ## Repeat the checks
 

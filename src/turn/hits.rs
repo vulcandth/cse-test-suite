@@ -96,7 +96,12 @@ impl Hits {
         hit.hp_after = emu.word(&format!("{mon}HP"))?;
         hit.hp_after_items = hit.hp_after;
         hit.substitute_after = crate::state::substitute_hp(emu, prefix)?;
-        if hit.damage() > 0 || hit.substitute_damage() > 0 {
+        // Endure or Focus Band at 1 HP can leave the target untouched.
+        // Keep these strikes, while still excluding a miss or immunity.
+        let spared = hit.hp_before == 1
+            && hit.movement == crate::moves::FALSE_SWIPE
+            && emu.byte("wAttackMissed")? == 0;
+        if hit.damage() > 0 || hit.substitute_damage() > 0 || hit.survival.is_some() || spared {
             self.complete.push(hit);
         }
         Ok(())

@@ -67,3 +67,17 @@ locks::rage::rage_after_protect::*
 locks::rage::rage_without_protect::*
 locks::rage::blocked_second_rage_preserves_the_multiplier::*
 locks::rage::splash_during_protect_loses_the_multiplier::*
+
+# Crystal's count, damage, held items and substitute interactions.
+hits::triple_kick::one_kick::*
+hits::triple_kick::two_kicks::*
+hits::triple_kick::three_kicks::*
+hits::triple_kick::second_kick_damage::*
+hits::triple_kick::third_kick_damage::*
+hits::survival::focus_band_second_roll_high::*
+hits::survival::focus_band_saves_both_kicks::*
+hits::reaction::double_kick_extra_chance_in_gen3::*
+hits::ailments::twineedle_after_a_broken_substitute::*
+hits::ailments::twineedle_poisons_steel_only_on_core::*
+hits::records::tackle_hits_replacement::*
+moves::beat_up::party::one_available_reserve_can_flinch::*
