@@ -1,7 +1,7 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,937 of 14,369 checks.**
-The tables below list the 1,432 remaining Gen3 failures in 129 groups. Correcting the [escape thresholds](sources.md#escape-and-pursuit-in-wild-battles) adds one failure overall. Counting the [application turn of Disable](sources.md#move-restrictions-and-pp) exposes four additional failures. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,935 of 14,369 checks.**
+The tables below list the 1,434 remaining Gen3 failures in 129 groups. Two [Double Kick checks](sources.md#hp-costs-and-recovery) now cover the final hit of a multistrike KO. Correcting the [escape thresholds](sources.md#escape-and-pursuit-in-wild-battles) adds one failure overall. Counting the [application turn of Disable](sources.md#move-restrictions-and-pp) exposes four additional failures. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
 The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
@@ -97,7 +97,7 @@ The control tables show only tests that passed.
 | [Recoil against a substitute on Gen3](#recoil-against-a-substitute-on-gen3) | 16 | The user loses 1 HP regardless of damage to the substitute. |
 | [Curse with both boosts capped on Gen3](#curse-with-both-boosts-capped-on-gen3) | 2 | Curse does not lower Speed when Attack and Defense are at +6. |
 | [Destiny Bond duration on Gen3](#destiny-bond-duration-on-gen3) | 4 | The opponent taking a harmless action clears Destiny Bond early. |
-| [Destiny Bond on the first Double Kick strike](#destiny-bond-on-the-first-double-kick-strike) | 4 | Gen3 takes the attacker down even when the attack stops after one strike. |
+| [Destiny Bond on either Double Kick strike](#destiny-bond-on-either-double-kick-strike) | 6 | Gen3 takes the attacker down on either strike. |
 | [Mist after a switch or five turns on Gen3](#mist-after-a-switch-or-five-turns-on-gen3) | 14 | Mist leaves with the user, and it lasts too long if the user stays. |
 | [Brick Break against screens on Gen3](#brick-break-against-screens-on-gen3) | 16 | The target keeps both screens and Reflect reduces Brick Break damage. |
 | [Boosted critical hits against screens on Gen3](#boosted-critical-hits-against-screens-on-gen3) | 4 | Reflect and Light Screen still reduce critical hits when offense is higher. |
@@ -2124,26 +2124,28 @@ Jolteon uses Destiny Bond before Mew uses Splash in [health/destiny_bond](../tes
 | Use Destiny Bond after Mew acts. | The next Quick Attack took Mew down too. |
 | Let Jolteon act before Tackle on the next turn. | The previous bond no longer applied. |
 
-## Destiny Bond on the first Double Kick strike
+## Destiny Bond on either Double Kick strike
 
-**Cause.** The [faint check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/effect_commands_1.asm#L2335-L2416) takes down the attacker whenever the target has the bond. It makes no distinction between an interrupted and a completed Double Kick.
+**Cause.** The [faint check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/effect_commands_1.asm#L2335-L2416) takes down the attacker whenever the target has the bond. Both strikes reach this check.
 
-**Rule to confirm.** Confirm whether CSE wants the retail Gen III exception for an interrupted multistrike move. The expected result follows the narrower published description until a decision is available.
+**Possible correction.** Skip Destiny Bond on a Double Kick KO in Gen3. The retail games clear the trigger before each strike. Keep ordinary single-hit attacks as positive controls.
 
-Jolteon uses Destiny Bond at 1 HP. Snorlax knocks it out with the first Double Kick strike in [health/destiny_bond](../tests/battles/health/destiny_bond.rs). Compare 32 HP with the same attack. See [HP costs and recovery](sources.md#hp-costs-and-recovery).
+Jolteon uses Destiny Bond at 1 HP or 32 HP. Snorlax knocks it out with the first or second strike in [health/destiny_bond](../tests/battles/health/destiny_bond.rs). [Sources](sources.md#hp-costs-and-recovery).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Gen3. Player. Snorlax with no item. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::destiny_bond_against_double_kick_no_item::player --> <!-- observed true, expected false --> |
-| Gen3. Opponent. Snorlax with no item. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::destiny_bond_against_double_kick_no_item::opponent --> <!-- observed true, expected false --> |
-| Gen3. Player. Snorlax with Focus Band. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::destiny_bond_against_double_kick_focus_band::player --> <!-- observed true, expected false --> |
-| Gen3. Opponent. Snorlax with Focus Band. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::destiny_bond_against_double_kick_focus_band::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. First strike. Snorlax with no item. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::destiny_bond_against_double_kick_no_item::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. First strike. Snorlax with no item. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::destiny_bond_against_double_kick_no_item::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. First strike. Snorlax with Focus Band. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::destiny_bond_against_double_kick_focus_band::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. First strike. Snorlax with Focus Band. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::destiny_bond_against_double_kick_focus_band::opponent --> <!-- observed true, expected false --> |
+| Gen3. Player. Second strike. Snorlax with no item. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::double_kick_last_hit_bond::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. Second strike. Snorlax with no item. | Snorlax survived. | Snorlax fainted. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test health::destiny_bond::double_kick_last_hit_bond::opponent --> <!-- observed true, expected false --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
-| Start Jolteon at 32 HP with no item on Snorlax. | The second strike knocked out Jolteon and Snorlax fainted. |
 | Use Splash in place of Destiny Bond. | Snorlax survived both KO timings. |
-| Repeat the first hit on Core and original Crystal. | The bond took Snorlax down as expected in Gen II. |
+| Repeat on Core. | The bond took Snorlax down on either strike. |
+| Use Tackle against Destiny Bond. | The attacker fainted in both games. |
 
 ## Mist after a switch or five turns on Gen3
 
