@@ -120,9 +120,5 @@ both_sides!(
     splash_keeps_mist_and_the_attack_boost,
     reset(MIST, SPLASH, 2)
 );
-both_sides!(
-    switch_user_during_mist,
-    entry(MIST, true),
-    ignore_gen3 = "Mist leaves with its user on Gen3. See docs/regressions.md."
-);
+both_sides!(switch_user_during_mist, entry(MIST, true));
 both_sides!(switch_foe_during_mist, entry(MIST, false));

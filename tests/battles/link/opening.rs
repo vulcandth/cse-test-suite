@@ -1,6 +1,6 @@
 //! From the Tower sampler to the first turn, including the conversion
 //! from wide IDs to the compressed battle party. Compare with the party
-//! immediately before sending it out, without decoding a corrupt status.
+//! immediately before sending it out. Read the status byte separately.
 use crate::support::prelude::*;
 use cse_test_suite::Emulator;
 
@@ -86,20 +86,14 @@ fn room_10_identity() -> Result<()> {
     check(10, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_10_health() -> Result<()> {
-        check(10, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_10_health() -> Result<()> {
+    check(10, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_10_stats() -> Result<()> {
-        check(10, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_10_stats() -> Result<()> {
+    check(10, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -107,20 +101,14 @@ fn room_20_identity() -> Result<()> {
     check(20, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_20_health() -> Result<()> {
-        check(20, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_20_health() -> Result<()> {
+    check(20, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_20_stats() -> Result<()> {
-        check(20, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_20_stats() -> Result<()> {
+    check(20, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -128,20 +116,14 @@ fn room_30_identity() -> Result<()> {
     check(30, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_30_health() -> Result<()> {
-        check(30, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_30_health() -> Result<()> {
+    check(30, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_30_stats() -> Result<()> {
-        check(30, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_30_stats() -> Result<()> {
+    check(30, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -149,20 +131,14 @@ fn room_40_identity() -> Result<()> {
     check(40, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_40_health() -> Result<()> {
-        check(40, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_40_health() -> Result<()> {
+    check(40, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_40_stats() -> Result<()> {
-        check(40, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_40_stats() -> Result<()> {
+    check(40, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -170,20 +146,14 @@ fn room_50_identity() -> Result<()> {
     check(50, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_50_health() -> Result<()> {
-        check(50, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_50_health() -> Result<()> {
+    check(50, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_50_stats() -> Result<()> {
-        check(50, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_50_stats() -> Result<()> {
+    check(50, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -191,20 +161,14 @@ fn room_60_identity() -> Result<()> {
     check(60, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_60_health() -> Result<()> {
-        check(60, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_60_health() -> Result<()> {
+    check(60, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_60_stats() -> Result<()> {
-        check(60, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_60_stats() -> Result<()> {
+    check(60, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -212,20 +176,14 @@ fn room_70_identity() -> Result<()> {
     check(70, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_70_health() -> Result<()> {
-        check(70, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_70_health() -> Result<()> {
+    check(70, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_70_stats() -> Result<()> {
-        check(70, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_70_stats() -> Result<()> {
+    check(70, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -233,20 +191,14 @@ fn room_80_identity() -> Result<()> {
     check(80, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_80_health() -> Result<()> {
-        check(80, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_80_health() -> Result<()> {
+    check(80, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_80_stats() -> Result<()> {
-        check(80, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_80_stats() -> Result<()> {
+    check(80, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -254,20 +206,14 @@ fn room_90_identity() -> Result<()> {
     check(90, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_90_health() -> Result<()> {
-        check(90, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_90_health() -> Result<()> {
+    check(90, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_90_stats() -> Result<()> {
-        check(90, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_90_stats() -> Result<()> {
+    check(90, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -275,20 +221,14 @@ fn room_100_identity() -> Result<()> {
     check(100, Entry::Lead, Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_100_health() -> Result<()> {
-        check(100, Entry::Lead, Field::Health)
-    }
+#[test]
+fn room_100_health() -> Result<()> {
+    check(100, Entry::Lead, Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_100_stats() -> Result<()> {
-        check(100, Entry::Lead, Field::Stats)
-    }
+#[test]
+fn room_100_stats() -> Result<()> {
+    check(100, Entry::Lead, Field::Stats)
 }
 
 #[test]
@@ -296,20 +236,14 @@ fn room_50_slot_2_identity() -> Result<()> {
     check(50, Entry::Switch(2), Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_50_slot_2_health() -> Result<()> {
-        check(50, Entry::Switch(2), Field::Health)
-    }
+#[test]
+fn room_50_slot_2_health() -> Result<()> {
+    check(50, Entry::Switch(2), Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_50_slot_2_stats() -> Result<()> {
-        check(50, Entry::Switch(2), Field::Stats)
-    }
+#[test]
+fn room_50_slot_2_stats() -> Result<()> {
+    check(50, Entry::Switch(2), Field::Stats)
 }
 
 #[test]
@@ -317,18 +251,12 @@ fn room_50_slot_3_identity() -> Result<()> {
     check(50, Entry::Replacement(3), Field::Identity)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_50_slot_3_health() -> Result<()> {
-        check(50, Entry::Replacement(3), Field::Health)
-    }
+#[test]
+fn room_50_slot_3_health() -> Result<()> {
+    check(50, Entry::Replacement(3), Field::Health)
 }
 
-gen3_regression! {
-    "Gen3 starts the opponent record one byte too early. See docs/regressions.md.",
-    #[test]
-    fn room_50_slot_3_stats() -> Result<()> {
-        check(50, Entry::Replacement(3), Field::Stats)
-    }
+#[test]
+fn room_50_slot_3_stats() -> Result<()> {
+    check(50, Entry::Replacement(3), Field::Stats)
 }

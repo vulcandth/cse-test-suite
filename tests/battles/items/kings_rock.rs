@@ -28,13 +28,11 @@ both_sides!(tackle_can_flinch, flinch_item(0, true));
 both_sides!(tackle_causes_a_flinch_on_roll_24, flinch_item(24, true));
 both_sides!(
     roll_26_flinches_only_on_core,
-    flinch_item(26, crate::GEN == 2),
-    ignore_gen3 = "King's Rock still activates on 30 of 256 rolls. See docs/regressions.md."
+    flinch_item(26, crate::GEN == 2)
 );
 both_sides!(
     roll_29_flinches_only_on_core,
-    flinch_item(29, crate::GEN == 2),
-    ignore_gen3 = "King's Rock still activates on 30 of 256 rolls. See docs/regressions.md."
+    flinch_item(29, crate::GEN == 2)
 );
 both_sides!(no_flinch_on_roll_30, flinch_item(30, false));
 

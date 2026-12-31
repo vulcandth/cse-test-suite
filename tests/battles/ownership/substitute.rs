@@ -35,18 +35,15 @@ both_sides!(
 );
 both_sides!(
     thief_hits_directly_at_level_25,
-    transfer(THIEF, 25, SPLASH, SPLASH),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    transfer(THIEF, 25, SPLASH, SPLASH)
 );
 both_sides!(
     thief_hits_directly_at_level_100,
-    transfer(THIEF, 100, SPLASH, SPLASH),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    transfer(THIEF, 100, SPLASH, SPLASH)
 );
 both_sides!(
     thief_can_steal_behind_its_own_substitute,
-    transfer(THIEF, 25, SUBSTITUTE, SPLASH),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    transfer(THIEF, 25, SUBSTITUTE, SPLASH)
 );
 
 gen3_only! {
@@ -60,20 +57,14 @@ gen3_only! {
     );
     both_sides!(
         covet_hits_directly_at_level_25,
-        transfer(COVET, 25, SPLASH, SPLASH),
-        ignore_gen3_opponent =
-            "Gen3 opponents can take the player’s item. See docs/regressions.md."
+        transfer(COVET, 25, SPLASH, SPLASH)
     );
     both_sides!(
         covet_hits_directly_at_level_100,
-        transfer(COVET, 100, SPLASH, SPLASH),
-        ignore_gen3_opponent =
-            "Gen3 opponents can take the player’s item. See docs/regressions.md."
+        transfer(COVET, 100, SPLASH, SPLASH)
     );
     both_sides!(
         covet_can_steal_behind_its_own_substitute,
-        transfer(COVET, 25, SUBSTITUTE, SPLASH),
-        ignore_gen3_opponent =
-            "Gen3 opponents can take the player’s item. See docs/regressions.md."
+        transfer(COVET, 25, SUBSTITUTE, SPLASH)
     );
 }

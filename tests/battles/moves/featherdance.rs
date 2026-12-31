@@ -9,13 +9,11 @@ fn move_data() -> Result<()> {
 use crate::support::{moves::change, sides::both_sides};
 both_sides!(
     lowers_attack_two_stages,
-    change(FEATHERDANCE, Attack, -2, 0, -2),
-    ignore_both = "Gen3 does not apply the two-stage effect"
+    change(FEATHERDANCE, Attack, -2, 0, -2)
 );
 both_sides!(
     stops_at_the_stage_limit,
-    change(FEATHERDANCE, Attack, -2, -5, -6),
-    ignore_both = "Gen3 does not apply the two-stage effect"
+    change(FEATHERDANCE, Attack, -2, -5, -6)
 );
 both_sides!(
     cannot_pass_the_stage_limit,

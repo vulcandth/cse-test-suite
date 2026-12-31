@@ -24,7 +24,6 @@ macro_rules! changes {
             use super::*;
 
             #[test]
-            #[ignore = "The ability leaves the map rate unchanged. See docs/regressions.md."]
             fn rate_and_cutoff() -> Result<()> {
                 rate($species, $second, 8, $end)
             }
@@ -89,7 +88,6 @@ macro_rules! weaker {
             }
 
             #[test]
-            #[ignore = "The ability leaves the map rate unchanged. See docs/regressions.md."]
             fn five_levels_below() -> Result<()> {
                 rate($species, false, 7, 12)
             }
@@ -100,13 +98,11 @@ macro_rules! weaker {
             }
 
             #[test]
-            #[ignore = "The ability leaves the map rate unchanged. See docs/regressions.md."]
             fn five_below_the_first_living_member() -> Result<()> {
                 fainted($species, 7, 12)
             }
 
             #[test]
-            #[ignore = "The ability leaves the map rate unchanged. See docs/regressions.md."]
             fn six_levels_below() -> Result<()> {
                 rate($species, false, 8, 12)
             }

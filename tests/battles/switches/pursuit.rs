@@ -112,8 +112,7 @@ both_sides!(
 );
 both_sides!(
     accuracy_when_the_target_switches,
-    accuracy(switch(2), usize::from(crate::GEN == 3)),
-    ignore_gen3 = "Gen3 still checks accuracy on a switch. See docs/regressions.md."
+    accuracy(switch(2), usize::from(crate::GEN == 3))
 );
 
 fn status(hp: u16, expected: Status) -> Result<()> {

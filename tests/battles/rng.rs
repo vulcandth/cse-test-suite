@@ -20,8 +20,7 @@ core_only! {
 gen3_only! {
     both_sides!(
         full_paralysis_on_roll_63,
-        paralysis(63, 0),
-        ignore_both = "Gen3 retains the 63/256 Crystal threshold. See docs/regressions.md."
+        paralysis(63, 0)
     );
 }
 both_sides!(paralyzed_user_can_act_on_roll_64, paralysis(64, 2));

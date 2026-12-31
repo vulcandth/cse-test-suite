@@ -70,8 +70,7 @@ both_sides!(
 
 both_sides!(
     fire_spin_against_a_frozen_target,
-    target(FIRE_SPIN, crate::GEN == 3),
-    ignore_gen3 = "Fire Spin uses the Core thaw rule. See docs/regressions.md."
+    target(FIRE_SPIN, crate::GEN == 3)
 );
 
 both_sides!(fire_blast_against_a_frozen_target, target(FIRE_BLAST, true));
@@ -86,8 +85,7 @@ both_sides!(
 );
 both_sides!(
     frozen_user_chooses_sacred_fire_against_protect,
-    user(SACRED_FIRE, PROTECT, true),
-    ignore_gen3 = "Defrost runs only after a successful hit. See docs/regressions.md."
+    user(SACRED_FIRE, PROTECT, true)
 );
 
 both_sides!(
@@ -100,8 +98,7 @@ both_sides!(
 );
 both_sides!(
     frozen_user_chooses_flame_wheel_against_protect,
-    user(FLAME_WHEEL, PROTECT, true),
-    ignore_gen3 = "Defrost runs only after a successful hit. See docs/regressions.md."
+    user(FLAME_WHEEL, PROTECT, true)
 );
 
 both_sides!(water_gun_against_a_frozen_target, target(WATER_GUN, false));
@@ -127,15 +124,13 @@ both_sides!(
 gen3_only! {
     both_sides!(
         overheat_against_a_frozen_target,
-        target(OVERHEAT, true),
-        ignore_both = "The Gen3 Fire attack omits thawing. See docs/regressions.md."
+        target(OVERHEAT, true)
     );
     both_sides!(blaze_kick_against_a_frozen_target, target(BLAZE_KICK, true));
     both_sides!(heat_wave_against_a_frozen_target, target(HEAT_WAVE, true));
     both_sides!(
         eruption_against_a_frozen_target,
-        target(ERUPTION, true),
-        ignore_both = "The Gen3 Fire attack omits thawing. See docs/regressions.md."
+        target(ERUPTION, true)
     );
 }
 
@@ -162,12 +157,10 @@ fn misses(side: Side, movement: Move, roll: u8, hit: bool) -> Result<()> {
 both_sides!(sacred_fire_thaws_on_hit, misses(SACRED_FIRE, 0, true));
 both_sides!(
     sacred_fire_miss_thaws_only_on_gen3,
-    misses(SACRED_FIRE, 255, false),
-    ignore_gen3 = "Defrost runs only after a successful hit. See docs/regressions.md."
+    misses(SACRED_FIRE, 255, false)
 );
 both_sides!(flame_wheel_thaws_on_hit, misses(FLAME_WHEEL, 0, true));
 both_sides!(
     flame_wheel_miss_thaws_only_on_gen3,
-    misses(FLAME_WHEEL, 255, false),
-    ignore_gen3 = "Defrost runs only after a successful hit. See docs/regressions.md."
+    misses(FLAME_WHEEL, 255, false)
 );

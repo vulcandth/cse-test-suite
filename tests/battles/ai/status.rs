@@ -98,7 +98,6 @@ fn can_choose_toxic_without_safeguard() -> Result<()> {
 
 gen3_only! {
     #[test]
-    #[ignore = "Youngster scores Will-O-Wisp as a poison move. See docs/regressions.md."]
     fn avoids_a_burn_against_fire() -> Result<()> {
         status(mon(CHARMANDER, [SPLASH]), WILL_O_WISP, TACKLE)
     }
@@ -109,19 +108,16 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Youngster scores Will-O-Wisp as a poison move. See docs/regressions.md."]
     fn avoids_a_burn_against_a_secondary_fire_type() -> Result<()> {
         status(mon(HOUNDOOM, [SPLASH]), WILL_O_WISP, TACKLE)
     }
 
     #[test]
-    #[ignore = "Youngster scores Will-O-Wisp as a poison move. See docs/regressions.md."]
     fn can_target_a_poison_type_with_will_o_wisp() -> Result<()> {
         status(mon(KOFFING, [SPLASH]), WILL_O_WISP, WILL_O_WISP)
     }
 
     #[test]
-    #[ignore = "Youngster scores Will-O-Wisp as a poison move. See docs/regressions.md."]
     fn can_target_a_secondary_poison_type_with_will_o_wisp() -> Result<()> {
         status(mon(BULBASAUR, [SPLASH]), WILL_O_WISP, WILL_O_WISP)
     }

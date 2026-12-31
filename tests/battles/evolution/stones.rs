@@ -90,12 +90,9 @@ macro_rules! family {
         mod $name {
             use super::*;
 
-            gen3_regression! {
-                "The menu accepts every stone after reading an item evolution. See docs/regressions.md.",
-                #[test]
-                fn menu_choices() -> Result<()> {
-                    menu($from, &[$($stone),+])
-                }
+            #[test]
+            fn menu_choices() -> Result<()> {
+                menu($from, &[$($stone),+])
             }
 
             #[test]

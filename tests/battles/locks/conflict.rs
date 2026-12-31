@@ -61,9 +61,7 @@ core_only! {
 gen3_only! {
     both_sides!(
         disable_during_encore_requires_struggle,
-        overlap(ENCORE, DISABLE, STRUGGLE.into()),
-        ignore_both =
-            "The encored move stays disabled instead of using Struggle. See docs/regressions.md."
+        overlap(ENCORE, DISABLE, STRUGGLE.into())
     );
 }
 both_sides!(

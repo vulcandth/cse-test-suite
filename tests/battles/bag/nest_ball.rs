@@ -20,121 +20,101 @@ fn at(level: u8, expected: u8) -> Result<()> {
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_1() -> Result<()> {
     at(1, 60)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_2() -> Result<()> {
     at(2, 58)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_5() -> Result<()> {
     at(5, 53)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_6() -> Result<()> {
     at(6, 52)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_10() -> Result<()> {
     at(10, 46)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_11() -> Result<()> {
     at(11, 45)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_13() -> Result<()> {
     at(13, 41)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_15() -> Result<()> {
     at(15, 38)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_16() -> Result<()> {
     at(16, 37)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_20() -> Result<()> {
     at(20, 31)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_21() -> Result<()> {
     at(21, 30)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_25() -> Result<()> {
     at(25, 23)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_26() -> Result<()> {
     at(26, 22)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_29() -> Result<()> {
     at(29, 17)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_30() -> Result<()> {
     at(30, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_31() -> Result<()> {
     at(31, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_32() -> Result<()> {
     at(32, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_33() -> Result<()> {
     at(33, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_34() -> Result<()> {
     at(34, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_35() -> Result<()> {
     at(35, 15)
 }
@@ -201,7 +181,6 @@ fn poke_ball_at_level_2() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_5_different_hp_iv() -> Result<()> {
     different_hp_iv(5, 9, 53)
 }
@@ -216,55 +195,46 @@ fn poke_ball_at_level_10() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_13_different_hp_iv() -> Result<()> {
     different_hp_iv(13, 28, 41)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_15_different_hp_iv() -> Result<()> {
     different_hp_iv(15, 29, 38)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_20_different_hp_iv() -> Result<()> {
     different_hp_iv(20, 19, 31)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_29_different_hp_iv() -> Result<()> {
     different_hp_iv(29, 17, 17)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_30_different_hp_iv() -> Result<()> {
     different_hp_iv(30, 26, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_32_different_hp_iv() -> Result<()> {
     different_hp_iv(32, 27, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_33_different_hp_iv() -> Result<()> {
     different_hp_iv(33, 20, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_34_different_hp_iv() -> Result<()> {
     different_hp_iv(34, 28, 15)
 }
 
 #[test]
-#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_35_different_hp_iv() -> Result<()> {
     different_hp_iv(35, 21, 15)
 }

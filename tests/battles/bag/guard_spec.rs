@@ -44,12 +44,9 @@ fn switch_control(change: bool, stage: i8) -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "Guard Spec. remains personal. See docs/regressions.md.",
-    #[test]
-    fn a_switch_keeps_the_guard_only_in_gen3() -> Result<()> {
-        switch_control(true, if crate::GEN == 2 { -1 } else { 0 })
-    }
+#[test]
+fn a_switch_keeps_the_guard_only_in_gen3() -> Result<()> {
+    switch_control(true, if crate::GEN == 2 { -1 } else { 0 })
 }
 
 #[test]
@@ -75,10 +72,7 @@ fn turn_five_still_blocks_growl() -> Result<()> {
     duration(5, 0)
 }
 
-gen3_regression! {
-    "Guard Spec. remains personal. See docs/regressions.md.",
-    #[test]
-    fn only_gen3_loses_the_guard_on_turn_six() -> Result<()> {
-        duration(6, if crate::GEN == 2 { 0 } else { -1 })
-    }
+#[test]
+fn only_gen3_loses_the_guard_on_turn_six() -> Result<()> {
+    duration(6, if crate::GEN == 2 { 0 } else { -1 })
 }

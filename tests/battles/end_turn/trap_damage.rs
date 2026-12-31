@@ -89,12 +89,10 @@ both_sides!(
 gen3_only! {
     both_sides!(
         sand_tomb_shortest_duration,
-        duration(SAND_TOMB, 0, 2),
-        ignore_gen3 = "Sand Tomb has no binding effect. See docs/regressions.md."
+        duration(SAND_TOMB, 0, 2)
     );
     both_sides!(
         sand_tomb_longest_duration,
-        duration(SAND_TOMB, 3, 5),
-        ignore_gen3 = "Sand Tomb has no binding effect. See docs/regressions.md."
+        duration(SAND_TOMB, 3, 5)
     );
 }

@@ -219,8 +219,7 @@ both_sides!(
 gen3_only! {
     both_sides!(
         will_o_wisp_on_a_healthy_target,
-        effect(Healthy, WILL_O_WISP, Burn),
-        ignore_both = "Will-O-Wisp uses the poison effect. See docs/regressions.md."
+        effect(Healthy, WILL_O_WISP, Burn)
     );
     both_sides!(
         will_o_wisp_on_an_asleep_target,

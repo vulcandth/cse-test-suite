@@ -29,6 +29,7 @@ wild::speed::two_failures_are_insufficient_at_the_third_threshold
 wild::speed::roll_72_fails_on_attempt_1
 wild::speed::roll_102_fails_on_attempt_2
 wild::speed::roll_132_fails_on_attempt_3
+wild::speed::the_ninth_attempt_crosses_the_byte_boundary
 
 # Full paralysis and exact confusion damage.
 rng::full_paralysis_on_roll_62::*
@@ -2372,3 +2373,5 @@ pc16::mart::catalog::viridian
 pc16::mart::sales::bargain_shop
 pc16::mart::sales::rooftop_after_the_hall_of_fame
 pc16::mart::sales::rooftop_before_the_hall_of_fame
+# Read the reference game’s own command declarations and run the dispatcher lookup.
+setup::commands::every_command_reaches_its_handler

@@ -21,13 +21,11 @@ both_sides!(zero_thaws_the_user, thaw(0, Healthy));
 both_sides!(last_core_thaw, thaw(24, Healthy));
 both_sides!(
     first_core_failure,
-    thaw(25, if crate::GEN == 2 { Freeze } else { Healthy }),
-    ignore_gen3 = "Gen3 uses the Core thaw chance at the end of a turn. See docs/regressions.md."
+    thaw(25, if crate::GEN == 2 { Freeze } else { Healthy })
 );
 both_sides!(
     inside_the_gen3_thaw_range,
-    thaw(49, if crate::GEN == 2 { Freeze } else { Healthy }),
-    ignore_gen3 = "Gen3 uses the Core thaw chance at the end of a turn. See docs/regressions.md."
+    thaw(49, if crate::GEN == 2 { Freeze } else { Healthy })
 );
 both_sides!(above_the_gen3_thaw_range, thaw(52, Freeze));
 both_sides!(highest_roll_keeps_the_user_frozen, thaw(255, Freeze));
@@ -50,8 +48,7 @@ fn act(side: Side, roll: u8, can_move: bool) -> Result<()> {
 }
 both_sides!(
     thaw_allows_an_immediate_action_only_in_gen3,
-    act(0, crate::GEN == 3),
-    ignore_gen3 = "Gen3 uses the Core thaw chance at the end of a turn. See docs/regressions.md."
+    act(0, crate::GEN == 3)
 );
 both_sides!(freeze_stops_pp_use, act(255, false));
 

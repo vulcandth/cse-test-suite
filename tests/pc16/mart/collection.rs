@@ -57,10 +57,12 @@ macro_rules! large {
                 ten($shop, 10, First::New)
             }
 
-            #[test]
-            #[ignore = "Item collection loses an active shop listing. See docs/regressions.md."]
-            fn collect_on_the_tenth_entry() -> Result<()> {
-                ten($shop, 9, First::New)
+            gen3_regression! {
+                "Item collection loses an active shop listing. See docs/regressions.md.",
+                #[test]
+                fn collect_on_the_tenth_entry() -> Result<()> {
+                    ten($shop, 9, First::New)
+                }
             }
 
             #[test]
@@ -73,10 +75,12 @@ macro_rules! large {
                 ten($shop, 9, First::Old)
             }
 
-            #[test]
-            #[ignore = "Item collection loses an active shop listing. See docs/regressions.md."]
-            fn reuse_the_first_id_then_collect_on_the_tenth_entry() -> Result<()> {
-                ten($shop, 8, First::Old)
+            gen3_regression! {
+                "Item collection loses an active shop listing. See docs/regressions.md.",
+                #[test]
+                fn reuse_the_first_id_then_collect_on_the_tenth_entry() -> Result<()> {
+                    ten($shop, 8, First::Old)
+                }
             }
 
             #[test]
@@ -106,10 +110,12 @@ macro_rules! full {
                 small($shop, First::New)
             }
 
-            #[test]
-            #[ignore = "Item collection loses an active shop listing. See docs/regressions.md."]
-            fn reuse_the_first_id() -> Result<()> {
-                small($shop, First::Old)
+            gen3_regression! {
+                "Item collection loses an active shop listing. See docs/regressions.md.",
+                #[test]
+                fn reuse_the_first_id() -> Result<()> {
+                    small($shop, First::Old)
+                }
             }
 
             #[test]

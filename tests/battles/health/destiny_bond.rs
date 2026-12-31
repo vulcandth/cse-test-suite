@@ -129,8 +129,7 @@ both_sides!(
 );
 both_sides!(
     an_opponents_action_expires_a_faster_bond_only_on_core,
-    activation(true, &[DESTINY_BOND]),
-    ignore_gen3 = "Gen3 clears Destiny Bond after the other side acts. See docs/regressions.md."
+    activation(true, &[DESTINY_BOND])
 );
 
 fn window(
@@ -180,8 +179,7 @@ both_sides!(
 );
 both_sides!(
     priority_attack_after_early_bond,
-    window(DESTINY_BOND, SPLASH, QUICK_ATTACK, true, crate::GEN == 3),
-    ignore_gen3 = "Gen3 clears Destiny Bond after the other side acts. See docs/regressions.md."
+    window(DESTINY_BOND, SPLASH, QUICK_ATTACK, true, crate::GEN == 3)
 );
 both_sides!(
     priority_attack_without_a_bond,

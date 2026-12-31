@@ -125,21 +125,15 @@ both_sides!(after_the_opponents_first_action, first(30, HARDEN));
 both_sides!(cannot_copy_struggle, depleted(0, MIMIC));
 both_sides!(can_copy_a_move_on_its_last_pp, depleted(1, GROWL));
 both_sides!(mimic_without_pp_ups, bonus(0));
-both_sides!(
-    mimic_with_three_pp_ups,
-    bonus(3),
-    ignore_gen3 = "The temporary move loses the PP Ups on Mimic. See docs/regressions.md."
-);
+both_sides!(mimic_with_three_pp_ups, bonus(3));
 both_sides!(
     a_transformed_user,
-    transformed(true, if crate::GEN == 2 { GROWL } else { MIMIC }),
-    ignore_gen3 = "A transformed user can use Mimic. See docs/regressions.md."
+    transformed(true, if crate::GEN == 2 { GROWL } else { MIMIC })
 );
 both_sides!(an_untransformed_user, transformed(false, GROWL));
 both_sides!(
     a_target_behind_a_substitute,
-    field(SUBSTITUTE, if crate::GEN == 2 { GROWL } else { MIMIC }),
-    ignore_gen3 = "Mimic succeeds through a substitute. See docs/regressions.md."
+    field(SUBSTITUTE, if crate::GEN == 2 { GROWL } else { MIMIC })
 );
 both_sides!(a_target_in_the_open, field(SPLASH, GROWL));
 both_sides!(temporarily_replaces_slot_1, record(0, GROWL));
@@ -160,30 +154,23 @@ both_sides!(
     attempt(
         MIRROR_MOVE,
         if crate::GEN == 2 { MIMIC } else { MIRROR_MOVE }
-    ),
-    ignore_gen3 = "The target cleared its own move history. See docs/regressions.md."
+    )
 );
 both_sides!(
     copying_sleep_talk,
-    attempt(SLEEP_TALK, if crate::GEN == 2 { MIMIC } else { SLEEP_TALK }),
-    ignore_gen3 = "The target cleared its own move history. See docs/regressions.md."
+    attempt(SLEEP_TALK, if crate::GEN == 2 { MIMIC } else { SLEEP_TALK })
 );
 both_sides!(protect_stops_mimic, attempt(PROTECT, MIMIC));
 both_sides!(detect_stops_mimic, attempt(DETECT, MIMIC));
 both_sides!(cannot_copy_a_flying_target, attempt(FLY, MIMIC));
 both_sides!(cannot_copy_an_underground_target, attempt(DIG, MIMIC));
-both_sides!(
-    can_copy_a_visible_charge,
-    attempt(SOLARBEAM, SOLARBEAM),
-    ignore_gen3 = "Mimic reads an invalid move ID during the charge. See docs/regressions.md."
-);
+both_sides!(can_copy_a_visible_charge, attempt(SOLARBEAM, SOLARBEAM));
 both_sides!(can_copy_a_failed_recovery, attempt(RECOVER, RECOVER));
 
 gen3_only! {
     both_sides!(
         cannot_copy_a_diving_target,
-        attempt(DIVE, MIMIC),
-        ignore_gen3 = "Mimic reads an invalid move ID during the charge. See docs/regressions.md."
+        attempt(DIVE, MIMIC)
     );
     both_sides!(can_copy_water_pulse_into_slot_four, record(3, WATER_PULSE));
     both_sides!(

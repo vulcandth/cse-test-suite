@@ -119,22 +119,18 @@ both_sides!(
 gen3_only! {
     both_sides!(
         will_o_wisp_against_fire,
-        effect(WILL_O_WISP, CHARMANDER, Healthy),
-        ignore_both = "Will-O-Wisp checks poison immunity. See docs/regressions.md."
+        effect(WILL_O_WISP, CHARMANDER, Healthy)
     );
     both_sides!(
         will_o_wisp_against_secondary_fire,
-        effect(WILL_O_WISP, HOUNDOOM, Healthy),
-        ignore_both = "Will-O-Wisp checks poison immunity. See docs/regressions.md."
+        effect(WILL_O_WISP, HOUNDOOM, Healthy)
     );
     both_sides!(
         will_o_wisp_against_poison,
-        effect(WILL_O_WISP, KOFFING, Burn),
-        ignore_both = "Will-O-Wisp checks poison immunity. See docs/regressions.md."
+        effect(WILL_O_WISP, KOFFING, Burn)
     );
     both_sides!(
         will_o_wisp_against_secondary_poison,
-        effect(WILL_O_WISP, BULBASAUR, Burn),
-        ignore_both = "Will-O-Wisp checks poison immunity. See docs/regressions.md."
+        effect(WILL_O_WISP, BULBASAUR, Burn)
     );
 }

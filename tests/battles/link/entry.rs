@@ -1,5 +1,5 @@
 //! Compare the received party with the active lead after the real DoBattle.
-//! Read bytes directly because the Gen3 status field can be invalid.
+//! Check the record boundaries before interpreting the status byte.
 use super::*;
 
 pub(super) fn stats(b: &Emulator, prefix: &str) -> Result<(u8, u8, u16, u16)> {
@@ -45,11 +45,7 @@ fn lead(console: Side, team: Side) -> Result<()> {
 }
 
 both_sides!(local_lead_from_party, lead(Player));
-both_sides!(
-    remote_lead_from_received_party,
-    lead(Opponent),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
-);
+both_sides!(remote_lead_from_received_party, lead(Opponent));
 
 fn trainer_class(side: Side) -> Result<()> {
     let club = exchange(teams()?, Colosseum)?;
@@ -65,3 +61,60 @@ fn trainer_class(side: Side) -> Result<()> {
     Ok(())
 }
 both_sides!(remote_class_matches_the_other_player, trainer_class());
+
+// Keep the real party exchange, both send-outs and the first attack together.
+// The caught locations differ from the levels. Seismic Toss uses the attacker's
+// level and must give the same knockout boundary on both consoles.
+fn opening_hit(side: Side, hp: u16) -> Result<()> {
+    let attacker = mon(MEW, [SEISMIC_TOSS])
+        .level(43)
+        .caught_location(13)
+        .hp(61);
+    let target = mon(EEVEE, [SPLASH]).level(37).caught_location(19).hp(hp);
+    let club = match side {
+        Player => pair(attacker, target)?,
+        Opponent => pair(target, attacker)?,
+    };
+    let mut club = exchange(club, Colosseum)?;
+    let original = club.party(side, Player, 1)?;
+    let victim = club.party(side.other(), Player, 1)?;
+    club.send_out()?;
+    let mut b = club.into_battle()?;
+    let turn = play(&mut b, side, SEISMIC_TOSS, SPLASH)?;
+    synced(&turn);
+    let a = turn.view(side);
+    let b_view = turn.view(side.other());
+    assert_eq!(a.before.opponent.member, victim);
+    assert_eq!(b_view.before.opponent.member, original);
+    for view in [a, b_view] {
+        assert_eq!(view.hits.len(), 1);
+        assert_eq!(view.hits[0].damage(), 43);
+    }
+    assert_eq!(a.after.opponent.hp, hp - 43);
+    if hp == 44 {
+        assert_eq!(a.after.outcome, Outcome::InProgress);
+        assert_eq!(b_view.after.outcome, Outcome::InProgress);
+        assert_eq!(
+            a.messages.moves(),
+            [(Player, SEISMIC_TOSS), (Opponent, SPLASH)]
+        );
+        let next = play(&mut b, side, SEISMIC_TOSS, SPLASH)?;
+        synced(&next);
+        assert_eq!(next.view(side).before, a.after);
+        assert_eq!(next.view(side).after.outcome, Outcome::Won);
+        assert_eq!(next.view(side.other()).after.outcome, Outcome::Lost);
+    } else {
+        assert_eq!(a.messages.moves(), [(Player, SEISMIC_TOSS)]);
+        assert_eq!(a.after.outcome, Outcome::Won);
+        assert_eq!(b_view.after.outcome, Outcome::Lost);
+    }
+    results::finish(&mut b, side, results::WIN, results::LOSS)?;
+    assert_eq!(b.party(side, Player, 1)?, original);
+    assert_eq!(b.party(side.other(), Player, 1)?, victim);
+    Ok(())
+}
+both_sides!(the_first_attack_removes_the_last_43_hp, opening_hit(43));
+both_sides!(
+    one_extra_hp_allows_a_reply_and_another_turn,
+    opening_hit(44)
+);

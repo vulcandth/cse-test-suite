@@ -114,20 +114,14 @@ fn trainer_magikarp_with_1_participant() -> Result<()> {
     divide(1, MAGIKARP, 21, false, 90, 90)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn wild_caterpie_with_2_participants() -> Result<()> {
-        divide(2, CATERPIE, 14, true, 52, 53)
-    }
+#[test]
+fn wild_caterpie_with_2_participants() -> Result<()> {
+    divide(2, CATERPIE, 14, true, 52, 53)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn trainer_caterpie_with_2_participants() -> Result<()> {
-        divide(2, CATERPIE, 14, false, 78, 79)
-    }
+#[test]
+fn trainer_caterpie_with_2_participants() -> Result<()> {
+    divide(2, CATERPIE, 14, false, 78, 79)
 }
 
 #[test]
@@ -140,36 +134,24 @@ fn trainer_magikarp_with_2_participants() -> Result<()> {
     divide(2, MAGIKARP, 21, false, 45, 45)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn wild_caterpie_with_3_participants() -> Result<()> {
-        divide(3, CATERPIE, 14, true, 34, 35)
-    }
+#[test]
+fn wild_caterpie_with_3_participants() -> Result<()> {
+    divide(3, CATERPIE, 14, true, 34, 35)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn trainer_caterpie_with_3_participants() -> Result<()> {
-        divide(3, CATERPIE, 14, false, 51, 52)
-    }
+#[test]
+fn trainer_caterpie_with_3_participants() -> Result<()> {
+    divide(3, CATERPIE, 14, false, 51, 52)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn wild_magikarp_with_3_participants() -> Result<()> {
-        divide(3, MAGIKARP, 21, true, 18, 20)
-    }
+#[test]
+fn wild_magikarp_with_3_participants() -> Result<()> {
+    divide(3, MAGIKARP, 21, true, 18, 20)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn trainer_magikarp_with_3_participants() -> Result<()> {
-        divide(3, MAGIKARP, 21, false, 27, 30)
-    }
+#[test]
+fn trainer_magikarp_with_3_participants() -> Result<()> {
+    divide(3, MAGIKARP, 21, false, 27, 30)
 }
 
 #[test]
@@ -192,20 +174,14 @@ fn trainer_magikarp_with_4_participants() -> Result<()> {
     divide(4, MAGIKARP, 21, false, 22, 22)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn wild_caterpie_with_5_participants() -> Result<()> {
-        divide(5, CATERPIE, 14, true, 20, 21)
-    }
+#[test]
+fn wild_caterpie_with_5_participants() -> Result<()> {
+    divide(5, CATERPIE, 14, true, 20, 21)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn trainer_caterpie_with_5_participants() -> Result<()> {
-        divide(5, CATERPIE, 14, false, 30, 31)
-    }
+#[test]
+fn trainer_caterpie_with_5_participants() -> Result<()> {
+    divide(5, CATERPIE, 14, false, 30, 31)
 }
 
 #[test]
@@ -218,44 +194,29 @@ fn trainer_magikarp_with_5_participants() -> Result<()> {
     divide(5, MAGIKARP, 21, false, 18, 18)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn wild_caterpie_with_6_participants() -> Result<()> {
-        divide(6, CATERPIE, 14, true, 16, 17)
-    }
+#[test]
+fn wild_caterpie_with_6_participants() -> Result<()> {
+    divide(6, CATERPIE, 14, true, 16, 17)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn trainer_caterpie_with_6_participants() -> Result<()> {
-        divide(6, CATERPIE, 14, false, 24, 25)
-    }
+#[test]
+fn trainer_caterpie_with_6_participants() -> Result<()> {
+    divide(6, CATERPIE, 14, false, 24, 25)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn wild_magikarp_with_6_participants() -> Result<()> {
-        divide(6, MAGIKARP, 21, true, 9, 10)
-    }
+#[test]
+fn wild_magikarp_with_6_participants() -> Result<()> {
+    divide(6, MAGIKARP, 21, true, 9, 10)
 }
 
-gen3_regression! {
-    "The division happens before the level multiplier. See docs/regressions.md.",
-    #[test]
-    fn trainer_magikarp_with_6_participants() -> Result<()> {
-        divide(6, MAGIKARP, 21, false, 13, 15)
-    }
+#[test]
+fn trainer_magikarp_with_6_participants() -> Result<()> {
+    divide(6, MAGIKARP, 21, false, 13, 15)
 }
 
-gen3_regression! {
-    "A small experience award drops to zero. See docs/regressions.md.",
-    #[test]
-    fn six_participants_against_level_2() -> Result<()> {
-        divide(6, MAGIKARP, 2, true, 0, 1)
-    }
+#[test]
+fn six_participants_against_level_2() -> Result<()> {
+    divide(6, MAGIKARP, 2, true, 0, 1)
 }
 
 #[test]
@@ -298,18 +259,15 @@ fn trainer_holders_none() -> Result<()> {
     roles(false, false, false, false, [21, 0, 0])
 }
 
-gen3_regression! {
-    "The two portions are boosted separately. See docs/regressions.md.",
-    #[test]
-    fn trainer_holders_1() -> Result<()> {
-        roles(
-            true,
-            false,
-            false,
-            false,
-            [if crate::GEN == 2 { 20 } else { 21 }, 0, 0],
-        )
-    }
+#[test]
+fn trainer_holders_1() -> Result<()> {
+    roles(
+        true,
+        false,
+        false,
+        false,
+        [if crate::GEN == 2 { 20 } else { 21 }, 0, 0],
+    )
 }
 
 #[test]
@@ -322,18 +280,15 @@ fn trainer_holders_2_3() -> Result<()> {
     roles(false, true, true, false, [10, 4, 4])
 }
 
-gen3_regression! {
-    "The two portions are boosted separately. See docs/regressions.md.",
-    #[test]
-    fn trainer_holders_1_2() -> Result<()> {
-        roles(
-            true,
-            true,
-            false,
-            false,
-            [if crate::GEN == 2 { 14 } else { 15 }, 4, 0],
-        )
-    }
+#[test]
+fn trainer_holders_1_2() -> Result<()> {
+    roles(
+        true,
+        true,
+        false,
+        false,
+        [if crate::GEN == 2 { 14 } else { 15 }, 4, 0],
+    )
 }
 
 #[test]

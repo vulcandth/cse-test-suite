@@ -27,13 +27,11 @@ both_sides!(survival_does_not_consume_the_band, survive(0, 1));
 both_sides!(survives_on_roll_24, survive(24, 1));
 both_sides!(
     roll_26_saves_only_on_core,
-    survive(26, u16::from(crate::GEN == 2)),
-    ignore_gen3 = "Focus Band still activates on 30 of 256 rolls. See docs/regressions.md."
+    survive(26, u16::from(crate::GEN == 2))
 );
 both_sides!(
     roll_29_saves_only_on_core,
-    survive(29, u16::from(crate::GEN == 2)),
-    ignore_gen3 = "Focus Band still activates on 30 of 256 rolls. See docs/regressions.md."
+    survive(29, u16::from(crate::GEN == 2))
 );
 both_sides!(faints_on_roll_30, survive(30, 0));
 

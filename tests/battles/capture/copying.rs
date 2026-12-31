@@ -147,12 +147,9 @@ fn party_ditto_moves_after_transform() -> Result<()> {
     moves(5, DITTO, true)
 }
 
-gen3_regression! {
-    "Gen3 refills PP after Transform on capture. See docs/regressions.md.",
-    #[test]
-    fn party_ditto_uses_after_transform() -> Result<()> {
-        uses(5, DITTO, true)
-    }
+#[test]
+fn party_ditto_uses_after_transform() -> Result<()> {
+    uses(5, DITTO, true)
 }
 
 #[test]
@@ -180,12 +177,9 @@ fn party_mew_moves_after_transform() -> Result<()> {
     moves(5, MEW, true)
 }
 
-gen3_regression! {
-    "Gen3 refills PP after Transform on capture. See docs/regressions.md.",
-    #[test]
-    fn party_mew_uses_after_transform() -> Result<()> {
-        uses(5, MEW, true)
-    }
+#[test]
+fn party_mew_uses_after_transform() -> Result<()> {
+    uses(5, MEW, true)
 }
 
 #[test]
@@ -526,20 +520,14 @@ fn earlier_move(size: usize, copy: bool) -> Result<()> {
     );
     Ok(())
 }
-gen3_regression! {
-    "Gen3 refills PP after Transform on capture. See docs/regressions.md.",
-    #[test]
-    fn party_route_34_after_transform() -> Result<()> {
-        route_34(5, true)
-    }
+#[test]
+fn party_route_34_after_transform() -> Result<()> {
+    route_34(5, true)
 }
 
-gen3_regression! {
-    "Gen3 refills PP after Transform on capture. See docs/regressions.md.",
-    #[test]
-    fn party_pound_after_transform() -> Result<()> {
-        earlier_move(5, true)
-    }
+#[test]
+fn party_pound_after_transform() -> Result<()> {
+    earlier_move(5, true)
 }
 
 #[test]
@@ -557,12 +545,9 @@ fn party_transform_against_a_transformed_target() -> Result<()> {
     failed(5, TRANSFORM)
 }
 
-gen3_regression! {
-    "Gen3 refills PP after Transform on capture. See docs/regressions.md.",
-    #[test]
-    fn party_transform_against_a_regular_target() -> Result<()> {
-        failed(5, DEFENSE_CURL)
-    }
+#[test]
+fn party_transform_against_a_regular_target() -> Result<()> {
+    failed(5, DEFENSE_CURL)
 }
 
 #[test]

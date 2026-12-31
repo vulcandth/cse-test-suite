@@ -77,7 +77,7 @@ pub struct LinkBattle {
 
 impl CableClub {
     /// Enter the Colosseum and keep the game's two send-outs intact.
-    /// Read the raw active records before decoding a corrupt status.
+    /// Use the raw active records to check each field before decoding the leads.
     pub fn send_out(&mut self) -> Result<()> {
         ensure!(
             self.stage == Stage::Received(LinkRoom::Colosseum),

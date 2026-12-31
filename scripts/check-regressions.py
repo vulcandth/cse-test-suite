@@ -185,6 +185,20 @@ def compare_reference(expected, reference):
           f"{len(extra) - controls} upstream-only failures.")
 
 
+def check_totals(profile, log, failures):
+    # With --ignored and no name filter, Rust filters out the default suite.
+    counts = re.findall(r"^test result: .*; (\d+) filtered out;", log, re.M)
+    if len(counts) != 1:
+        raise ValueError("expected the default test count in the ignored run")
+    regular = int(counts[0])
+    rev = (ROOT / "scripts" / f"{profile}.rev").read_text().strip()[:8]
+    label = {"core": "Core", "gen3": "Gen3"}[profile]
+    expected = f"[{label} {rev}][game-{rev}] passed {regular:,} of {regular + failures:,} checks."
+    header = REPORT.read_text(encoding="utf8").partition("\n## ")[0]
+    if expected not in header:
+        sys.exit(f"Update the totals in {REPORT}. Expected {expected}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", choices=["core", "gen3"])
@@ -207,6 +221,7 @@ def main():
             if actual.get(key) != expected.get(key):
                 print(f"{key}: expected report {expected.get(key)!r}, got {actual.get(key)!r}")
         sys.exit("Regression report mismatch")
+    check_totals(profile, run.stdout, len(actual))
     message = f"{profile} reproduced {len(actual)} documented failures with unchanged values."
     if not actual:
         message = f"{profile} has no documented failures or ignored tests."

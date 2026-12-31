@@ -102,11 +102,7 @@ fn recalled(side: Side, leave: bool) -> Result<()> {
     Ok(())
 }
 
-both_sides!(
-    poison_damage_on_return,
-    recalled(true),
-    ignore_gen3 = "Gen3 converts bad poison to ordinary poison. See docs/regressions.md."
-);
+both_sides!(poison_damage_on_return, recalled(true));
 both_sides!(poison_damage_on_the_third_active_turn, recalled(false));
 
 fn ordinary_poison(side: Side) -> Result<()> {

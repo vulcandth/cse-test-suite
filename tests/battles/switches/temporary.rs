@@ -45,18 +45,15 @@ both_sides!(
 );
 both_sides!(
     identification_after_baton_pass,
-    mark(FORESIGHT, BATON_PASS.into(), crate::GEN == 2),
-    ignore_gen3 = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md."
+    mark(FORESIGHT, BATON_PASS.into(), crate::GEN == 2)
 );
 both_sides!(
     minimize_after_baton_pass,
-    mark(MINIMIZE, BATON_PASS.into(), crate::GEN == 2),
-    ignore_gen3 = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md."
+    mark(MINIMIZE, BATON_PASS.into(), crate::GEN == 2)
 );
 both_sides!(
     defense_curl_after_baton_pass,
-    mark(DEFENSE_CURL, BATON_PASS.into(), crate::GEN == 2),
-    ignore_gen3 = "Gen3 carries the Core flag across Baton Pass. See docs/regressions.md."
+    mark(DEFENSE_CURL, BATON_PASS.into(), crate::GEN == 2)
 );
 
 fn attraction(side: Side, change: Action, expected: bool) -> Result<()> {

@@ -67,31 +67,11 @@ mod sequence {
     }
 
     both_sides!(hit_1_damage, damage(1));
-    both_sides!(
-        hit_2_damage,
-        damage(2),
-        ignore_gen3 = "Gen3 still multiplies the final damage. See docs/regressions.md."
-    );
-    both_sides!(
-        hit_3_damage,
-        damage(3),
-        ignore_gen3 = "Gen3 still multiplies the final damage. See docs/regressions.md."
-    );
-    both_sides!(
-        hit_4_damage,
-        damage(4),
-        ignore_gen3 = "Gen3 still multiplies the final damage. See docs/regressions.md."
-    );
-    both_sides!(
-        hit_5_damage,
-        damage(5),
-        ignore_gen3 = "Gen3 still multiplies the final damage. See docs/regressions.md."
-    );
-    both_sides!(
-        hit_6_damage,
-        damage(6),
-        ignore_gen3 = "Gen3 still multiplies the final damage. See docs/regressions.md."
-    );
+    both_sides!(hit_2_damage, damage(2));
+    both_sides!(hit_3_damage, damage(3));
+    both_sides!(hit_4_damage, damage(4));
+    both_sides!(hit_5_damage, damage(5));
+    both_sides!(hit_6_damage, damage(6));
 
     fn reset(side: Side, action: Move, reply: Move, n: u8) -> Result<()> {
         let mut b = start(side)?;
@@ -108,7 +88,6 @@ mod sequence {
     both_sides!(protect_resets_the_chain, reset(FURY_CUTTER, PROTECT, 1));
     both_sides!(
         splash_between_strikes,
-        reset(SPLASH, SPLASH, if crate::GEN == 2 { 1 } else { 2 }),
-        ignore_gen3 = "An intervening move clears the Gen3 count. See docs/regressions.md."
+        reset(SPLASH, SPLASH, if crate::GEN == 2 { 1 } else { 2 })
     );
 }

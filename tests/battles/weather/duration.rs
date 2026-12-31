@@ -65,27 +65,11 @@ fn repeat(side: Side, setup: Move, turn: u8) -> Result<()> {
 both_sides!(sun_lasts_five_turns, duration(SUNNY_DAY));
 both_sides!(rain_lasts_five_turns, duration(RAIN_DANCE));
 both_sides!(sand_lasts_five_turns, duration(SANDSTORM));
-both_sides!(
-    sun_again_on_turn_2,
-    repeat(SUNNY_DAY, 2),
-    ignore_gen3 = "Gen3 renews active rain or sun. See docs/regressions.md."
-);
-both_sides!(
-    sun_again_on_turn_5,
-    repeat(SUNNY_DAY, 5),
-    ignore_gen3 = "Gen3 renews active rain or sun. See docs/regressions.md."
-);
+both_sides!(sun_again_on_turn_2, repeat(SUNNY_DAY, 2));
+both_sides!(sun_again_on_turn_5, repeat(SUNNY_DAY, 5));
 both_sides!(sun_again_on_turn_6, repeat(SUNNY_DAY, 6));
-both_sides!(
-    rain_again_on_turn_2,
-    repeat(RAIN_DANCE, 2),
-    ignore_gen3 = "Gen3 renews active rain or sun. See docs/regressions.md."
-);
-both_sides!(
-    rain_again_on_turn_5,
-    repeat(RAIN_DANCE, 5),
-    ignore_gen3 = "Gen3 renews active rain or sun. See docs/regressions.md."
-);
+both_sides!(rain_again_on_turn_2, repeat(RAIN_DANCE, 2));
+both_sides!(rain_again_on_turn_5, repeat(RAIN_DANCE, 5));
 both_sides!(rain_again_on_turn_6, repeat(RAIN_DANCE, 6));
 both_sides!(sand_again_on_turn_2, repeat(SANDSTORM, 2));
 both_sides!(sand_again_on_turn_5, repeat(SANDSTORM, 5));

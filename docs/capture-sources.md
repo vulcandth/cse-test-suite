@@ -7,7 +7,7 @@ Each link gives the Japanese Pokémon Wiki revision in the [1 June 2025 archive]
 * Raticate changed from 90 to 127 in Generation III.
 * Kyogre and Groudon had a rate of 5 in Generation III. Their modern summaries show 3. The articles explicitly date the change. Both rates give 1 at full HP, so [repeat at one HP](../tests/battles/capture/low_hp.rs) and check the last roll as well.
 
-See the [ball and HP calculations](sources.md#catching-pokémon) and [recorded differences](regressions.md#catch-rates-for-raticate-and-the-two-hoenn-legends).
+See the [ball and HP calculations](sources.md#catching-pokémon) and [Gen3 catch rate correction](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/119).
 
 ## Kanto
 

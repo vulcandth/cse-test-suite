@@ -1,5 +1,7 @@
 use crate::support::prelude::*;
 
+mod commands;
+
 #[test]
 fn both_leads_retain_their_party_data() -> Result<()> {
     let lead = mon(EEVEE, [TACKLE, GROWL, SPLASH])

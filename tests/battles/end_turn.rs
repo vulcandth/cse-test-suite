@@ -64,8 +64,7 @@ both_sides!(
         16,
         item::LEFTOVERS,
         if crate::GEN == 2 { 0 } else { 8 }
-    ),
-    ignore_gen3 = "Gen3 resolves status damage before Leftovers. See docs/regressions.md."
+    )
 );
 both_sides!(
     burn_with_leftovers,
@@ -74,8 +73,7 @@ both_sides!(
         16,
         item::LEFTOVERS,
         if crate::GEN == 2 { 0 } else { 8 }
-    ),
-    ignore_gen3 = "Gen3 resolves status damage before Leftovers. See docs/regressions.md."
+    )
 );
 both_sides!(
     first_toxic_tick_with_leftovers,
@@ -84,10 +82,10 @@ both_sides!(
         8,
         item::LEFTOVERS,
         if crate::GEN == 2 { 0 } else { 8 }
-    ),
-    ignore_gen3 = "Gen3 resolves status damage before Leftovers. See docs/regressions.md."
+    )
 );
 mod delayed;
+gen3_only! { mod forecasts; }
 mod future_sight;
 mod order;
 mod poison;

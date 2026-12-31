@@ -48,18 +48,16 @@ fn forget(movement: Move, protected: bool, slot: usize) -> Result<()> {
 }
 
 macro_rules! movement {
-    ($name:ident, $movement:ident, $hm:expr $(, $attr:meta)?) => {
+    ($name:ident, $movement:ident, $hm:expr) => {
         mod $name {
             use super::*;
 
             #[test]
-            $(#[$attr])?
             fn second_slot() -> Result<()> {
                 forget($movement, $hm, 1)
             }
 
             #[test]
-            $(#[$attr])?
             fn fourth_slot() -> Result<()> {
                 forget($movement, $hm, 3)
             }
@@ -82,6 +80,6 @@ core_only! {
     movement!(rock_smash, ROCK_SMASH, false);
 }
 gen3_only! {
-    movement!(rock_smash, ROCK_SMASH, true, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
-    movement!(dive, DIVE, true, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
+    movement!(rock_smash, ROCK_SMASH, true);
+    movement!(dive, DIVE, true);
 }

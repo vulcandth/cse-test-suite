@@ -71,21 +71,18 @@ fn an_exp_share_holder_receives_half_the_award() -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "The two portions are boosted separately. See docs/regressions.md.",
-    #[test]
-    fn an_active_holder_also_earns_the_share() -> Result<()> {
-        let mut b = trainer(player().item(item::EXP_SHARE))?;
-        let before = b.experience(Player, 1)?;
-        b.turn(QUICK_ATTACK, SPLASH)?;
-        // Two independently rounded payments on Core. Gen3 applies the trainer
-        // bonus after combining the participation and Exp. Share portions.
-        assert_eq!(
-            b.experience(Player, 1)? - before,
-            if crate::GEN == 2 { 20 } else { 21 }
-        );
-        Ok(())
-    }
+#[test]
+fn an_active_holder_also_earns_the_share() -> Result<()> {
+    let mut b = trainer(player().item(item::EXP_SHARE))?;
+    let before = b.experience(Player, 1)?;
+    b.turn(QUICK_ATTACK, SPLASH)?;
+    // Two independently rounded payments on Core. Gen3 applies the trainer
+    // bonus after combining the participation and Exp. Share portions.
+    assert_eq!(
+        b.experience(Player, 1)? - before,
+        if crate::GEN == 2 { 20 } else { 21 }
+    );
+    Ok(())
 }
 
 #[test]

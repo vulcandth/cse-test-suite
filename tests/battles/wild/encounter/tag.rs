@@ -35,18 +35,14 @@ macro_rules! position {
                 holder($slot, NO_ITEM, false)
             }
 
-            gen3_regression! {
-                "Gen3 applies the Core Cleanse Tag rule. See docs/regressions.md.",
+            #[test]
+            fn holding_cleanse_tag() -> Result<()> {
+                holder($slot, CLEANSE_TAG, false)
+            }
 
-                #[test]
-                fn holding_cleanse_tag() -> Result<()> {
-                    holder($slot, CLEANSE_TAG, false)
-                }
-
-                #[test]
-                fn a_fainted_holder() -> Result<()> {
-                    holder($slot, CLEANSE_TAG, true)
-                }
+            #[test]
+            fn a_fainted_holder() -> Result<()> {
+                holder($slot, CLEANSE_TAG, true)
             }
         }
     };

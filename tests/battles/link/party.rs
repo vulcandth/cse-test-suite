@@ -43,19 +43,5 @@ fn preserves_party(side: Side, tower: bool) -> Result<()> {
     Ok(())
 }
 
-core_only! {
-    both_sides!(link_entry_keeps_level_status_and_hp, preserves_party(false));
-    both_sides!(tower_entry_keeps_level_status_and_hp, preserves_party(true));
-}
-gen3_only! {
-    both_sides!(
-        link_entry_keeps_level_status_and_hp,
-        preserves_party(false),
-        ignore_opponent = "Gen3 InitEnemyMon reads the caught location as the level"
-    );
-    both_sides!(
-        tower_entry_keeps_level_status_and_hp,
-        preserves_party(true),
-        ignore_opponent = "Gen3 InitEnemyMon reads the caught location as the level"
-    );
-}
+both_sides!(link_entry_keeps_level_status_and_hp, preserves_party(false));
+both_sides!(tower_entry_keeps_level_status_and_hp, preserves_party(true));

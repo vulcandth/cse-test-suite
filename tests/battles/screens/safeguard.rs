@@ -302,8 +302,7 @@ gen3_only! {
     );
     both_sides!(
         will_o_wisp_works_without_safeguard,
-        condition(SPLASH, WILL_O_WISP, Burn, false, false),
-        ignore_both = "Will-O-Wisp poisons the unprotected target. See docs/regressions.md."
+        condition(SPLASH, WILL_O_WISP, Burn, false, false)
     );
     both_sides!(
         safeguard_blocks_the_status_from_water_pulse,

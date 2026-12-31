@@ -11,16 +11,14 @@ fn speed(side: Side, stage: i8, expected: u16) -> Result<()> {
 }
 
 macro_rules! speed_at {
-    ($name:ident, $stage:expr, $expected:expr $(,$reason:literal)?) => {
+    ($name:ident, $stage:expr, $expected:expr) => {
         mod $name {
             use super::*;
             #[test]
-            $(#[ignore = $reason])?
             fn player() -> Result<()> {
                 speed(Player, $stage, $expected)
             }
             #[test]
-            $(#[ignore = $reason])?
             fn opponent() -> Result<()> {
                 speed(Opponent, $stage, $expected)
             }
@@ -29,14 +27,11 @@ macro_rules! speed_at {
 }
 
 speed_at!(minus_six, -6, 30);
-core_only! {speed_at!(minus_five, -5, 33);}
-gen3_only! { speed_at!(minus_five, -5, 34,"Gen3 uses the rounded Core Speed percentage"); }
-core_only! {speed_at!(minus_four, -4, 39);}
-gen3_only! { speed_at!(minus_four, -4, 40,"Gen3 uses the rounded Core Speed percentage"); }
+speed_at!(minus_five, -5, if crate::GEN == 2 { 33 } else { 34 });
+speed_at!(minus_four, -4, if crate::GEN == 2 { 39 } else { 40 });
 speed_at!(minus_three, -3, 48);
 speed_at!(minus_two, -2, 60);
-core_only! {speed_at!(minus_one, -1, 79);}
-gen3_only! { speed_at!(minus_one, -1, 80,"Gen3 uses the rounded Core Speed percentage"); }
+speed_at!(minus_one, -1, if crate::GEN == 2 { 79 } else { 80 });
 speed_at!(neutral, 0, 120);
 speed_at!(plus_one, 1, 180);
 speed_at!(plus_two, 2, 240);

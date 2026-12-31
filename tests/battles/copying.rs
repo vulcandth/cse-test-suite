@@ -10,7 +10,9 @@ mod metronome;
 mod mimic;
 mod mirror_move;
 mod offense;
+gen3_only! { mod printed; }
 mod sketch;
+gen3_only! { mod taken; }
 mod transform;
 
 // A bad PC16 ID can stall GetMoveName before a turn returns. Report the

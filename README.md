@@ -7,10 +7,10 @@ Each target builds a different game revision. Both targets run the [shared tests
 
 | Target | CSE revision | Branch-specific checks |
 | --- | --- | --- |
-| [Core](tests/battles/core.rs) | [`fa9c7c0ab`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb) | Generation II Hidden Power DVs and fixed-power Low Kick |
-| [Gen3](tests/battles/gen3.rs) | [`ee16b4cea`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
+| [Core](tests/battles/core.rs) | [`5eab7a802`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5eab7a8029b4cfc36f209be1a4a9c8765ad57d8b) | Generation II Hidden Power DVs and fixed-power Low Kick |
+| [Gen3](tests/battles/gen3.rs) | [`fc3e77106`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/fc3e77106c610710f19b1032b25a846eac8a452f) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
-The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, theft, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage, cures, multi-turn moves, Disable, Encore, individual strikes, Beat Up, Counter, Mirror Coat, protection, healing, recoil, HP costs, Destiny Bond, weather, binding, delayed attacks end-of-turn order, experience, evolution, rewards and party effects.
+The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, theft, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage, cures, multi-turn moves, Disable, Encore, individual strikes, Beat Up, Counter, Mirror Coat, protection, healing, recoil, HP costs, Destiny Bond, weather, binding, delayed attacks, end-of-turn order, experience, evolution, rewards and party effects.
 The [Cable Club tests](docs/sources.md#cable-club-and-link-battles) connect two emulators, exchange parties and play Colosseum battles from both clock roles. [Trade Center checks](docs/sources.md#trade-center-and-mail) cover offers, eligibility, evolution, Mail and both copies of the trade save.
 The [PC16 tests](tests/pc16) check species, move and item conversion, garbage collection, saves, Hall of Fame records, Day Care, [box storage and withdrawal](docs/sources.md#pc16-box-storage), Battle Tower opponents and pending rewards. Each fixture starts with fresh emulator memory. No player save file is opened.
 
@@ -19,7 +19,7 @@ The [source index](docs/sources.md) explains the expected results. [Known discre
 ## Run the tests
 
 Install Rust 1.88 or newer, Git, Bash, GNU Make, a C compiler, standard Unix build tools and [RGBDS 1.0.4](https://github.com/gbdev/rgbds/releases/tag/v1.0.4).
-Put the four RGBDS executables on your PATH or in `.local/rgbds/`. On Windows, use MSYS2 UCRT64 or WSL for the build. See [CSE installation](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/INSTALL.md) for platform help.
+Put the four RGBDS executables on your PATH or in `.local/rgbds/`. On Windows, use MSYS2 UCRT64 or WSL for the build. See [CSE installation](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5eab7a8029b4cfc36f209be1a4a9c8765ad57d8b/INSTALL.md) for platform help.
 
 ```sh
 git clone https://github.com/vulcandth/cse-test-suite.git
@@ -55,6 +55,11 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo core locks::disable` | Disable, PP Ups and forced Struggle |
 | `cargo gen3 locks::rampage` | Forced turns, interruptions and fatigue |
 | `cargo core items::stat_cap` | Light Ball and Thick Club around each cap boundary |
+| `cargo core setup::commands` | Check the bank and address of each battle command |
+| `cargo gen3 accuracy::sweep` | All pairs of accuracy and evasion stages on both sides |
+| `cargo gen3 accuracy::underwater` | Surf, Whirlpool and Defense Curl during Dive |
+| `cargo gen3 copying::printed` | Selected, announced and counter moves across turns |
+| `cargo gen3 copying::taken` | Mirror Move history across hits, misses and switches |
 | `cargo gen3 copying::` | Transform, copied moves and species-specific items |
 | `cargo gen3 ownership::` | Thief, Covet, Trick, Knock Off and Recycle |
 | `cargo core contest::` | Park Balls, timer, scoring, judging, prizes and retained catches |
@@ -86,10 +91,10 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo gen3 low_kick` | Gen3 weight checks |
 | `cargo gen3 -- --list` | Test names |
 | `cargo regressions` | Documented discrepancies across both branches |
-| `cargo gen3 power::reversal::power_80_at_115_of_325_hp -- --ignored` | One Gen3 regression on each side |
+| `cargo gen3 health::destiny_bond::double_kick_last_hit_bond -- --ignored` | One Gen3 regression on each side |
 | `cargo battle --no-fail-fast -- --include-ignored` | All tests, including known failures |
 
-CI builds each branch independently. The default tests must pass. A separate step verifies the names and values of every known discrepancy against the report. Running `cargo regressions` directly returns a failing status while the discrepancies remain.
+CI builds each branch independently. The default tests must pass. A separate step checks the totals in the report and verifies the name and observed value of every known discrepancy. Running `cargo regressions` directly returns a failing status while the discrepancies remain.
 
 ## Compare Core with original Crystal
 
@@ -161,7 +166,7 @@ If either action is invalid, `turn` rejects it before the game advances. Correct
 
 For [random choices](tests/battles/rng.rs), use `accuracy_roll`, `critical_roll`, `damage_roll` or `effect_roll` to target a side. Use `roll_for` with the caller label from `turn.random_checks` for another decision. For [Metronome](tests/battles/copying/metronome.rs), offer moves in order with `b.metronome([THIEF, SWORDS_DANCE])` and check the sampled indexes in `turn.metronome_draws`. The game decides whether to reroll. Required rolls must be consumed. The optional versions expire after one turn. `Battle::builder(...).seed(12345)` supplies repeatable bytes for otherwise unspecified rolls.
 
-Tests of a specific routine can also use the [emulator](src/emulator.rs) directly. [Link and Tower entry](tests/battles/link/party.rs) checks an existing party record. For a serial exchange, [CableClub](src/link.rs) takes two independent rosters. Call `.enter()`, `.exchange_parties()`, `.send_out()` and `.into_battle()` to run the [opening](tests/battles/link/entry.rs). For [turn tests](tests/battles/link/turns.rs), `.battle(Some(stream))` exchanges parties and initializes both leads directly to isolate the [Gen3 send-out discrepancy](docs/regressions.md#link-and-battle-tower-opponent-data). Only the first console is seeded.
+Tests of a specific routine can also use the [emulator](src/emulator.rs) directly. [Link and Tower entry](tests/battles/link/party.rs) checks an existing party record. For a serial exchange, [CableClub](src/link.rs) takes two independent rosters. Call `.enter()`, `.exchange_parties()`, `.send_out()` and `.into_battle()` to run the [opening](tests/battles/link/entry.rs). For [turn tests](tests/battles/link/turns.rs), `.battle(Some(stream))` exchanges parties and initializes both leads directly to test later turns independently of the opening. Only the first console is seeded.
 
 For [evolution stones](docs/sources.md#evolution-stones), supply the stack with `.bag(...)` and start from `.roster()?`. Use `emu.stone_labels(stone)?` for the party menu, `emu.use_stone(stone, slot)?` for the item effect and `emu.bag_quantity(stone)?` for the remaining count.
 
@@ -169,6 +174,6 @@ For [trades](src/link/trade.rs), call `.trade_center()?` on a fresh `CableClub`.
 
 The scripted opponent starts with its supplied stats. On trainer replacement the fixture supplies its genetic inputs before the game recalculates stats. Use zero EVs for trainer reserves, since this loader omits EVs.
 
-The [PC suite at 32c81cb](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb) supplied the team builder, state views, turn and hit records, side helpers, test organization and many case designs. The [evidence index](docs/sources.md) explains changes to their expectations.
+The [PC suite at 32c81cb](https://github.com/vulcandth/pc-test-suite/tree/32c81cb10025ae9b861fa8fd1e05dd52bb434ccb) supplied the team builder, state views, turn and hit records, side helpers, test organization and many case designs. The [coverage map](docs/pc-coverage.md) lists all 47 PC battle families, their CSE equivalents and gaps. The [evidence index](docs/sources.md) explains changes to their expectations.
 
 See [Contributing](CONTRIBUTING.md) to add a case or a generation.

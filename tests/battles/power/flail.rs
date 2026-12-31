@@ -36,8 +36,7 @@ core_only! {
 gen3_only! {
     both_sides!(
         power_80_at_115_of_325_hp,
-        check(0xaf, 115, 325, 80),
-        ignore_both = "Power changes one HP early. See docs/regressions.md."
+        check(0xaf, 115, 325, 80)
     );
 }
 both_sides!(power_40_at_116_of_325_hp, check(0xaf, 116, 325, 40));
@@ -48,8 +47,7 @@ core_only! {
 gen3_only! {
     both_sides!(
         power_40_at_223_of_325_hp,
-        check(0xaf, 223, 325, 40),
-        ignore_both = "Power changes one HP early. See docs/regressions.md."
+        check(0xaf, 223, 325, 40)
     );
 }
 both_sides!(power_20_at_224_of_325_hp, check(0xaf, 224, 325, 20));
@@ -68,8 +66,7 @@ core_only! {
 gen3_only! {
     both_sides!(
         power_40_at_358_of_522_hp,
-        check(0xaf, 358, 522, 40),
-        ignore_both = "Power changes one HP early. See docs/regressions.md."
+        check(0xaf, 358, 522, 40)
     );
 }
 both_sides!(power_20_at_359_of_522_hp, check(0xaf, 359, 522, 20));

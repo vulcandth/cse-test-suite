@@ -84,16 +84,13 @@ fn no_effort_at_level_100_without_a_knockout() -> Result<()> {
     earned(mon(MEW, [SPLASH]).level(100), SPLASH, 0)
 }
 
-gen3_regression! {
-    "Level 100 still earns EVs. See docs/regressions.md.",
-    #[test]
-    fn level_100_effort_depends_on_generation() -> Result<()> {
-        earned(
-            mon(MEW, [QUICK_ATTACK]).level(100),
-            QUICK_ATTACK,
-            if crate::GEN == 2 { 1 } else { 0 },
-        )
-    }
+#[test]
+fn level_100_effort_depends_on_generation() -> Result<()> {
+    earned(
+        mon(MEW, [QUICK_ATTACK]).level(100),
+        QUICK_ATTACK,
+        if crate::GEN == 2 { 1 } else { 0 },
+    )
 }
 
 #[test]

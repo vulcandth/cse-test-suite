@@ -1,16 +1,13 @@
 use crate::support::bag;
 use crate::support::prelude::*;
 
-gen3_regression! {
-    "X Accuracy bypasses the accuracy check. See docs/regressions.md.",
-    #[test]
-    fn accuracy_stage_depends_on_generation() -> Result<()> {
-        bag::stat(
-            item::X_ACCURACY,
-            Accuracy,
-            if crate::GEN == 2 { 0 } else { 1 },
-        )
-    }
+#[test]
+fn accuracy_stage_depends_on_generation() -> Result<()> {
+    bag::stat(
+        item::X_ACCURACY,
+        Accuracy,
+        if crate::GEN == 2 { 0 } else { 1 },
+    )
 }
 
 #[test]
@@ -33,12 +30,9 @@ fn hit(use_boost: bool, expected: usize) -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "X Accuracy bypasses the accuracy check. See docs/regressions.md.",
-    #[test]
-    fn sing_after_x_accuracy() -> Result<()> {
-        hit(true, usize::from(crate::GEN == 3))
-    }
+#[test]
+fn sing_after_x_accuracy() -> Result<()> {
+    hit(true, usize::from(crate::GEN == 3))
 }
 
 #[test]

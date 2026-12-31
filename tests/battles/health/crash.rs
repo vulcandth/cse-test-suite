@@ -50,39 +50,15 @@ fn minimum(side: Side, movement: Move, hp: u16) -> Result<()> {
     assert_eq!(t.after.active(side).hp, hp - 1);
     Ok(())
 }
-both_sides!(
-    jump_kick_into_miss,
-    kick(JUMP_KICK, SPLASH, 255),
-    ignore_gen3 = "Gen3 still uses one eighth for crash damage. See docs/regressions.md."
-);
-both_sides!(
-    jump_kick_into_protect,
-    kick(JUMP_KICK, PROTECT, 0),
-    ignore_gen3 = "Gen3 still uses one eighth for crash damage. See docs/regressions.md."
-);
-both_sides!(
-    jump_kick_into_detect,
-    kick(JUMP_KICK, DETECT, 0),
-    ignore_gen3 = "Gen3 still uses one eighth for crash damage. See docs/regressions.md."
-);
+both_sides!(jump_kick_into_miss, kick(JUMP_KICK, SPLASH, 255));
+both_sides!(jump_kick_into_protect, kick(JUMP_KICK, PROTECT, 0));
+both_sides!(jump_kick_into_detect, kick(JUMP_KICK, DETECT, 0));
 both_sides!(jump_kick_into_ghost, ghost(JUMP_KICK));
 both_sides!(jump_kick_minimum_crash_at_1_hp, minimum(JUMP_KICK, 1));
 both_sides!(jump_kick_minimum_crash_at_2_hp, minimum(JUMP_KICK, 2));
-both_sides!(
-    hi_jump_kick_into_miss,
-    kick(HI_JUMP_KICK, SPLASH, 255),
-    ignore_gen3 = "Gen3 still uses one eighth for crash damage. See docs/regressions.md."
-);
-both_sides!(
-    hi_jump_kick_into_protect,
-    kick(HI_JUMP_KICK, PROTECT, 0),
-    ignore_gen3 = "Gen3 still uses one eighth for crash damage. See docs/regressions.md."
-);
-both_sides!(
-    hi_jump_kick_into_detect,
-    kick(HI_JUMP_KICK, DETECT, 0),
-    ignore_gen3 = "Gen3 still uses one eighth for crash damage. See docs/regressions.md."
-);
+both_sides!(hi_jump_kick_into_miss, kick(HI_JUMP_KICK, SPLASH, 255));
+both_sides!(hi_jump_kick_into_protect, kick(HI_JUMP_KICK, PROTECT, 0));
+both_sides!(hi_jump_kick_into_detect, kick(HI_JUMP_KICK, DETECT, 0));
 both_sides!(hi_jump_kick_into_ghost, ghost(HI_JUMP_KICK));
 both_sides!(hi_jump_kick_minimum_crash_at_1_hp, minimum(HI_JUMP_KICK, 1));
 both_sides!(hi_jump_kick_minimum_crash_at_2_hp, minimum(HI_JUMP_KICK, 2));

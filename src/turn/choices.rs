@@ -178,9 +178,16 @@ impl Choices {
             .or_else(|| self.seeded())
             .unwrap_or(default);
         if caller == "TryToRunAwayFromBattle.cant_escape_2" {
+            // Gen3 compares the roll against B. Core loads the last
+            // quotient byte after BattleRandom returns.
+            let limit = if emu.gen3 {
+                emu.gb.inspect().cpu().b
+            } else {
+                emu.read::<4>("hQuotient")?[3]
+            };
             self.escapes.push(EscapeCheck {
                 attempt: emu.byte("wNumFleeAttempts")?,
-                limit: emu.read::<4>("hQuotient")?[3],
+                limit,
                 roll,
             });
         }

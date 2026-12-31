@@ -86,36 +86,30 @@ fn trap(side: Side, shield: Move, movement: Move, expected: bool) -> Result<()> 
 both_sides!(protect_alone_does_not_trap, trap(PROTECT, SPLASH, false));
 both_sides!(
     protect_against_mean_look,
-    trap(PROTECT, MEAN_LOOK, crate::GEN == 2),
-    ignore_gen3 = "The trapping move bypasses protection. See docs/regressions.md."
+    trap(PROTECT, MEAN_LOOK, crate::GEN == 2)
 );
 both_sides!(
     detect_against_mean_look,
-    trap(DETECT, MEAN_LOOK, crate::GEN == 2),
-    ignore_gen3 = "The trapping move bypasses protection. See docs/regressions.md."
+    trap(DETECT, MEAN_LOOK, crate::GEN == 2)
 );
 both_sides!(endure_against_mean_look, trap(ENDURE, MEAN_LOOK, true));
 both_sides!(
     protect_against_spider_web,
-    trap(PROTECT, SPIDER_WEB, crate::GEN == 2),
-    ignore_gen3 = "The trapping move bypasses protection. See docs/regressions.md."
+    trap(PROTECT, SPIDER_WEB, crate::GEN == 2)
 );
 both_sides!(
     detect_against_spider_web,
-    trap(DETECT, SPIDER_WEB, crate::GEN == 2),
-    ignore_gen3 = "The trapping move bypasses protection. See docs/regressions.md."
+    trap(DETECT, SPIDER_WEB, crate::GEN == 2)
 );
 both_sides!(endure_against_spider_web, trap(ENDURE, SPIDER_WEB, true));
 gen3_only! {
     both_sides!(
         protect_against_block,
-        trap(PROTECT, BLOCK, crate::GEN == 2),
-        ignore_both = "Block bypasses protection. See docs/regressions.md."
+        trap(PROTECT, BLOCK, crate::GEN == 2)
     );
     both_sides!(
         detect_against_block,
-        trap(DETECT, BLOCK, crate::GEN == 2),
-        ignore_both = "Block bypasses protection. See docs/regressions.md."
+        trap(DETECT, BLOCK, crate::GEN == 2)
     );
     both_sides!(endure_against_block, trap(ENDURE, BLOCK, true));
 }

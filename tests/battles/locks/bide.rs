@@ -38,8 +38,7 @@ fn duration(side: Side, roll: u8, turns: u8) -> Result<()> {
 both_sides!(short_wait_spends_one_pp, duration(0, 2));
 both_sides!(
     long_wait_spends_one_pp,
-    duration(1, if crate::GEN == 2 { 3 } else { 2 }),
-    ignore_gen3 = "Bide sometimes waits three turns in Gen3. See docs/regressions.md."
+    duration(1, if crate::GEN == 2 { 3 } else { 2 })
 );
 
 fn release(

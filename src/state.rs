@@ -276,6 +276,10 @@ impl Active {
     pub fn underground(&self) -> bool {
         self.substatus[2] & 0x20 != 0
     }
+    /// Gen3 uses a separate underwater state on the first turn of Dive.
+    pub fn diving(&self) -> bool {
+        self.substatus[1] & 0x02 != 0
+    }
     pub fn charging(&self) -> bool {
         self.substatus[2] & 0x10 != 0
     }

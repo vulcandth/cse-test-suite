@@ -82,8 +82,8 @@ gen3_only! {
         Ok(())
     }
 
-    both_sides!(physical_damage_values,spread(STRENGTH), ignore_both = "Variation still uses the Core damage roll. See docs/regressions.md.");
-    both_sides!(special_damage_values,spread(WATERFALL), ignore_both = "Variation still uses the Core damage roll. See docs/regressions.md.");
+    both_sides!(physical_damage_values,spread(STRENGTH));
+    both_sides!(special_damage_values,spread(WATERFALL));
 }
 
 fn maximum(side: Side, attack: Move) -> Result<()> {

@@ -208,24 +208,9 @@ both_sides!(
     tower_toxic_stops_at_the_first_faint,
     last(Status::Toxic, Tower)
 );
-both_sides!(
-    toxic_at_one_hp,
-    announced(Status::Toxic, 1),
-    ignore_gen3 =
-        "Status damage ends the battle before the second action. See docs/regressions.md."
-);
+both_sides!(toxic_at_one_hp, announced(Status::Toxic, 1));
 both_sides!(toxic_with_hp_to_spare, announced(Status::Toxic, 80));
-both_sides!(
-    poison_at_one_hp,
-    announced(Status::Poison, 1),
-    ignore_gen3 =
-        "Status damage ends the battle before the second action. See docs/regressions.md."
-);
-both_sides!(
-    burn_at_one_hp,
-    announced(Status::Burn, 1),
-    ignore_gen3 =
-        "Status damage ends the battle before the second action. See docs/regressions.md."
-);
+both_sides!(poison_at_one_hp, announced(Status::Poison, 1));
+both_sides!(burn_at_one_hp, announced(Status::Burn, 1));
 both_sides!(poison_with_hp_to_spare, announced(Status::Poison, 80));
 both_sides!(burn_with_hp_to_spare, announced(Status::Burn, 80));

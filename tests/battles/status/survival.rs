@@ -19,8 +19,7 @@ fn band(side: Side, item: Item, self_hit: bool, roll: u8, expected: u16) -> Resu
 }
 both_sides!(
     band_stops_confusion_only_on_gen3,
-    band(FOCUS_BAND, true, 0, u16::from(crate::GEN == 3)),
-    ignore_gen3 = "Gen3 bypasses Focus Band on self-damage. See docs/regressions.md."
+    band(FOCUS_BAND, true, 0, u16::from(crate::GEN == 3))
 );
 both_sides!(
     band_cannot_stop_confusion_on_a_high_roll,

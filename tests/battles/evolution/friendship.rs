@@ -273,12 +273,9 @@ fn eevee_at_219_evening() -> Result<()> {
     threshold(EEVEE, 219, Evening, EEVEE)
 }
 
-gen3_regression! {
-    "Eevee takes the daytime evolution in the evening and at night. See docs/regressions.md.",
-    #[test]
-    fn eevee_at_220_evening() -> Result<()> {
-        threshold(EEVEE, 220, Evening, UMBREON)
-    }
+#[test]
+fn eevee_at_220_evening() -> Result<()> {
+    threshold(EEVEE, 220, Evening, UMBREON)
 }
 
 #[test]
@@ -286,12 +283,9 @@ fn eevee_at_219_night() -> Result<()> {
     threshold(EEVEE, 219, Night, EEVEE)
 }
 
-gen3_regression! {
-    "Eevee takes the daytime evolution in the evening and at night. See docs/regressions.md.",
-    #[test]
-    fn eevee_at_220_night() -> Result<()> {
-        threshold(EEVEE, 220, Night, UMBREON)
-    }
+#[test]
+fn eevee_at_220_night() -> Result<()> {
+    threshold(EEVEE, 220, Night, UMBREON)
 }
 
 gen3_only! {

@@ -47,9 +47,7 @@ both_sides!(
 );
 both_sides!(
     ordinary_first_ordinary,
-    hit(TACKLE, false, false, BASE, false),
-    ignore_gen3 =
-        "Ordinary attacks still have a 17 in 256 critical chance. See docs/regressions.md."
+    hit(TACKLE, false, false, BASE, false)
 );
 both_sides!(
     scope_lens_last_critical,
@@ -195,9 +193,7 @@ both_sides!(
         false,
         if crate::GEN == 2 { HIGH } else { BASE },
         false
-    ),
-    ignore_gen3 =
-        "Ordinary attacks still have a 17 in 256 critical chance. See docs/regressions.md."
+    )
 );
 
 both_sides!(

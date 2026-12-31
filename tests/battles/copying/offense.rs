@@ -98,9 +98,7 @@ both_sides!(
 );
 both_sides!(
     mew_as_pikachu_using_water_gun,
-    damage(MEW, PIKACHU, LIGHT_BALL, WATER_GUN, crate::GEN == 3),
-    ignore_gen3 =
-        "Gen3 checks the original species for Light Ball and Thick Club. See docs/regressions.md."
+    damage(MEW, PIKACHU, LIGHT_BALL, WATER_GUN, crate::GEN == 3)
 );
 both_sides!(
     mew_as_pikachu_using_headbutt,
@@ -112,9 +110,7 @@ both_sides!(
 );
 both_sides!(
     pikachu_as_mew_using_water_gun,
-    damage(PIKACHU, MEW, LIGHT_BALL, WATER_GUN, crate::GEN == 2),
-    ignore_gen3 =
-        "Gen3 checks the original species for Light Ball and Thick Club. See docs/regressions.md."
+    damage(PIKACHU, MEW, LIGHT_BALL, WATER_GUN, crate::GEN == 2)
 );
 both_sides!(
     pikachu_as_mew_using_headbutt,
@@ -142,9 +138,7 @@ both_sides!(
 );
 both_sides!(
     mew_as_cubone_using_headbutt,
-    damage(MEW, CUBONE, THICK_CLUB, HEADBUTT, crate::GEN == 3),
-    ignore_gen3 =
-        "Gen3 checks the original species for Light Ball and Thick Club. See docs/regressions.md."
+    damage(MEW, CUBONE, THICK_CLUB, HEADBUTT, crate::GEN == 3)
 );
 both_sides!(
     mew_as_cubone_without_an_item,
@@ -156,9 +150,7 @@ both_sides!(
 );
 both_sides!(
     cubone_as_mew_using_headbutt,
-    damage(CUBONE, MEW, THICK_CLUB, HEADBUTT, crate::GEN == 2),
-    ignore_gen3 =
-        "Gen3 checks the original species for Light Ball and Thick Club. See docs/regressions.md."
+    damage(CUBONE, MEW, THICK_CLUB, HEADBUTT, crate::GEN == 2)
 );
 both_sides!(
     cubone_as_mew_without_an_item,
@@ -182,9 +174,7 @@ both_sides!(
 );
 both_sides!(
     mew_as_marowak_using_headbutt,
-    damage(MEW, MAROWAK, THICK_CLUB, HEADBUTT, crate::GEN == 3),
-    ignore_gen3 =
-        "Gen3 checks the original species for Light Ball and Thick Club. See docs/regressions.md."
+    damage(MEW, MAROWAK, THICK_CLUB, HEADBUTT, crate::GEN == 3)
 );
 both_sides!(
     mew_as_marowak_without_an_item,
@@ -196,9 +186,7 @@ both_sides!(
 );
 both_sides!(
     marowak_as_mew_using_headbutt,
-    damage(MAROWAK, MEW, THICK_CLUB, HEADBUTT, crate::GEN == 2),
-    ignore_gen3 =
-        "Gen3 checks the original species for Light Ball and Thick Club. See docs/regressions.md."
+    damage(MAROWAK, MEW, THICK_CLUB, HEADBUTT, crate::GEN == 2)
 );
 both_sides!(
     marowak_as_mew_without_an_item,

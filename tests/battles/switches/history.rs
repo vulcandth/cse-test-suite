@@ -63,8 +63,7 @@ both_sides!(
 );
 both_sides!(
     encore_after_baton_pass_without_a_reserve,
-    history(BATON_PASS, ENCORE, false),
-    ignore_gen3 = "Gen3 records a failed Baton Pass as the last move. See docs/regressions.md."
+    history(BATON_PASS, ENCORE, false)
 );
 both_sides!(
     encore_cannot_select_the_previous_members_splash,
@@ -81,8 +80,7 @@ both_sides!(
 );
 both_sides!(
     disable_after_baton_pass_without_a_reserve,
-    history(BATON_PASS, DISABLE, false),
-    ignore_gen3 = "Gen3 records a failed Baton Pass as the last move. See docs/regressions.md."
+    history(BATON_PASS, DISABLE, false)
 );
 both_sides!(
     disable_cannot_select_the_previous_members_splash,
@@ -133,8 +131,7 @@ both_sides!(
         BATON_PASS,
         true,
         if crate::GEN == 2 { SKETCH } else { BATON_PASS }
-    ),
-    ignore_gen3 = "Gen3 clears the copy target on Baton Pass. See docs/regressions.md."
+    )
 );
 both_sides!(mimic_after_baton_pass, copy(MIMIC, BATON_PASS, true, MIMIC));
 
@@ -149,6 +146,5 @@ both_sides!(
         BATON_PASS,
         false,
         if crate::GEN == 2 { BATON_PASS } else { MIMIC }
-    ),
-    ignore_gen3 = "Gen3 records a failed Baton Pass as the last move. See docs/regressions.md."
+    )
 );

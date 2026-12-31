@@ -68,102 +68,46 @@ fn recoil(side: Side, movement: Move, level: u8, setup: Move) -> Result<()> {
     Ok(())
 }
 
-both_sides!(
-    absorb_on_partial,
-    drain(ABSORB, 25, SUBSTITUTE),
-    ignore_gen3 = "Gen3 rejects draining moves against a substitute. See docs/regressions.md."
-);
+both_sides!(absorb_on_partial, drain(ABSORB, 25, SUBSTITUTE));
 both_sides!(absorb_without_substitute_at_25, drain(ABSORB, 25, SPLASH));
-both_sides!(
-    absorb_on_break,
-    drain(ABSORB, 100, SUBSTITUTE),
-    ignore_gen3 = "Gen3 rejects draining moves against a substitute. See docs/regressions.md."
-);
+both_sides!(absorb_on_break, drain(ABSORB, 100, SUBSTITUTE));
 both_sides!(absorb_without_substitute_at_100, drain(ABSORB, 100, SPLASH));
-both_sides!(
-    mega_drain_on_partial,
-    drain(MEGA_DRAIN, 25, SUBSTITUTE),
-    ignore_gen3 = "Gen3 rejects draining moves against a substitute. See docs/regressions.md."
-);
+both_sides!(mega_drain_on_partial, drain(MEGA_DRAIN, 25, SUBSTITUTE));
 both_sides!(
     mega_drain_without_substitute_at_25,
     drain(MEGA_DRAIN, 25, SPLASH)
 );
-both_sides!(
-    mega_drain_on_break,
-    drain(MEGA_DRAIN, 100, SUBSTITUTE),
-    ignore_gen3 = "Gen3 rejects draining moves against a substitute. See docs/regressions.md."
-);
+both_sides!(mega_drain_on_break, drain(MEGA_DRAIN, 100, SUBSTITUTE));
 both_sides!(
     mega_drain_without_substitute_at_100,
     drain(MEGA_DRAIN, 100, SPLASH)
 );
-both_sides!(
-    giga_drain_on_partial,
-    drain(GIGA_DRAIN, 25, SUBSTITUTE),
-    ignore_gen3 = "Gen3 rejects draining moves against a substitute. See docs/regressions.md."
-);
+both_sides!(giga_drain_on_partial, drain(GIGA_DRAIN, 25, SUBSTITUTE));
 both_sides!(
     giga_drain_without_substitute_at_25,
     drain(GIGA_DRAIN, 25, SPLASH)
 );
-both_sides!(
-    giga_drain_on_break,
-    drain(GIGA_DRAIN, 100, SUBSTITUTE),
-    ignore_gen3 = "Gen3 rejects draining moves against a substitute. See docs/regressions.md."
-);
+both_sides!(giga_drain_on_break, drain(GIGA_DRAIN, 100, SUBSTITUTE));
 both_sides!(
     giga_drain_without_substitute_at_100,
     drain(GIGA_DRAIN, 100, SPLASH)
 );
-both_sides!(
-    leech_life_on_partial,
-    drain(LEECH_LIFE, 25, SUBSTITUTE),
-    ignore_gen3 = "Gen3 rejects draining moves against a substitute. See docs/regressions.md."
-);
+both_sides!(leech_life_on_partial, drain(LEECH_LIFE, 25, SUBSTITUTE));
 both_sides!(
     leech_life_without_substitute_at_25,
     drain(LEECH_LIFE, 25, SPLASH)
 );
-both_sides!(
-    leech_life_on_break,
-    drain(LEECH_LIFE, 100, SUBSTITUTE),
-    ignore_gen3 = "Gen3 rejects draining moves against a substitute. See docs/regressions.md."
-);
+both_sides!(leech_life_on_break, drain(LEECH_LIFE, 100, SUBSTITUTE));
 both_sides!(
     leech_life_without_substitute_at_100,
     drain(LEECH_LIFE, 100, SPLASH)
 );
-both_sides!(
-    take_down_on_partial,
-    recoil(TAKE_DOWN, 25, SUBSTITUTE),
-    ignore_gen3 = "Gen3 recoil against a substitute is always one HP. See docs/regressions.md."
-);
-both_sides!(
-    take_down_on_break,
-    recoil(TAKE_DOWN, 100, SUBSTITUTE),
-    ignore_gen3 = "Gen3 recoil against a substitute is always one HP. See docs/regressions.md."
-);
-both_sides!(
-    submission_on_partial,
-    recoil(SUBMISSION, 25, SUBSTITUTE),
-    ignore_gen3 = "Gen3 recoil against a substitute is always one HP. See docs/regressions.md."
-);
-both_sides!(
-    submission_on_break,
-    recoil(SUBMISSION, 100, SUBSTITUTE),
-    ignore_gen3 = "Gen3 recoil against a substitute is always one HP. See docs/regressions.md."
-);
-both_sides!(
-    double_edge_on_partial,
-    recoil(DOUBLE_EDGE, 25, SUBSTITUTE),
-    ignore_gen3 = "Gen3 recoil against a substitute is always one HP. See docs/regressions.md."
-);
-both_sides!(
-    double_edge_on_break,
-    recoil(DOUBLE_EDGE, 100, SUBSTITUTE),
-    ignore_gen3 = "Gen3 recoil against a substitute is always one HP. See docs/regressions.md."
-);
+both_sides!(take_down_on_partial, recoil(TAKE_DOWN, 25, SUBSTITUTE));
+both_sides!(take_down_on_break, recoil(TAKE_DOWN, 100, SUBSTITUTE));
+both_sides!(submission_on_partial, recoil(SUBMISSION, 25, SUBSTITUTE));
+both_sides!(submission_on_break, recoil(SUBMISSION, 100, SUBSTITUTE));
+both_sides!(double_edge_on_partial, recoil(DOUBLE_EDGE, 25, SUBSTITUTE));
+both_sides!(double_edge_on_break, recoil(DOUBLE_EDGE, 100, SUBSTITUTE));
 
 fn dream(side: Side, setup: Move) -> Result<()> {
     let mut b = battle(
@@ -204,28 +148,18 @@ both_sides!(
 );
 both_sides!(
     double_edge_without_substitute_at_25,
-    recoil(DOUBLE_EDGE, 25, SPLASH),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
+    recoil(DOUBLE_EDGE, 25, SPLASH)
 );
 both_sides!(
     double_edge_without_substitute_at_100,
-    recoil(DOUBLE_EDGE, 100, SPLASH),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
+    recoil(DOUBLE_EDGE, 100, SPLASH)
 );
-both_sides!(
-    struggle_on_partial,
-    recoil(STRUGGLE, 25, SUBSTITUTE),
-    ignore_gen3 = "Gen3 recoil against a substitute is always one HP. See docs/regressions.md."
-);
+both_sides!(struggle_on_partial, recoil(STRUGGLE, 25, SUBSTITUTE));
 both_sides!(
     struggle_without_substitute_at_25,
     recoil(STRUGGLE, 25, SPLASH)
 );
-both_sides!(
-    struggle_on_break,
-    recoil(STRUGGLE, 100, SUBSTITUTE),
-    ignore_gen3 = "Gen3 recoil against a substitute is always one HP. See docs/regressions.md."
-);
+both_sides!(struggle_on_break, recoil(STRUGGLE, 100, SUBSTITUTE));
 both_sides!(
     struggle_without_substitute_at_100,
     recoil(STRUGGLE, 100, SPLASH)

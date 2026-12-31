@@ -69,7 +69,7 @@ core_only! {
     both_sides!(second_attempt_cannot_stack_spikes, layers(2,8));
 }
 gen3_only! {
-    both_sides!(two_layers_cost_one_sixth, layers(2,6), ignore_both = "Gen3 still has one layer of Spikes. See docs/regressions.md.");
-    both_sides!(three_layers_cost_one_quarter, layers(3,4), ignore_both = "Gen3 still has one layer of Spikes. See docs/regressions.md.");
-    both_sides!(fourth_attempt_does_not_increase_damage, layers(4,4), ignore_both = "Gen3 still has one layer of Spikes. See docs/regressions.md.");
+    both_sides!(two_layers_cost_one_sixth, layers(2,6));
+    both_sides!(three_layers_cost_one_quarter, layers(3,4));
+    both_sides!(fourth_attempt_does_not_increase_damage, layers(4,4));
 }

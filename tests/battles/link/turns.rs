@@ -32,10 +32,12 @@ fn damage(side: Side) -> Result<()> {
     let t = play(&mut b, side, TACKLE, SPLASH)?;
     let v = t.view(side);
     assert_eq!(v.hits.len(), 1);
-    // Attack 110, Defense 85, base 21. Rotate 213 right for a 234/255 roll.
-    assert_eq!(v.hits[0].damage(), 19);
-    assert_eq!(v.after.opponent.hp, 216);
-    assert_eq!(t.view(side.other()).after.player.hp, 216);
+    // Attack 110 and Defense 85 give 21 before variation. Core rotates
+    // 213 right for 234/255. Gen3 takes its low nibble (5) for 90%.
+    let damage = if crate::GEN == 2 { 19 } else { 18 };
+    assert_eq!(v.hits[0].damage(), damage);
+    assert_eq!(v.after.opponent.hp, 235 - damage);
+    assert_eq!(t.view(side.other()).after.player.hp, 235 - damage);
     assert_eq!(v.after.player.hp, v.before.player.hp);
     synced(&t);
     Ok(())

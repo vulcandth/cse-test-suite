@@ -50,76 +50,36 @@ both_sides!(sing_on_duration_roll_1, duration(SING, 1));
 both_sides!(sing_on_duration_roll_2, duration(SING, 2));
 both_sides!(sing_on_duration_roll_3, duration(SING, 3));
 both_sides!(sing_on_duration_roll_4, duration(SING, 4));
-both_sides!(
-    sing_on_duration_roll_5,
-    duration(SING, 5),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
-both_sides!(
-    sing_on_duration_roll_6,
-    duration(SING, 6),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
+both_sides!(sing_on_duration_roll_5, duration(SING, 5));
+both_sides!(sing_on_duration_roll_6, duration(SING, 6));
 
 both_sides!(sleep_powder_on_duration_roll_1, duration(SLEEP_POWDER, 1));
 both_sides!(sleep_powder_on_duration_roll_2, duration(SLEEP_POWDER, 2));
 both_sides!(sleep_powder_on_duration_roll_3, duration(SLEEP_POWDER, 3));
 both_sides!(sleep_powder_on_duration_roll_4, duration(SLEEP_POWDER, 4));
-both_sides!(
-    sleep_powder_on_duration_roll_5,
-    duration(SLEEP_POWDER, 5),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
-both_sides!(
-    sleep_powder_on_duration_roll_6,
-    duration(SLEEP_POWDER, 6),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
+both_sides!(sleep_powder_on_duration_roll_5, duration(SLEEP_POWDER, 5));
+both_sides!(sleep_powder_on_duration_roll_6, duration(SLEEP_POWDER, 6));
 
 both_sides!(hypnosis_on_duration_roll_1, duration(HYPNOSIS, 1));
 both_sides!(hypnosis_on_duration_roll_2, duration(HYPNOSIS, 2));
 both_sides!(hypnosis_on_duration_roll_3, duration(HYPNOSIS, 3));
 both_sides!(hypnosis_on_duration_roll_4, duration(HYPNOSIS, 4));
-both_sides!(
-    hypnosis_on_duration_roll_5,
-    duration(HYPNOSIS, 5),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
-both_sides!(
-    hypnosis_on_duration_roll_6,
-    duration(HYPNOSIS, 6),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
+both_sides!(hypnosis_on_duration_roll_5, duration(HYPNOSIS, 5));
+both_sides!(hypnosis_on_duration_roll_6, duration(HYPNOSIS, 6));
 
 both_sides!(spore_on_duration_roll_1, duration(SPORE, 1));
 both_sides!(spore_on_duration_roll_2, duration(SPORE, 2));
 both_sides!(spore_on_duration_roll_3, duration(SPORE, 3));
 both_sides!(spore_on_duration_roll_4, duration(SPORE, 4));
-both_sides!(
-    spore_on_duration_roll_5,
-    duration(SPORE, 5),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
-both_sides!(
-    spore_on_duration_roll_6,
-    duration(SPORE, 6),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
+both_sides!(spore_on_duration_roll_5, duration(SPORE, 5));
+both_sides!(spore_on_duration_roll_6, duration(SPORE, 6));
 
 both_sides!(lovely_kiss_on_duration_roll_1, duration(LOVELY_KISS, 1));
 both_sides!(lovely_kiss_on_duration_roll_2, duration(LOVELY_KISS, 2));
 both_sides!(lovely_kiss_on_duration_roll_3, duration(LOVELY_KISS, 3));
 both_sides!(lovely_kiss_on_duration_roll_4, duration(LOVELY_KISS, 4));
-both_sides!(
-    lovely_kiss_on_duration_roll_5,
-    duration(LOVELY_KISS, 5),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
-both_sides!(
-    lovely_kiss_on_duration_roll_6,
-    duration(LOVELY_KISS, 6),
-    ignore_gen3 = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
-);
+both_sides!(lovely_kiss_on_duration_roll_5, duration(LOVELY_KISS, 5));
+both_sides!(lovely_kiss_on_duration_roll_6, duration(LOVELY_KISS, 6));
 
 gen3_only! {
     both_sides!(grasswhistle_on_duration_roll_1, duration(GRASSWHISTLE, 1));
@@ -128,13 +88,11 @@ gen3_only! {
     both_sides!(grasswhistle_on_duration_roll_4, duration(GRASSWHISTLE, 4));
     both_sides!(
         grasswhistle_on_duration_roll_5,
-        duration(GRASSWHISTLE, 5),
-        ignore_both = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
+        duration(GRASSWHISTLE, 5)
     );
     both_sides!(
         grasswhistle_on_duration_roll_6,
-        duration(GRASSWHISTLE, 6),
-        ignore_both = "Gen3 keeps the Core sleep duration range. See docs/regressions.md."
+        duration(GRASSWHISTLE, 6)
     );
 }
 
@@ -202,11 +160,9 @@ fn spent(side: Side, selected: Move, remaining: u8) -> Result<()> {
 both_sides!(switch_after_a_blocked_action, spent(SPLASH, 3));
 both_sides!(
     switch_after_snore,
-    spent(SNORE, if crate::GEN == 3 { 4 } else { 3 }),
-    ignore_gen3 = "Gen3 retains the spent sleep tick across a switch. See docs/regressions.md."
+    spent(SNORE, if crate::GEN == 3 { 4 } else { 3 })
 );
 both_sides!(
     switch_after_sleep_talk,
-    spent(SLEEP_TALK, if crate::GEN == 3 { 4 } else { 3 }),
-    ignore_gen3 = "Gen3 retains the spent sleep tick across a switch. See docs/regressions.md."
+    spent(SLEEP_TALK, if crate::GEN == 3 { 4 } else { 3 })
 );

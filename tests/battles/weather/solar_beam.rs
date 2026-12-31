@@ -39,23 +39,19 @@ both_sides!(solar_beam_in_clear, beam(SPLASH, SPLASH, 54));
 both_sides!(solar_beam_in_sun, beam(SUNNY_DAY, SPLASH, 54));
 both_sides!(
     solar_beam_in_rain,
-    beam(RAIN_DANCE, SPLASH, if crate::GEN == 2 { 27 } else { 28 }),
-    ignore_gen3 = "Gen3 halves damage after adding two HP. See docs/regressions.md."
+    beam(RAIN_DANCE, SPLASH, if crate::GEN == 2 { 27 } else { 28 })
 );
 both_sides!(
     solar_beam_in_sand,
-    beam(SANDSTORM, SPLASH, if crate::GEN == 2 { 54 } else { 28 }),
-    ignore_gen3 = "Gen3 omits the sand penalty. See docs/regressions.md."
+    beam(SANDSTORM, SPLASH, if crate::GEN == 2 { 54 } else { 28 })
 );
 both_sides!(
     clear_changes_to_rain_during_charge,
-    beam(SPLASH, RAIN_DANCE, if crate::GEN == 2 { 27 } else { 28 }),
-    ignore_gen3 = "Gen3 halves damage after adding two HP. See docs/regressions.md."
+    beam(SPLASH, RAIN_DANCE, if crate::GEN == 2 { 27 } else { 28 })
 );
 both_sides!(
     clear_changes_to_sand_during_charge,
-    beam(SPLASH, SANDSTORM, if crate::GEN == 2 { 54 } else { 28 }),
-    ignore_gen3 = "Gen3 omits the sand penalty. See docs/regressions.md."
+    beam(SPLASH, SANDSTORM, if crate::GEN == 2 { 54 } else { 28 })
 );
 both_sides!(
     rain_changes_to_sun_during_charge,
@@ -69,13 +65,11 @@ both_sides!(
 gen3_only! {
     both_sides!(
         solar_beam_in_hail,
-        beam(HAIL, SPLASH, 28),
-        ignore_gen3 = "Gen3 halves damage after adding two HP. See docs/regressions.md."
+        beam(HAIL, SPLASH, 28)
     );
     both_sides!(
         clear_changes_to_hail_during_charge,
-        beam(SPLASH, HAIL, 28),
-        ignore_gen3 = "Gen3 halves damage after adding two HP. See docs/regressions.md."
+        beam(SPLASH, HAIL, 28)
     );
     both_sides!(hail_changes_to_sun_during_charge, beam(HAIL, SUNNY_DAY, 54));
 }

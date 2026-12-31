@@ -97,26 +97,17 @@ both_sides!(thrash_lasts_2_turns_with_1_pp, duration(THRASH, 2, 1));
 
 both_sides!(thrash_lasts_2_turns_with_3_pp, duration(THRASH, 2, 3));
 
-both_sides!(
-    thrash_blocked_on_last_turn,
-    block(THRASH, 2),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
-);
+both_sides!(thrash_blocked_on_last_turn, block(THRASH, 2));
 
 both_sides!(thrash_lasts_3_turns_with_1_pp, duration(THRASH, 3, 1));
 
 both_sides!(thrash_lasts_3_turns_with_3_pp, duration(THRASH, 3, 3));
 
-both_sides!(
-    thrash_blocked_on_middle_turn,
-    block(THRASH, 3),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
-);
+both_sides!(thrash_blocked_on_middle_turn, block(THRASH, 3));
 
 both_sides!(
     thrash_blocked_on_entry,
-    first(THRASH, PROTECT, crate::GEN == 2),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
+    first(THRASH, PROTECT, crate::GEN == 2)
 );
 both_sides!(thrash_hits_on_entry, first(THRASH, SPLASH, true));
 
@@ -134,8 +125,7 @@ both_sides!(thrash_with_no_item, fatigue(THRASH, SPLASH, NO_ITEM, true));
 
 both_sides!(
     thrash_after_safeguard,
-    fatigue(THRASH, SAFEGUARD, NO_ITEM, crate::GEN == 3),
-    ignore_gen3 = "Safeguard prevents Gen3 fatigue. See docs/regressions.md."
+    fatigue(THRASH, SAFEGUARD, NO_ITEM, crate::GEN == 3)
 );
 both_sides!(thrash_via_sleep_talk, talk(THRASH));
 
@@ -143,26 +133,17 @@ both_sides!(outrage_lasts_2_turns_with_1_pp, duration(OUTRAGE, 2, 1));
 
 both_sides!(outrage_lasts_2_turns_with_3_pp, duration(OUTRAGE, 2, 3));
 
-both_sides!(
-    outrage_blocked_on_last_turn,
-    block(OUTRAGE, 2),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
-);
+both_sides!(outrage_blocked_on_last_turn, block(OUTRAGE, 2));
 
 both_sides!(outrage_lasts_3_turns_with_1_pp, duration(OUTRAGE, 3, 1));
 
 both_sides!(outrage_lasts_3_turns_with_3_pp, duration(OUTRAGE, 3, 3));
 
-both_sides!(
-    outrage_blocked_on_middle_turn,
-    block(OUTRAGE, 3),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
-);
+both_sides!(outrage_blocked_on_middle_turn, block(OUTRAGE, 3));
 
 both_sides!(
     outrage_blocked_on_entry,
-    first(OUTRAGE, PROTECT, crate::GEN == 2),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
+    first(OUTRAGE, PROTECT, crate::GEN == 2)
 );
 both_sides!(outrage_hits_on_entry, first(OUTRAGE, SPLASH, true));
 
@@ -183,8 +164,7 @@ both_sides!(
 
 both_sides!(
     outrage_after_safeguard,
-    fatigue(OUTRAGE, SAFEGUARD, NO_ITEM, crate::GEN == 3),
-    ignore_gen3 = "Safeguard prevents Gen3 fatigue. See docs/regressions.md."
+    fatigue(OUTRAGE, SAFEGUARD, NO_ITEM, crate::GEN == 3)
 );
 both_sides!(outrage_via_sleep_talk, talk(OUTRAGE));
 
@@ -198,11 +178,7 @@ both_sides!(
     duration(PETAL_DANCE, 2, 3)
 );
 
-both_sides!(
-    petal_dance_blocked_on_last_turn,
-    block(PETAL_DANCE, 2),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
-);
+both_sides!(petal_dance_blocked_on_last_turn, block(PETAL_DANCE, 2));
 
 both_sides!(
     petal_dance_lasts_3_turns_with_1_pp,
@@ -214,16 +190,11 @@ both_sides!(
     duration(PETAL_DANCE, 3, 3)
 );
 
-both_sides!(
-    petal_dance_blocked_on_middle_turn,
-    block(PETAL_DANCE, 3),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
-);
+both_sides!(petal_dance_blocked_on_middle_turn, block(PETAL_DANCE, 3));
 
 both_sides!(
     petal_dance_blocked_on_entry,
-    first(PETAL_DANCE, PROTECT, crate::GEN == 2),
-    ignore_gen3 = "Protect does not cancel the Gen3 rampage. See docs/regressions.md."
+    first(PETAL_DANCE, PROTECT, crate::GEN == 2)
 );
 both_sides!(petal_dance_hits_on_entry, first(PETAL_DANCE, SPLASH, true));
 
@@ -244,7 +215,6 @@ both_sides!(
 
 both_sides!(
     petal_dance_after_safeguard,
-    fatigue(PETAL_DANCE, SAFEGUARD, NO_ITEM, crate::GEN == 3),
-    ignore_gen3 = "Safeguard prevents Gen3 fatigue. See docs/regressions.md."
+    fatigue(PETAL_DANCE, SAFEGUARD, NO_ITEM, crate::GEN == 3)
 );
 both_sides!(petal_dance_via_sleep_talk, talk(PETAL_DANCE));

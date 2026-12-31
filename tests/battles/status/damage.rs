@@ -54,21 +54,9 @@ fn timing(side: Side, status: Status, divisor: u16) -> Result<()> {
     assert_eq!(t.after.active(side).hp, max - loss - t.hits[0].damage());
     Ok(())
 }
-both_sides!(
-    burn_and_a_slower_attack,
-    timing(Burn, 8),
-    ignore_gen3 = "Status damage precedes the slower action on Gen3. See docs/regressions.md."
-);
-both_sides!(
-    poison_and_a_slower_attack,
-    timing(Poison, 8),
-    ignore_gen3 = "Status damage precedes the slower action on Gen3. See docs/regressions.md."
-);
-both_sides!(
-    toxic_and_a_slower_attack,
-    timing(Toxic, 16),
-    ignore_gen3 = "Status damage precedes the slower action on Gen3. See docs/regressions.md."
-);
+both_sides!(burn_and_a_slower_attack, timing(Burn, 8));
+both_sides!(poison_and_a_slower_attack, timing(Poison, 8));
+both_sides!(toxic_and_a_slower_attack, timing(Toxic, 16));
 both_sides!(
     healthy_target_and_a_slower_attack,
     timing(Healthy, u16::MAX)

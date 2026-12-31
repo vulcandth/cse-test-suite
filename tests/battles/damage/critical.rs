@@ -123,23 +123,20 @@ fn light_screen_allows_full_physical_damage() -> Result<()> {
     compare(TACKLE, LIGHT_SCREEN, false, Equal)
 }
 
-gen3_regression! {
-    "The critical multiplier precedes the final +2. See docs/regressions.md.",
-    #[test]
-    fn a_critical_hit_doubles_the_generation_specific_base() -> Result<()> {
-        let (_control, base) = sample(TACKLE, SPLASH, false)?;
-        let (_b, critical) = sample(TACKLE, SPLASH, true)?;
-        // Core doubles before the final +2. Gen3 doubles after it.
-        assert_eq!(
-            critical,
-            if crate::GEN == 2 {
-                (base - 2) * 2 + 2
-            } else {
-                base * 2
-            }
-        );
-        Ok(())
-    }
+#[test]
+fn a_critical_hit_doubles_the_generation_specific_base() -> Result<()> {
+    let (_control, base) = sample(TACKLE, SPLASH, false)?;
+    let (_b, critical) = sample(TACKLE, SPLASH, true)?;
+    // Core doubles before the final +2. Gen3 doubles after it.
+    assert_eq!(
+        critical,
+        if crate::GEN == 2 {
+            (base - 2) * 2 + 2
+        } else {
+            base * 2
+        }
+    );
+    Ok(())
 }
 
 #[test]

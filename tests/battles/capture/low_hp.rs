@@ -23,7 +23,6 @@ fn one(species: Species, expected: u8) -> Result<()> {
     )
 }
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn raticate_at_one_hp() -> Result<()> {
     one(RATICATE, 126)
 }
@@ -34,13 +33,11 @@ fn raticate_with_last_roll_194() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn raticate_with_last_roll_195() -> Result<()> {
     last(RATICATE, 195, Outcome::Caught)
 }
 
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn raticate_with_last_roll_212() -> Result<()> {
     last(RATICATE, 212, Outcome::Caught)
 }
@@ -51,7 +48,6 @@ fn raticate_with_last_roll_213() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn groudon_at_one_hp() -> Result<()> {
     one(GROUDON, 4)
 }
@@ -62,13 +58,11 @@ fn groudon_with_last_roll_74() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn groudon_with_last_roll_75() -> Result<()> {
     last(GROUDON, 75, Outcome::Caught)
 }
 
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn groudon_with_last_roll_89() -> Result<()> {
     last(GROUDON, 89, Outcome::Caught)
 }
@@ -79,7 +73,6 @@ fn groudon_with_last_roll_90() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn kyogre_at_one_hp() -> Result<()> {
     one(KYOGRE, 4)
 }
@@ -90,13 +83,11 @@ fn kyogre_with_last_roll_74() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn kyogre_with_last_roll_75() -> Result<()> {
     last(KYOGRE, 75, Outcome::Caught)
 }
 
 #[test]
-#[ignore = "Gen3 uses a different base catch rate. See docs/regressions.md."]
 fn kyogre_with_last_roll_89() -> Result<()> {
     last(KYOGRE, 89, Outcome::Caught)
 }

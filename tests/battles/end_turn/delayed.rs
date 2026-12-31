@@ -23,13 +23,11 @@ both_sides!(future_sight_turn_3, delay(FUTURE_SIGHT, 3));
 gen3_only! {
     both_sides!(
         doom_desire_turn_1,
-        delay(DOOM_DESIRE, 1),
-        ignore_gen3 = "Doom Desire hits on the first turn. See docs/regressions.md."
+        delay(DOOM_DESIRE, 1)
     );
     both_sides!(doom_desire_turn_2, delay(DOOM_DESIRE, 2));
     both_sides!(
         doom_desire_turn_3,
-        delay(DOOM_DESIRE, 3),
-        ignore_gen3 = "Doom Desire hits on the first turn. See docs/regressions.md."
+        delay(DOOM_DESIRE, 3)
     );
 }

@@ -34,11 +34,9 @@ fn effort(species: Species, evs: [u16; 6], original: &[u16]) -> Result<()> {
 
 macro_rules! check_award {
     (ev_yield, $test:item) => {
-        #[ignore = "The species has a different EV yield. See docs/regressions.md."]
         $test
     };
     (base_exp, $test:item) => {
-        #[ignore = "The species has a different base experience. See docs/regressions.md."]
         $test
     };
     ($test:item) => {

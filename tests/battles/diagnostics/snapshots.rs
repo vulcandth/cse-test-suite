@@ -91,6 +91,7 @@ fn a_failed_escape_keeps_its_own_roll_and_attempt() -> Result<()> {
     let second = next.escape_checks[0];
     assert_eq!((first.attempt, first.roll), (1, 255));
     assert_eq!((second.attempt, second.roll), (2, 0));
+    assert_eq!(first.limit, if crate::GEN == 2 { 43 } else { 42 });
     assert_eq!(second.limit, first.limit + 30);
     failed
         .messages

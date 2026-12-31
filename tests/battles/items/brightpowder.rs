@@ -17,13 +17,11 @@ fn check(side: Side, attack: Move, roll: u8, hit: bool) -> Result<()> {
 both_sides!(water_gun_hits_on_roll_228, check(WATER_GUN, 228, true));
 both_sides!(
     water_gun_on_roll_232,
-    check(WATER_GUN, 232, crate::GEN == 2),
-    ignore_gen3 = "BrightPowder still subtracts 20. See docs/regressions.md."
+    check(WATER_GUN, 232, crate::GEN == 2)
 );
 both_sides!(
     water_gun_on_roll_234,
-    check(WATER_GUN, 234, crate::GEN == 2),
-    ignore_gen3 = "BrightPowder still subtracts 20. See docs/regressions.md."
+    check(WATER_GUN, 234, crate::GEN == 2)
 );
 both_sides!(water_gun_misses_on_roll_235, check(WATER_GUN, 235, false));
 both_sides!(hydro_pump_misses_on_roll_190, check(HYDRO_PUMP, 190, false));

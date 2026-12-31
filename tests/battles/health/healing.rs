@@ -139,9 +139,7 @@ both_sides!(
         Day,
         SPLASH,
         if crate::GEN == 2 { 43 } else { 87 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     morning_sun_night_clear,
@@ -150,9 +148,7 @@ both_sides!(
         Night,
         SPLASH,
         if crate::GEN == 2 { 43 } else { 87 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     synthesis_morning_clear,
@@ -161,9 +157,7 @@ both_sides!(
         Morning,
         SPLASH,
         if crate::GEN == 2 { 43 } else { 87 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(synthesis_day_clear, light(SYNTHESIS, Day, SPLASH, 87));
 both_sides!(
@@ -173,9 +167,7 @@ both_sides!(
         Night,
         SPLASH,
         if crate::GEN == 2 { 43 } else { 87 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_morning_clear,
@@ -184,9 +176,7 @@ both_sides!(
         Morning,
         SPLASH,
         if crate::GEN == 2 { 43 } else { 87 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_day_clear,
@@ -195,9 +185,7 @@ both_sides!(
         Day,
         SPLASH,
         if crate::GEN == 2 { 43 } else { 87 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(moonlight_night_clear, light(MOONLIGHT, Night, SPLASH, 87));
 both_sides!(
@@ -207,9 +195,7 @@ both_sides!(
         Morning,
         SUNNY_DAY,
         if crate::GEN == 2 { 125 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     morning_sun_day_sun,
@@ -218,9 +204,7 @@ both_sides!(
         Day,
         SUNNY_DAY,
         if crate::GEN == 2 { 87 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     morning_sun_night_sun,
@@ -229,9 +213,7 @@ both_sides!(
         Night,
         SUNNY_DAY,
         if crate::GEN == 2 { 87 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     synthesis_morning_sun,
@@ -240,9 +222,7 @@ both_sides!(
         Morning,
         SUNNY_DAY,
         if crate::GEN == 2 { 87 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     synthesis_day_sun,
@@ -251,9 +231,7 @@ both_sides!(
         Day,
         SUNNY_DAY,
         if crate::GEN == 2 { 125 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     synthesis_night_sun,
@@ -262,9 +240,7 @@ both_sides!(
         Night,
         SUNNY_DAY,
         if crate::GEN == 2 { 87 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_morning_sun,
@@ -273,9 +249,7 @@ both_sides!(
         Morning,
         SUNNY_DAY,
         if crate::GEN == 2 { 87 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_day_sun,
@@ -284,9 +258,7 @@ both_sides!(
         Day,
         SUNNY_DAY,
         if crate::GEN == 2 { 87 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_night_sun,
@@ -295,9 +267,7 @@ both_sides!(
         Night,
         SUNNY_DAY,
         if crate::GEN == 2 { 125 } else { 116 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     morning_sun_morning_rain,
@@ -310,9 +280,7 @@ both_sides!(
         Day,
         RAIN_DANCE,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     morning_sun_night_rain,
@@ -321,9 +289,7 @@ both_sides!(
         Night,
         RAIN_DANCE,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     synthesis_morning_rain,
@@ -332,9 +298,7 @@ both_sides!(
         Morning,
         RAIN_DANCE,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(synthesis_day_rain, light(SYNTHESIS, Day, RAIN_DANCE, 43));
 both_sides!(
@@ -344,9 +308,7 @@ both_sides!(
         Night,
         RAIN_DANCE,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_morning_rain,
@@ -355,9 +317,7 @@ both_sides!(
         Morning,
         RAIN_DANCE,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_day_rain,
@@ -366,9 +326,7 @@ both_sides!(
         Day,
         RAIN_DANCE,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_night_rain,
@@ -385,9 +343,7 @@ both_sides!(
         Day,
         SANDSTORM,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     morning_sun_night_sand,
@@ -396,9 +352,7 @@ both_sides!(
         Night,
         SANDSTORM,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     synthesis_morning_sand,
@@ -407,9 +361,7 @@ both_sides!(
         Morning,
         SANDSTORM,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(synthesis_day_sand, light(SYNTHESIS, Day, SANDSTORM, 43));
 both_sides!(
@@ -419,9 +371,7 @@ both_sides!(
         Night,
         SANDSTORM,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_morning_sand,
@@ -430,9 +380,7 @@ both_sides!(
         Morning,
         SANDSTORM,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(
     moonlight_day_sand,
@@ -441,9 +389,7 @@ both_sides!(
         Day,
         SANDSTORM,
         if crate::GEN == 2 { 21 } else { 43 }
-    ),
-    ignore_gen3 =
-        "Gen3 still uses the Gen II time and weather multipliers. See docs/regressions.md."
+    )
 );
 both_sides!(moonlight_night_sand, light(MOONLIGHT, Night, SANDSTORM, 43));
 gen3_only! {
@@ -453,40 +399,28 @@ gen3_only! {
     );
     both_sides!(
         morning_sun_day_hail,
-        light(MORNING_SUN, Day, HAIL, 43),
-        ignore_both =
-            "Gen3 still halves hail recovery outside the preferred time. See docs/regressions.md."
+        light(MORNING_SUN, Day, HAIL, 43)
     );
     both_sides!(
         morning_sun_night_hail,
-        light(MORNING_SUN, Night, HAIL, 43),
-        ignore_both =
-            "Gen3 still halves hail recovery outside the preferred time. See docs/regressions.md."
+        light(MORNING_SUN, Night, HAIL, 43)
     );
     both_sides!(
         synthesis_morning_hail,
-        light(SYNTHESIS, Morning, HAIL, 43),
-        ignore_both =
-            "Gen3 still halves hail recovery outside the preferred time. See docs/regressions.md."
+        light(SYNTHESIS, Morning, HAIL, 43)
     );
     both_sides!(synthesis_day_hail, light(SYNTHESIS, Day, HAIL, 43));
     both_sides!(
         synthesis_night_hail,
-        light(SYNTHESIS, Night, HAIL, 43),
-        ignore_both =
-            "Gen3 still halves hail recovery outside the preferred time. See docs/regressions.md."
+        light(SYNTHESIS, Night, HAIL, 43)
     );
     both_sides!(
         moonlight_morning_hail,
-        light(MOONLIGHT, Morning, HAIL, 43),
-        ignore_both =
-            "Gen3 still halves hail recovery outside the preferred time. See docs/regressions.md."
+        light(MOONLIGHT, Morning, HAIL, 43)
     );
     both_sides!(
         moonlight_day_hail,
-        light(MOONLIGHT, Day, HAIL, 43),
-        ignore_both =
-            "Gen3 still halves hail recovery outside the preferred time. See docs/regressions.md."
+        light(MOONLIGHT, Day, HAIL, 43)
     );
     both_sides!(moonlight_night_hail, light(MOONLIGHT, Night, HAIL, 43));
 }

@@ -32,21 +32,9 @@ fn sequence(side: Side, roll: u8, hits: usize) -> Result<()> {
     );
     Ok(())
 }
-both_sides!(
-    one_kick,
-    sequence(1, 1),
-    ignore_gen3 = "Triple Kick checks accuracy only once. See docs/regressions.md."
-);
-both_sides!(
-    two_kicks,
-    sequence(2, 2),
-    ignore_gen3 = "Triple Kick checks accuracy only once. See docs/regressions.md."
-);
-both_sides!(
-    three_kicks,
-    sequence(3, 3),
-    ignore_gen3 = "Triple Kick checks accuracy only once. See docs/regressions.md."
-);
+both_sides!(one_kick, sequence(1, 1));
+both_sides!(two_kicks, sequence(2, 2));
+both_sides!(three_kicks, sequence(3, 3));
 
 fn strength(side: Side, index: usize) -> Result<()> {
     let mut b = battle(
@@ -69,16 +57,8 @@ fn strength(side: Side, index: usize) -> Result<()> {
     Ok(())
 }
 both_sides!(first_kick_damage, strength(0));
-both_sides!(
-    second_kick_damage,
-    strength(1),
-    ignore_gen3 = "Triple Kick multiplies damage after adding two. See docs/regressions.md."
-);
-both_sides!(
-    third_kick_damage,
-    strength(2),
-    ignore_gen3 = "Triple Kick multiplies damage after adding two. See docs/regressions.md."
-);
+both_sides!(second_kick_damage, strength(1));
+both_sides!(third_kick_damage, strength(2));
 
 gen3_only! {
     fn early(side: Side, second: u8, third: u8, n: usize) -> Result<()> {
@@ -101,13 +81,11 @@ gen3_only! {
     }
     both_sides!(
         second_miss_stops_sequence,
-        early(255, 0, 1),
-        ignore_both = "A later miss cannot stop Triple Kick. See docs/regressions.md."
+        early(255, 0, 1)
     );
     both_sides!(
         third_miss_stops_sequence,
-        early(0, 255, 2),
-        ignore_both = "A later miss cannot stop Triple Kick. See docs/regressions.md."
+        early(0, 255, 2)
     );
     both_sides!(three_successes_reach_the_end, early(0, 0, 3));
 }

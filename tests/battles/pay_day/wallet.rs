@@ -91,52 +91,34 @@ fn trainer(held: Item, attack: Move, tower: bool) -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn a_wild_victory_pays_the_recorded_amount() -> Result<()> {
-        victory(NO_ITEM, NO_ITEM, false, 1, PAY_DAY)
-    }
+#[test]
+fn a_wild_victory_pays_the_recorded_amount() -> Result<()> {
+    victory(NO_ITEM, NO_ITEM, false, 1, PAY_DAY)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn an_active_amulet_coin_doubles_the_amount() -> Result<()> {
-        victory(AMULET_COIN, NO_ITEM, false, 2, PAY_DAY)
-    }
+#[test]
+fn an_active_amulet_coin_doubles_the_amount() -> Result<()> {
+    victory(AMULET_COIN, NO_ITEM, false, 2, PAY_DAY)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn an_unused_amulet_coin_gives_no_bonus() -> Result<()> {
-        victory(NO_ITEM, AMULET_COIN, false, 1, PAY_DAY)
-    }
+#[test]
+fn an_unused_amulet_coin_gives_no_bonus() -> Result<()> {
+    victory(NO_ITEM, AMULET_COIN, false, 1, PAY_DAY)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn sending_in_an_amulet_coin_after_pay_day_doubles_the_amount() -> Result<()> {
-        victory(NO_ITEM, AMULET_COIN, true, 2, PAY_DAY)
-    }
+#[test]
+fn sending_in_an_amulet_coin_after_pay_day_doubles_the_amount() -> Result<()> {
+    victory(NO_ITEM, AMULET_COIN, true, 2, PAY_DAY)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn withdrawing_an_amulet_coin_holder_keeps_the_bonus() -> Result<()> {
-        victory(AMULET_COIN, NO_ITEM, true, 2, PAY_DAY)
-    }
+#[test]
+fn withdrawing_an_amulet_coin_holder_keeps_the_bonus() -> Result<()> {
+    victory(AMULET_COIN, NO_ITEM, true, 2, PAY_DAY)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn a_second_amulet_coin_cannot_double_the_bonus_again() -> Result<()> {
-        victory(AMULET_COIN, AMULET_COIN, true, 2, PAY_DAY)
-    }
+#[test]
+fn a_second_amulet_coin_cannot_double_the_bonus_again() -> Result<()> {
+    victory(AMULET_COIN, AMULET_COIN, true, 2, PAY_DAY)
 }
 
 #[test]
@@ -169,12 +151,9 @@ fn a_trainer_defeat_gives_no_payment() -> Result<()> {
     defeat(false)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn a_wild_opponent_uses_pay_day() -> Result<()> {
-        opponent(PAY_DAY)
-    }
+#[test]
+fn a_wild_opponent_uses_pay_day() -> Result<()> {
+    opponent(PAY_DAY)
 }
 
 #[test]
@@ -182,12 +161,9 @@ fn a_wild_opponents_tackle_gives_no_coins() -> Result<()> {
     opponent(TACKLE)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn a_trainer_knockout_adds_coins_to_the_prize() -> Result<()> {
-        trainer(NO_ITEM, PAY_DAY, false)
-    }
+#[test]
+fn a_trainer_knockout_adds_coins_to_the_prize() -> Result<()> {
+    trainer(NO_ITEM, PAY_DAY, false)
 }
 
 #[test]
@@ -195,12 +171,9 @@ fn tackle_earns_the_prize_only() -> Result<()> {
     trainer(NO_ITEM, TACKLE, false)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn amulet_coin_doubles_both_coins_and_prize() -> Result<()> {
-        trainer(AMULET_COIN, PAY_DAY, false)
-    }
+#[test]
+fn amulet_coin_doubles_both_coins_and_prize() -> Result<()> {
+    trainer(AMULET_COIN, PAY_DAY, false)
 }
 
 #[test]
@@ -208,12 +181,9 @@ fn amulet_coin_doubles_the_prize() -> Result<()> {
     trainer(AMULET_COIN, TACKLE, false)
 }
 
-gen3_regression! {
-    "Pay Day credits the player in the Tower. See docs/regressions.md.",
-    #[test]
-    fn tower_coins_follow_the_generation() -> Result<()> {
-        trainer(NO_ITEM, PAY_DAY, true)
-    }
+#[test]
+fn tower_coins_follow_the_generation() -> Result<()> {
+    trainer(NO_ITEM, PAY_DAY, true)
 }
 
 #[test]
@@ -260,12 +230,9 @@ core_only! {
         lineup(SLASH, true)
     }
 }
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn three_trainer_opponents_and_pay_day() -> Result<()> {
-        lineup(PAY_DAY, false)
-    }
+#[test]
+fn three_trainer_opponents_and_pay_day() -> Result<()> {
+    lineup(PAY_DAY, false)
 }
 #[test]
 fn three_trainer_opponents_and_slash() -> Result<()> {
@@ -335,20 +302,14 @@ fn limit(wallet: u32, choice: Move, expected: u32) -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn pay_day_before_level_31_and_pay_day_after() -> Result<()> {
-        level_up(PAY_DAY, PAY_DAY)
-    }
+#[test]
+fn pay_day_before_level_31_and_pay_day_after() -> Result<()> {
+    level_up(PAY_DAY, PAY_DAY)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn pay_day_before_level_31_and_tackle_after() -> Result<()> {
-        level_up(PAY_DAY, TACKLE)
-    }
+#[test]
+fn pay_day_before_level_31_and_tackle_after() -> Result<()> {
+    level_up(PAY_DAY, TACKLE)
 }
 
 #[test]
@@ -366,12 +327,9 @@ fn pay_day_with_0_left_in_the_wallet() -> Result<()> {
     limit(999999, PAY_DAY, 999999)
 }
 
-gen3_regression! {
-    "Pay Day credits twice the level for either side. See docs/regressions.md.",
-    #[test]
-    fn tackle_before_level_31_and_pay_day_after() -> Result<()> {
-        level_up(TACKLE, PAY_DAY)
-    }
+#[test]
+fn tackle_before_level_31_and_pay_day_after() -> Result<()> {
+    level_up(TACKLE, PAY_DAY)
 }
 
 #[test]

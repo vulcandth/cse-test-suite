@@ -250,25 +250,21 @@ fn condition(wild: bool, status: Status) -> Result<()> {
 }
 
 #[test]
-#[ignore = "Shedinja arrives fainted. See docs/regressions.md."]
 fn hp_after_wild_level_5() -> Result<()> {
     hp(true, 5)
 }
 
 #[test]
-#[ignore = "Shedinja arrives fainted. See docs/regressions.md."]
 fn hp_after_wild_level_6() -> Result<()> {
     hp(true, 6)
 }
 
 #[test]
-#[ignore = "The opposing Pokémon affects Shedinja’s stats. See docs/regressions.md."]
 fn stats_after_wild_level_5() -> Result<()> {
     stats(true, 5)
 }
 
 #[test]
-#[ignore = "The opposing Pokémon affects Shedinja’s stats. See docs/regressions.md."]
 fn stats_after_wild_level_6() -> Result<()> {
     stats(true, 6)
 }
@@ -279,7 +275,6 @@ fn fields_after_wild() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Shedinja gets a gift location. See docs/regressions.md."]
 fn origin_after_wild() -> Result<()> {
     origin(true)
 }
@@ -290,13 +285,11 @@ fn wild_target_with_no_item() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Shedinja receives the opposing item. See docs/regressions.md."]
 fn wild_target_with_spell_tag() -> Result<()> {
     held(true, item::SPELL_TAG)
 }
 
 #[test]
-#[ignore = "Shedinja receives the opposing item. See docs/regressions.md."]
 fn wild_target_with_berry() -> Result<()> {
     held(true, item::BERRY)
 }
@@ -307,25 +300,21 @@ fn wild_nincada_with_healthy() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Shedinja arrives with Ninjask’s status. See docs/regressions.md."]
 fn wild_nincada_with_poison() -> Result<()> {
     condition(true, Status::Poison)
 }
 
 #[test]
-#[ignore = "Shedinja arrives with Ninjask’s status. See docs/regressions.md."]
 fn wild_nincada_with_burn() -> Result<()> {
     condition(true, Status::Burn)
 }
 
 #[test]
-#[ignore = "Shedinja arrives fainted. See docs/regressions.md."]
 fn hp_after_trainer_level_5() -> Result<()> {
     hp(false, 5)
 }
 
 #[test]
-#[ignore = "Shedinja arrives fainted. See docs/regressions.md."]
 fn hp_after_trainer_level_6() -> Result<()> {
     hp(false, 6)
 }
@@ -346,7 +335,6 @@ fn fields_after_trainer() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Shedinja gets a gift location. See docs/regressions.md."]
 fn origin_after_trainer() -> Result<()> {
     origin(false)
 }
@@ -357,13 +345,11 @@ fn trainer_target_with_no_item() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Shedinja receives the opposing item. See docs/regressions.md."]
 fn trainer_target_with_spell_tag() -> Result<()> {
     held(false, item::SPELL_TAG)
 }
 
 #[test]
-#[ignore = "Shedinja receives the opposing item. See docs/regressions.md."]
 fn trainer_target_with_berry() -> Result<()> {
     held(false, item::BERRY)
 }
@@ -374,13 +360,11 @@ fn trainer_nincada_with_healthy() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Shedinja arrives with Ninjask’s status. See docs/regressions.md."]
 fn trainer_nincada_with_poison() -> Result<()> {
     condition(false, Status::Poison)
 }
 
 #[test]
-#[ignore = "Shedinja arrives with Ninjask’s status. See docs/regressions.md."]
 fn trainer_nincada_with_burn() -> Result<()> {
     condition(false, Status::Burn)
 }
@@ -415,7 +399,6 @@ fn sentret(held: Item) -> Result<()> {
     Ok(())
 }
 #[test]
-#[ignore = "Shedinja receives the opposing item. See docs/regressions.md."]
 fn wild_sentret_carrying_berry() -> Result<()> {
     sentret(item::BERRY)
 }
@@ -452,12 +435,10 @@ fn offspring(ivs: u8, other: u8, expected: [u16; 5]) -> Result<()> {
 }
 
 #[test]
-#[ignore = "The opposing Pokémon affects Shedinja’s stats. See docs/regressions.md."]
 fn nincada_with_low_ivs() -> Result<()> {
     offspring(0, 31, [41, 23, 21, 17, 17])
 }
 #[test]
-#[ignore = "The opposing Pokémon affects Shedinja’s stats. See docs/regressions.md."]
 fn magikarp_with_low_ivs() -> Result<()> {
     offspring(31, 0, [47, 29, 27, 23, 23])
 }

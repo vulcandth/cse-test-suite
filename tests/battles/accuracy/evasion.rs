@@ -60,8 +60,7 @@ fn identify_drop(side: Side, marked: bool, stage: i8, hit: bool) -> Result<()> {
 
 both_sides!(
     accuracy_drop_on_an_identified_target,
-    identify_drop(true, -1, crate::GEN == 2),
-    ignore_gen3 = "Foresight applies the Core stage comparison on Gen3. See docs/regressions.md."
+    identify_drop(true, -1, crate::GEN == 2)
 );
 both_sides!(
     accuracy_drop_without_identification,
@@ -87,8 +86,7 @@ fn lowered(side: Side, mark: Move, evasion: i8, hit: bool) -> Result<()> {
 }
 both_sides!(
     evasion_drop_on_an_identified_target,
-    lowered(FORESIGHT, -1, crate::GEN == 2),
-    ignore_gen3 = "Foresight applies the Core stage comparison on Gen3. See docs/regressions.md."
+    lowered(FORESIGHT, -1, crate::GEN == 2)
 );
 both_sides!(
     evasion_drop_without_identification,

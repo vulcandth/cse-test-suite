@@ -93,105 +93,49 @@ fn substitute(side: Side, level: u8, breaks: bool) -> Result<()> {
     Ok(())
 }
 
-both_sides!(
-    level_1,
-    scattering(1, PAY_DAY),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(level_1, scattering(1, PAY_DAY));
 
 both_sides!(tackle_at_level_1, scattering(1, TACKLE));
 
-both_sides!(
-    level_30,
-    scattering(30, PAY_DAY),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(level_30, scattering(30, PAY_DAY));
 
 both_sides!(tackle_at_level_30, scattering(30, TACKLE));
 
-both_sides!(
-    level_51,
-    scattering(51, PAY_DAY),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(level_51, scattering(51, PAY_DAY));
 
 both_sides!(tackle_at_level_51, scattering(51, TACKLE));
 
-both_sides!(
-    level_52,
-    scattering(52, PAY_DAY),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(level_52, scattering(52, PAY_DAY));
 
 both_sides!(tackle_at_level_52, scattering(52, TACKLE));
 
-both_sides!(
-    level_63,
-    scattering(63, PAY_DAY),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(level_63, scattering(63, PAY_DAY));
 
 both_sides!(tackle_at_level_63, scattering(63, TACKLE));
 
-both_sides!(
-    level_64,
-    scattering(64, PAY_DAY),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(level_64, scattering(64, PAY_DAY));
 
 both_sides!(tackle_at_level_64, scattering(64, TACKLE));
 
-both_sides!(
-    level_100,
-    scattering(100, PAY_DAY),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(level_100, scattering(100, PAY_DAY));
 
 both_sides!(tackle_at_level_100, scattering(100, TACKLE));
 
-both_sides!(
-    two_hits_add_two_amounts,
-    consecutive(PAY_DAY, 30),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(two_hits_add_two_amounts, consecutive(PAY_DAY, 30));
 
-both_sides!(
-    tackle_keeps_the_first_amount,
-    consecutive(TACKLE, 30),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(tackle_keeps_the_first_amount, consecutive(TACKLE, 30));
 
-both_sides!(
-    before_the_second_byte,
-    consecutive(PAY_DAY, 63),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(before_the_second_byte, consecutive(PAY_DAY, 63));
 
-both_sides!(
-    a_carry_on_the_second_hit,
-    consecutive(PAY_DAY, 64),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(a_carry_on_the_second_hit, consecutive(PAY_DAY, 64));
 
-both_sides!(
-    both_sides_use_pay_day,
-    both(PAY_DAY),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(both_sides_use_pay_day, both(PAY_DAY));
 
-both_sides!(
-    only_one_side_uses_pay_day,
-    both(SPLASH),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(only_one_side_uses_pay_day, both(SPLASH));
 
 both_sides!(a_ghost_prevents_the_payment, immunity(GASTLY));
 
-both_sides!(
-    a_normal_hit_scatter_value,
-    immunity(EEVEE),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(a_normal_hit_scatter_value, immunity(EEVEE));
 
 both_sides!(a_hit_shows_the_coin_message, message(SPLASH, true));
 
@@ -199,20 +143,8 @@ both_sides!(protect_prevents_the_coin_message, message(PROTECT, false));
 
 both_sides!(a_miss_gives_no_coins, accuracy(255, false));
 
-both_sides!(
-    a_hit_with_reduced_accuracy,
-    accuracy(0, true),
-    ignore_gen3 = "Pay Day adds twice the level for either side. See docs/regressions.md."
-);
+both_sides!(a_hit_with_reduced_accuracy, accuracy(0, true));
 
-both_sides!(
-    a_surviving_substitute,
-    substitute(30, false),
-    ignore_gen3 = "Pay Day scatters coins against a substitute. See docs/regressions.md."
-);
+both_sides!(a_surviving_substitute, substitute(30, false));
 
-both_sides!(
-    a_broken_substitute,
-    substitute(100, true),
-    ignore_gen3 = "Pay Day scatters coins against a substitute. See docs/regressions.md."
-);
+both_sides!(a_broken_substitute, substitute(100, true));

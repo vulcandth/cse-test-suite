@@ -1,6 +1,8 @@
 use super::*;
 use item::{BERRY_JUICE, GOLD_BERRY};
 
+mod consumed;
+
 fn recycle(b: &mut Battle, side: Side) -> Result<Turn> {
     let t = play(b, side, RECYCLE, SPLASH)?;
     assert_eq!(
@@ -38,33 +40,27 @@ both_sides!(
 );
 both_sides!(
     a_used_berry_returns,
-    restore(BERRY, 10, 65),
-    ignore_gen3 = "Recycle does not restore the consumed item. See docs/regressions.md."
+    restore(BERRY, 10, 65)
 );
 both_sides!(
     used_berry_juice_returns,
-    restore(BERRY_JUICE, 20, 65),
-    ignore_gen3 = "Recycle does not restore the consumed item. See docs/regressions.md."
+    restore(BERRY_JUICE, 20, 65)
 );
 both_sides!(
     a_used_gold_berry_returns,
-    restore(GOLD_BERRY, 30, 65),
-    ignore_gen3 = "Recycle does not restore the consumed item. See docs/regressions.md."
+    restore(GOLD_BERRY, 30, 65)
 );
 both_sides!(
     a_returned_berry_can_be_eaten_again,
-    restore(BERRY, 10, 55),
-    ignore_gen3 = "Recycle does not restore the consumed item. See docs/regressions.md."
+    restore(BERRY, 10, 55)
 );
 both_sides!(
     returned_berry_juice_can_be_consumed_again,
-    restore(BERRY_JUICE, 20, 45),
-    ignore_gen3 = "Recycle does not restore the consumed item. See docs/regressions.md."
+    restore(BERRY_JUICE, 20, 45)
 );
 both_sides!(
     a_returned_gold_berry_can_be_eaten_again,
-    restore(GOLD_BERRY, 30, 35),
-    ignore_gen3 = "Recycle does not restore the consumed item. See docs/regressions.md."
+    restore(GOLD_BERRY, 30, 35)
 );
 
 fn position(side: Side, used: Item, held_item: Item) -> Result<()> {
@@ -95,13 +91,11 @@ fn position(side: Side, used: Item, held_item: Item) -> Result<()> {
 
 both_sides!(
     the_next_occupant_recovers_the_berry,
-    position(BERRY, NO_ITEM),
-    ignore_gen3 = "Recycle does not restore the consumed item. See docs/regressions.md."
+    position(BERRY, NO_ITEM)
 );
 both_sides!(
     the_next_occupant_recovers_the_gold_berry,
-    position(GOLD_BERRY, NO_ITEM),
-    ignore_gen3 = "Recycle does not restore the consumed item. See docs/regressions.md."
+    position(GOLD_BERRY, NO_ITEM)
 );
 both_sides!(
     the_next_occupant_needs_an_empty_slot,

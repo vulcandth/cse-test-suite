@@ -39,8 +39,7 @@ fn recovery(side: Side, movement: Move, item: Item, start: u16, restored: u16) -
 
 both_sides!(
     stops_the_berry_before_recovery,
-    recovery(KNOCK_OFF, BERRY, 66, 0),
-    ignore_gen3 = "Knock Off does not suppress the held item. See docs/regressions.md."
+    recovery(KNOCK_OFF, BERRY, 66, 0)
 );
 both_sides!(
     a_regular_hit_allows_berry_recovery,
@@ -48,8 +47,7 @@ both_sides!(
 );
 both_sides!(
     stops_leftovers_on_the_hit_turn,
-    recovery(KNOCK_OFF, LEFTOVERS, 110, 0),
-    ignore_gen3 = "Knock Off does not suppress the held item. See docs/regressions.md."
+    recovery(KNOCK_OFF, LEFTOVERS, 110, 0)
 );
 both_sides!(
     a_regular_hit_allows_leftovers,
@@ -100,13 +98,11 @@ both_sides!(
 );
 both_sides!(
     a_direct_hit_at_level_30,
-    cover(30, SPLASH),
-    ignore_gen3 = "Knock Off does not suppress the held item. See docs/regressions.md."
+    cover(30, SPLASH)
 );
 both_sides!(
     a_direct_hit_at_level_100,
-    cover(100, SPLASH),
-    ignore_gen3 = "Knock Off does not suppress the held item. See docs/regressions.md."
+    cover(100, SPLASH)
 );
 
 fn switch_back(side: Side, movement: Move, bench: bool) -> Result<()> {
@@ -137,13 +133,11 @@ fn switch_back(side: Side, movement: Move, bench: bool) -> Result<()> {
 
 both_sides!(
     suppression_survives_a_switch,
-    switch_back(KNOCK_OFF, true),
-    ignore_gen3 = "Knock Off does not suppress the held item. See docs/regressions.md."
+    switch_back(KNOCK_OFF, true)
 );
 both_sides!(
     suppression_survives_an_idle_turn,
-    switch_back(KNOCK_OFF, false),
-    ignore_gen3 = "Knock Off does not suppress the held item. See docs/regressions.md."
+    switch_back(KNOCK_OFF, false)
 );
 both_sides!(
     a_regular_hit_allows_recovery_on_return,
@@ -170,12 +164,9 @@ fn steal_after(movement: Move, theft: Move, item: Item) -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "Knock Off does not suppress the held item. See docs/regressions.md.",
-    #[test]
-    fn suppression_blocks_thief() -> Result<()> {
-        steal_after(KNOCK_OFF,THIEF,METAL_COAT)
-    }
+#[test]
+fn suppression_blocks_thief() -> Result<()> {
+    steal_after(KNOCK_OFF,THIEF,METAL_COAT)
 }
 
 #[test]
@@ -188,12 +179,9 @@ fn mail_is_still_safe_from_thief() -> Result<()> {
     steal_after(KNOCK_OFF, THIEF, FLOWER_MAIL)
 }
 
-gen3_regression! {
-    "Knock Off does not suppress the held item. See docs/regressions.md.",
-    #[test]
-    fn suppression_blocks_covet() -> Result<()> {
-        steal_after(KNOCK_OFF,COVET,METAL_COAT)
-    }
+#[test]
+fn suppression_blocks_covet() -> Result<()> {
+    steal_after(KNOCK_OFF,COVET,METAL_COAT)
 }
 
 #[test]
@@ -205,3 +193,29 @@ fn a_regular_hit_allows_covet() -> Result<()> {
 fn mail_is_still_safe_from_covet() -> Result<()> {
     steal_after(KNOCK_OFF, COVET, FLOWER_MAIL)
 }
+
+// The suppression bit belongs to a party slot. Use identical species and
+// items so neither value can identify the holder after a switch.
+fn slots(side: Side, first_hit: Move) -> Result<()> {
+    let holder = side.other();
+    let team = vec![mon(EEVEE, [SPLASH]).hp(65).item(LEFTOVERS); 6];
+    let mut b = battle(side, mon(MEW, [SPLASH, POUND, KNOCK_OFF]), team)?;
+    attack(&mut b, side, first_hit)?;
+    play(&mut b, side, SPLASH, switch(6))?;
+    attack(&mut b, side, KNOCK_OFF)?;
+
+    for (slot, suppressed) in [(5, false), (1, first_hit == KNOCK_OFF), (6, true)] {
+        let t = play(&mut b, side, SPLASH, switch(slot))?;
+        let user = t.after.active(holder);
+        assert_eq!(user.slot, slot);
+        assert_eq!(user.item, if suppressed { NO_ITEM } else { LEFTOVERS });
+        assert_eq!(b.party(holder, slot)?.item, LEFTOVERS);
+        let t = play(&mut b, side, SPLASH, SPLASH)?;
+        let before = t.before.active(holder).hp;
+        assert_eq!(t.after.active(holder).hp, before + if suppressed { 0 } else { 8 });
+    }
+    Ok(())
+}
+
+both_sides!(knocking_off_the_sixth_slot_leaves_the_lead_alone, slots(POUND));
+both_sides!(the_first_and_sixth_slots_stay_suppressed, slots(KNOCK_OFF));

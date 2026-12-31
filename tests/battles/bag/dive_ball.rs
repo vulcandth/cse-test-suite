@@ -67,7 +67,6 @@ fn surf_magikarp() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 misses the alternate surfing state. See docs/regressions.md."]
 fn pikachu_eevee() -> Result<()> {
     let setup = Battle::builder(mon(MEW, [SPLASH]), mon(EEVEE, [SPLASH]))
         .wild()
@@ -76,7 +75,6 @@ fn pikachu_eevee() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 misses the alternate surfing state. See docs/regressions.md."]
 fn pikachu_squirtle() -> Result<()> {
     let setup = Battle::builder(mon(MEW, [SPLASH]), mon(SQUIRTLE, [SPLASH]))
         .wild()
@@ -85,7 +83,6 @@ fn pikachu_squirtle() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 misses the alternate surfing state. See docs/regressions.md."]
 fn pikachu_gyarados() -> Result<()> {
     let setup = Battle::builder(mon(MEW, [SPLASH]), mon(GYARADOS, [SPLASH]))
         .wild()
@@ -94,7 +91,6 @@ fn pikachu_gyarados() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 misses the alternate surfing state. See docs/regressions.md."]
 fn pikachu_magikarp() -> Result<()> {
     let setup = Battle::builder(mon(MEW, [SPLASH]), mon(MAGIKARP, [SPLASH]))
         .wild()
@@ -209,7 +205,6 @@ fn lapras_surf_tentacool() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 misses the alternate surfing state. See docs/regressions.md."]
 fn pikachu_surf_tentacool() -> Result<()> {
     tentacool(PIKACHU)
 }

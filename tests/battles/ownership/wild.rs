@@ -23,13 +23,11 @@ fn attempt(side: Side, movement: Move, own: Item, target: Item, wild: bool) -> R
 
 both_sides!(
     thief_empty_wild_slot,
-    attempt(THIEF, NO_ITEM, METAL_COAT, true),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    attempt(THIEF, NO_ITEM, METAL_COAT, true)
 );
 both_sides!(
     thief_empty_trainer_slot,
-    attempt(THIEF, NO_ITEM, METAL_COAT, false),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    attempt(THIEF, NO_ITEM, METAL_COAT, false)
 );
 both_sides!(
     thief_occupied_wild_slot,
@@ -43,25 +41,17 @@ both_sides!(
     thief_no_extra_berry_in_bag,
     attempt(THIEF, EVERSTONE, BERRY, true)
 );
-both_sides!(
-    thief_wild_berry,
-    attempt(THIEF, NO_ITEM, BERRY, true),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
-);
+both_sides!(thief_wild_berry, attempt(THIEF, NO_ITEM, BERRY, true));
 both_sides!(thief_wild_mail, attempt(THIEF, NO_ITEM, FLOWER_MAIL, true));
 
 gen3_only! {
     both_sides!(
         covet_empty_wild_slot,
-        attempt(COVET, NO_ITEM, METAL_COAT, true),
-        ignore_gen3_opponent =
-            "Gen3 opponents can take the player’s item. See docs/regressions.md."
+        attempt(COVET, NO_ITEM, METAL_COAT, true)
     );
     both_sides!(
         covet_empty_trainer_slot,
-        attempt(COVET, NO_ITEM, METAL_COAT, false),
-        ignore_gen3_opponent =
-            "Gen3 opponents can take the player’s item. See docs/regressions.md."
+        attempt(COVET, NO_ITEM, METAL_COAT, false)
     );
     both_sides!(
         covet_occupied_wild_slot,
@@ -77,9 +67,7 @@ gen3_only! {
     );
     both_sides!(
         covet_wild_berry,
-        attempt(COVET, NO_ITEM, BERRY, true),
-        ignore_gen3_opponent =
-            "Gen3 opponents can take the player’s item. See docs/regressions.md."
+        attempt(COVET, NO_ITEM, BERRY, true)
     );
     both_sides!(covet_wild_mail, attempt(COVET, NO_ITEM, FLOWER_MAIL, true));
 }

@@ -82,8 +82,7 @@ fn damage(side: Side, barrier: Move) -> Result<()> {
 }
 both_sides!(
     reflect_against_hit,
-    attack(REFLECT, SNORLAX, SPLASH, false),
-    ignore_both = "Gen3 Brick Break leaves the target screens intact. See docs/regressions.md."
+    attack(REFLECT, SNORLAX, SPLASH, false)
 );
 both_sides!(reflect_against_miss, attack(REFLECT, SNORLAX, SPLASH, true));
 both_sides!(
@@ -92,23 +91,19 @@ both_sides!(
 );
 both_sides!(
     reflect_against_immune_ghost,
-    attack(REFLECT, GENGAR, SPLASH, false),
-    ignore_both = "Gen3 Brick Break leaves the target screens intact. See docs/regressions.md."
+    attack(REFLECT, GENGAR, SPLASH, false)
 );
 both_sides!(
     reflect_against_substitute,
-    attack(REFLECT, SNORLAX, SUBSTITUTE, false),
-    ignore_both = "Gen3 Brick Break leaves the target screens intact. See docs/regressions.md."
+    attack(REFLECT, SNORLAX, SUBSTITUTE, false)
 );
 both_sides!(
     damage_with_reflect,
-    damage(REFLECT),
-    ignore_both = "Gen3 Brick Break leaves the target screens intact. See docs/regressions.md."
+    damage(REFLECT)
 );
 both_sides!(
     light_screen_against_hit,
-    attack(LIGHT_SCREEN, SNORLAX, SPLASH, false),
-    ignore_both = "Gen3 Brick Break leaves the target screens intact. See docs/regressions.md."
+    attack(LIGHT_SCREEN, SNORLAX, SPLASH, false)
 );
 both_sides!(
     light_screen_against_miss,
@@ -120,13 +115,11 @@ both_sides!(
 );
 both_sides!(
     light_screen_against_immune_ghost,
-    attack(LIGHT_SCREEN, GENGAR, SPLASH, false),
-    ignore_both = "Gen3 Brick Break leaves the target screens intact. See docs/regressions.md."
+    attack(LIGHT_SCREEN, GENGAR, SPLASH, false)
 );
 both_sides!(
     light_screen_against_substitute,
-    attack(LIGHT_SCREEN, SNORLAX, SUBSTITUTE, false),
-    ignore_both = "Gen3 Brick Break leaves the target screens intact. See docs/regressions.md."
+    attack(LIGHT_SCREEN, SNORLAX, SUBSTITUTE, false)
 );
 both_sides!(damage_with_light_screen, damage(LIGHT_SCREEN));
 both_sides!(
@@ -156,8 +149,7 @@ both_sides!(
 );
 both_sides!(
     brick_break_against_both_target_screens,
-    both(BRICK_BREAK, false),
-    ignore_both = "Gen3 Brick Break leaves the target screens intact. See docs/regressions.md."
+    both(BRICK_BREAK, false)
 );
 both_sides!(tackle_against_both_attacker_screens, both(TACKLE, true));
 both_sides!(tackle_against_both_target_screens, both(TACKLE, false));

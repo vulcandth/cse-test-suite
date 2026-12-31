@@ -22,16 +22,8 @@ fn order(side: Side, roll: u8, first: bool) -> Result<()> {
 }
 both_sides!(a_low_roll_moves_first, order(0, true));
 both_sides!(moves_first_on_roll_50, order(50, true));
-both_sides!(
-    roll_52_moves_first_only_on_core,
-    order(52, crate::GEN == 2),
-    ignore_gen3 = "Quick Claw still activates on 60 of 256 rolls. See docs/regressions.md."
-);
-both_sides!(
-    roll_59_moves_first_only_on_core,
-    order(59, crate::GEN == 2),
-    ignore_gen3 = "Quick Claw still activates on 60 of 256 rolls. See docs/regressions.md."
-);
+both_sides!(roll_52_moves_first_only_on_core, order(52, crate::GEN == 2));
+both_sides!(roll_59_moves_first_only_on_core, order(59, crate::GEN == 2));
 both_sides!(moves_second_on_roll_60, order(60, false));
 
 fn priority(side: Side) -> Result<()> {

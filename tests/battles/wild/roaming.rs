@@ -42,33 +42,27 @@ fn flee(status: Status, result: Outcome) -> Result<()> {
 fn an_unrestrained_roamer_flees() -> Result<()> {
     flee(Status::Healthy, Outcome::Fled)
 }
-gen3_regression! {
-    "Sleep and freeze still prevent flight. See docs/regressions.md.",
-    #[test]
-    fn sleep_blocks_escape_only_on_core() -> Result<()> {
-        flee(
-            Status::Sleep(3),
-            if crate::GEN == 2 {
-                Outcome::InProgress
-            } else {
-                Outcome::Fled
-            },
-        )
-    }
+#[test]
+fn sleep_blocks_escape_only_on_core() -> Result<()> {
+    flee(
+        Status::Sleep(3),
+        if crate::GEN == 2 {
+            Outcome::InProgress
+        } else {
+            Outcome::Fled
+        },
+    )
 }
-gen3_regression! {
-    "Sleep and freeze still prevent flight. See docs/regressions.md.",
-    #[test]
-    fn freeze_blocks_escape_only_on_core() -> Result<()> {
-        flee(
-            Status::Freeze,
-            if crate::GEN == 2 {
-                Outcome::InProgress
-            } else {
-                Outcome::Fled
-            },
-        )
-    }
+#[test]
+fn freeze_blocks_escape_only_on_core() -> Result<()> {
+    flee(
+        Status::Freeze,
+        if crate::GEN == 2 {
+            Outcome::InProgress
+        } else {
+            Outcome::Fled
+        },
+    )
 }
 #[test]
 fn poison_does_not_block_escape() -> Result<()> {

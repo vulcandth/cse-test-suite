@@ -80,18 +80,15 @@ core_only! {
 gen3_only! {
     both_sides!(
         paralysis_skips_attraction,
-        attraction(128, 0, 0),
-        ignore_gen3 = "Gen3 checks attraction before paralysis. See docs/regressions.md."
+        attraction(128, 0, 0)
     );
     both_sides!(
         attraction_after_a_successful_paralysis_check,
-        attraction(128, 64, 0),
-        ignore_gen3 = "Gen3 checks attraction before paralysis. See docs/regressions.md."
+        attraction(128, 64, 0)
     );
     both_sides!(
         both_paralysis_and_attraction_permit_a_move,
-        attraction(0, 64, 2),
-        ignore_gen3 = "Gen3 checks attraction before paralysis. See docs/regressions.md."
+        attraction(0, 64, 2)
     );
 }
 
@@ -271,8 +268,7 @@ both_sides!(
 
 both_sides!(
     headbutt_on_0_with_the_wake_turn,
-    flinch(HEADBUTT, 0, Sleep(1), Healthy, crate::GEN == 3),
-    ignore_gen3 = "Gen3 rejects move flinches on sleeping targets. See docs/regressions.md."
+    flinch(HEADBUTT, 0, Sleep(1), Healthy, crate::GEN == 3)
 );
 
 both_sides!(
@@ -338,8 +334,7 @@ fn sleeping(side: Side, selected: Move, attack: Move, roll: u8, flinched: bool) 
 
 both_sides!(
     headbutt_against_snore_on_0,
-    sleeping(SNORE, HEADBUTT, 0, crate::GEN == 3),
-    ignore_gen3 = "Gen3 rejects move flinches on sleeping targets. See docs/regressions.md."
+    sleeping(SNORE, HEADBUTT, 0, crate::GEN == 3)
 );
 
 both_sides!(
@@ -359,8 +354,7 @@ both_sides!(
 
 both_sides!(
     headbutt_against_sleep_talk_on_0,
-    sleeping(SLEEP_TALK, HEADBUTT, 0, crate::GEN == 3),
-    ignore_gen3 = "Gen3 rejects move flinches on sleeping targets. See docs/regressions.md."
+    sleeping(SLEEP_TALK, HEADBUTT, 0, crate::GEN == 3)
 );
 
 both_sides!(

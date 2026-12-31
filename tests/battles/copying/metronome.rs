@@ -102,38 +102,22 @@ both_sides!(
     draw(MIRROR_MOVE, false)
 );
 both_sides!(accepts_snore_on_the_first_try, draw(SNORE, false));
-both_sides!(
-    swords_dance_is_known_in_slot_1,
-    known(0, SWORDS_DANCE),
-    ignore_gen3 = "Metronome skips a move the user knows. See docs/regressions.md."
-);
+both_sides!(swords_dance_is_known_in_slot_1, known(0, SWORDS_DANCE));
 both_sides!(
     swords_dance_is_absent_with_tackle_in_slot_1,
     known(0, TACKLE)
 );
-both_sides!(
-    swords_dance_is_known_in_slot_2,
-    known(1, SWORDS_DANCE),
-    ignore_gen3 = "Metronome skips a move the user knows. See docs/regressions.md."
-);
+both_sides!(swords_dance_is_known_in_slot_2, known(1, SWORDS_DANCE));
 both_sides!(
     swords_dance_is_absent_with_tackle_in_slot_2,
     known(1, TACKLE)
 );
-both_sides!(
-    swords_dance_is_known_in_slot_3,
-    known(2, SWORDS_DANCE),
-    ignore_gen3 = "Metronome skips a move the user knows. See docs/regressions.md."
-);
+both_sides!(swords_dance_is_known_in_slot_3, known(2, SWORDS_DANCE));
 both_sides!(
     swords_dance_is_absent_with_tackle_in_slot_3,
     known(2, TACKLE)
 );
-both_sides!(
-    swords_dance_is_known_in_slot_4,
-    known(3, SWORDS_DANCE),
-    ignore_gen3 = "Metronome skips a move the user knows. See docs/regressions.md."
-);
+both_sides!(swords_dance_is_known_in_slot_4, known(3, SWORDS_DANCE));
 both_sides!(
     swords_dance_is_absent_with_tackle_in_slot_4,
     known(3, TACKLE)
@@ -145,8 +129,7 @@ both_sides!(called_tackle_has_no_recoil, hit(TACKLE, 0));
 both_sides!(called_take_down_costs_recoil, hit(TAKE_DOWN, 4));
 both_sides!(
     called_double_edge_costs_recoil,
-    hit(DOUBLE_EDGE, if crate::GEN == 2 { 4 } else { 3 }),
-    ignore_gen3 = "Double-Edge still costs one quarter of damage. See docs/regressions.md."
+    hit(DOUBLE_EDGE, if crate::GEN == 2 { 4 } else { 3 })
 );
 both_sides!(can_call_the_first_move, hit(POUND, 0));
 both_sides!(can_call_substitute, draw(SUBSTITUTE, false));
@@ -162,23 +145,19 @@ gen3_only! {
     both_sides!(rejects_no_move_and_tries_again, draw(NO_MOVE, true));
     both_sides!(
         rejects_focus_punch_and_tries_again,
-        draw(FOCUS_PUNCH, true),
-        ignore_gen3 = "Metronome accepts a forbidden move. See docs/regressions.md."
+        draw(FOCUS_PUNCH, true)
     );
     both_sides!(
         rejects_trick_and_tries_again,
-        draw(TRICK, true),
-        ignore_gen3 = "Metronome accepts a forbidden move. See docs/regressions.md."
+        draw(TRICK, true)
     );
     both_sides!(
         rejects_covet_and_tries_again,
-        draw(COVET, true),
-        ignore_gen3 = "Metronome accepts a forbidden move. See docs/regressions.md."
+        draw(COVET, true)
     );
     both_sides!(
         rejects_snatch_and_tries_again,
-        draw(SNATCH, true),
-        ignore_gen3 = "Metronome accepts a forbidden move. See docs/regressions.md."
+        draw(SNATCH, true)
     );
     both_sides!(accepts_assist_on_the_first_try, draw(ASSIST, false));
     both_sides!(

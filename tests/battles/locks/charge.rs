@@ -14,6 +14,7 @@ fn charge(side: Side, movement: Move, pp: u8, first: Move, last: Move) -> Result
     assert!(user.charging());
     assert_eq!(user.airborne(), matches!(movement, FLY | BOUNCE));
     assert_eq!(user.underground(), movement == DIG);
+    assert_eq!(user.diving(), movement == DIVE);
     assert_eq!(user.stage(Defense), i8::from(movement == SKULL_BASH));
     check_lock(&b, side)?;
     assert_eq!(user.pp(movement), pp - 1);
@@ -23,7 +24,7 @@ fn charge(side: Side, movement: Move, pp: u8, first: Move, last: Move) -> Result
         assert_eq!(t.hits[0].movement, movement);
     }
     let user = t.after.active(side);
-    assert!(!user.airborne() && !user.underground());
+    assert!(!user.airborne() && !user.underground() && !user.diving());
     assert_eq!(user.pp(movement), pp - 1);
     assert_eq!(b.party(side, 1)?.pp(movement), pp - 1);
     free(&b, side)
@@ -31,13 +32,16 @@ fn charge(side: Side, movement: Move, pp: u8, first: Move, last: Move) -> Result
 
 fn interrupt(side: Side, movement: Move, roll: u8, hits: usize) -> Result<()> {
     let mut b = prepare(side, movement, Status::Paralysis, 3)?;
-    play(b.rolls([64]), side, movement, SPLASH)?;
+    let t = play(b.rolls([64]), side, movement, SPLASH)?;
+    let user = t.after.active(side);
+    assert_eq!(user.diving(), movement == DIVE);
+    assert_eq!(user.airborne(), matches!(movement, FLY | BOUNCE));
     check_lock(&b, side)?;
     let t = play(b.rolls([roll]), side, Continue, SPLASH)?;
     let user = t.after.active(side);
     assert_eq!(t.hits_by(side).count(), hits);
     assert_eq!(user.pp(movement), 2);
-    assert!(!user.airborne() && !user.underground());
+    assert!(!user.airborne() && !user.underground() && !user.diving());
     free(&b, side)
 }
 
@@ -182,10 +186,15 @@ gen3_only! {
     both_sides!(dive_permitted_by_paralysis, interrupt(DIVE, 64, 1));
     both_sides!(
         bounce_pays_one_pp_on_charge,
-        charge(BOUNCE, 3, SPLASH, SPLASH),
-        ignore_both = "Bounce attacks on the charging turn. See docs/regressions.md."
+        charge(BOUNCE, 3, SPLASH, SPLASH)
     );
+    both_sides!(bounce_attacks_on_the_last_pp, charge(BOUNCE, 1, SPLASH, SPLASH));
+    both_sides!(bounce_ignores_protect_during_charge, charge(BOUNCE, 3, PROTECT, SPLASH));
+    both_sides!(bounce_stops_at_protect_during_release, charge(BOUNCE, 3, SPLASH, PROTECT));
+    both_sides!(bounce_interrupted_by_paralysis, interrupt(BOUNCE, 0, 0));
+    both_sides!(bounce_permitted_by_paralysis, interrupt(BOUNCE, 64, 1));
 }
+
 fn sun(side: Side, setup: Move, attack: Move, instant: bool) -> Result<()> {
     let user = mon(MEW, [attack, SPLASH]).pp(attack, 2);
     let mut b = battle(

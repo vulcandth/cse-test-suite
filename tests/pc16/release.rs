@@ -28,18 +28,16 @@ fn release(movement: Attack, hm: bool, location: u16, slot: usize) -> Result<()>
 }
 
 macro_rules! movement {
-    ($name:ident, $attack:ident, $hm:expr $(, $attr:meta)?) => {
+    ($name:ident, $attack:ident, $hm:expr) => {
         mod $name {
             use super::*;
 
             #[test]
-            $(#[$attr])?
             fn party() -> Result<()> {
                 release(moves::$attack, $hm, 2, 0)
             }
 
             #[test]
-            $(#[$attr])?
             fn boxed() -> Result<()> {
                 release(moves::$attack, $hm, BOX, 3)
             }
@@ -61,8 +59,8 @@ core_only! {
     movement!(rock_smash, ROCK_SMASH, false);
 }
 gen3_only! {
-    movement!(rock_smash, ROCK_SMASH, true, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
-    movement!(dive, DIVE, true, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
+    movement!(rock_smash, ROCK_SMASH, true);
+    movement!(dive, DIVE, true);
 }
 
 #[test]

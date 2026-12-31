@@ -32,7 +32,6 @@ macro_rules! boost {
             use super::*;
 
             #[test]
-            #[ignore = "The selected wild level never changes. See docs/regressions.md."]
             fn increase_the_selected_level() -> Result<()> {
                 level($species, $second, 0, false, Some(3))
             }
@@ -43,7 +42,6 @@ macro_rules! boost {
             }
 
             #[test]
-            #[ignore = "The selected wild level never changes. See docs/regressions.md."]
             fn gain_two_levels_at_sixteen() -> Result<()> {
                 eighth($species, $second, 0, 18)
             }
@@ -54,7 +52,6 @@ macro_rules! boost {
             }
 
             #[test]
-            #[ignore = "The selected wild level never changes. See docs/regressions.md."]
             fn the_increase_reaches_the_repel_level() -> Result<()> {
                 level($species, $second, 0, true, Some(3))
             }

@@ -323,9 +323,7 @@ both_sides!(can_transform_on_the_second_turn, second_copy(DEFENSE_CURL));
 gen3_only! {
     both_sides!(
         cannot_copy_a_diving_target,
-        target_action(DIVE, false),
-        ignore_gen3 =
-            "Transform can copy a target on the first turn of Dive. See docs/regressions.md."
+        target_action(DIVE, false)
     );
 }
 

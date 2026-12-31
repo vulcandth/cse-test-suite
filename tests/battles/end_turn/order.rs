@@ -65,8 +65,7 @@ both_sides!(
         Healthy,
         if crate::GEN == 2 { 0 } else { 8 },
         16
-    ),
-    ignore_gen3 = "Gen3 resolves Leech Seed and Curse before Leftovers. See docs/regressions.md."
+    )
 );
 both_sides!(
     leftovers_after_a_missed_seed,
@@ -74,8 +73,7 @@ both_sides!(
 );
 both_sides!(
     poison_and_leech_seed,
-    seed(0, NO_ITEM, Poison, 0, if crate::GEN == 2 { 0 } else { 16 }),
-    ignore_gen3 = "Gen3 resolves poison before Leech Seed. See docs/regressions.md."
+    seed(0, NO_ITEM, Poison, 0, if crate::GEN == 2 { 0 } else { 16 })
 );
 both_sides!(poison_after_a_missed_seed, seed(255, NO_ITEM, Poison, 0, 0));
 both_sides!(
@@ -111,8 +109,7 @@ both_sides!(
         LEFTOVERS,
         if crate::GEN == 2 { 0 } else { 8 },
         true
-    ),
-    ignore_gen3 = "Gen3 resolves Leech Seed and Curse before Leftovers. See docs/regressions.md."
+    )
 );
 both_sides!(
     curse_without_leftovers,
@@ -173,9 +170,7 @@ both_sides!(
         NO_ITEM,
         175,
         if crate::GEN == 2 { 133 } else { 145 }
-    ),
-    ignore_gen3 =
-        "Gen3 resolves Future Sight before weather or Leftovers. See docs/regressions.md."
+    )
 );
 both_sides!(
     future_sight_and_leftovers,
@@ -184,9 +179,7 @@ both_sides!(
         LEFTOVERS,
         100,
         if crate::GEN == 2 { 120 } else { 130 }
-    ),
-    ignore_gen3 =
-        "Gen3 resolves Future Sight before weather or Leftovers. See docs/regressions.md."
+    )
 );
 both_sides!(
     future_sight_without_leftovers,
@@ -195,9 +188,7 @@ both_sides!(
 gen3_only! {
     both_sides!(
         future_sight_and_hail,
-        delayed(HAIL, NO_ITEM, 175, 145),
-        ignore_gen3 =
-            "Gen3 resolves Future Sight before weather or Leftovers. See docs/regressions.md."
+        delayed(HAIL, NO_ITEM, 175, 145)
     );
 }
 
@@ -239,16 +230,8 @@ fn weather_status(side: Side, setup: Move, status: Status) -> Result<()> {
     );
     Ok(())
 }
-both_sides!(
-    burn_and_sand_at_one_hp,
-    weather_status(SANDSTORM, Burn),
-    ignore_gen3 = "Gen3 applies status before storm damage. See docs/regressions.md."
-);
-both_sides!(
-    poison_and_sand_at_one_hp,
-    weather_status(SANDSTORM, Poison),
-    ignore_gen3 = "Gen3 applies status before storm damage. See docs/regressions.md."
-);
+both_sides!(burn_and_sand_at_one_hp, weather_status(SANDSTORM, Burn));
+both_sides!(poison_and_sand_at_one_hp, weather_status(SANDSTORM, Poison));
 both_sides!(
     burn_in_clear_weather_at_one_hp,
     weather_status(SPLASH, Burn)
@@ -260,12 +243,10 @@ both_sides!(
 gen3_only! {
     both_sides!(
         burn_and_hail_at_one_hp,
-        weather_status(HAIL, Burn),
-        ignore_gen3 = "Gen3 applies status before storm damage. See docs/regressions.md."
+        weather_status(HAIL, Burn)
     );
     both_sides!(
         poison_and_hail_at_one_hp,
-        weather_status(HAIL, Poison),
-        ignore_gen3 = "Gen3 applies status before storm damage. See docs/regressions.md."
+        weather_status(HAIL, Poison)
     );
 }

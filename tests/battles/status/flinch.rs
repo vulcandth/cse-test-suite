@@ -74,12 +74,10 @@ both_sides!(ordinary_attack_allows_action, hit(TACKLE, 0, false));
 gen3_only! {
     both_sides!(
         fake_out_flinches_on_entry,
-        hit(FAKE_OUT, 0, true),
-        ignore_both = "Fake Out uses a plain damaging effect. See docs/regressions.md."
+        hit(FAKE_OUT, 0, true)
     );
     both_sides!(
         fake_out_flinches_on_a_high_roll,
-        hit(FAKE_OUT, 255, true),
-        ignore_both = "Fake Out uses a plain damaging effect. See docs/regressions.md."
+        hit(FAKE_OUT, 255, true)
     );
 }

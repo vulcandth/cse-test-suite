@@ -150,9 +150,7 @@ both_sides!(
 );
 both_sides!(
     reflect_critical_with_raised_offense,
-    critical(REFLECT, TACKLE, 2),
-    ignore_gen3 =
-        "Gen3 still applies the screen to a boosted critical hit. See docs/regressions.md."
+    critical(REFLECT, TACKLE, 2)
 );
 both_sides!(
     light_screen_leaves_full_damage_from_tackle,
@@ -208,7 +206,5 @@ both_sides!(
 );
 both_sides!(
     light_screen_critical_with_raised_offense,
-    critical(LIGHT_SCREEN, WATER_GUN, 2),
-    ignore_gen3 =
-        "Gen3 still applies the screen to a boosted critical hit. See docs/regressions.md."
+    critical(LIGHT_SCREEN, WATER_GUN, 2)
 );

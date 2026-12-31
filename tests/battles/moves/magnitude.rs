@@ -25,47 +25,19 @@ fn power(side: Side, roll: u8, expected: u16) -> Result<()> {
     Ok(())
 }
 
-both_sides!(
-    magnitude_4_has_power_10,
-    power(5, 6),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
+both_sides!(magnitude_4_has_power_10, power(5, 6));
 
-both_sides!(
-    magnitude_5_has_power_30,
-    power(25, 15),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
+both_sides!(magnitude_5_has_power_30, power(25, 15));
 
-both_sides!(
-    magnitude_6_has_power_50,
-    power(64, 24),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
+both_sides!(magnitude_6_has_power_50, power(64, 24));
 
-both_sides!(
-    magnitude_7_has_power_70,
-    power(128, 32),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
+both_sides!(magnitude_7_has_power_70, power(128, 32));
 
-both_sides!(
-    magnitude_8_has_power_90,
-    power(192, 41),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
+both_sides!(magnitude_8_has_power_90, power(192, 41));
 
-both_sides!(
-    magnitude_9_has_power_110,
-    power(230, 50),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
+both_sides!(magnitude_9_has_power_110, power(230, 50));
 
-both_sides!(
-    magnitude_10_has_power_150,
-    power(251, 68),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
+both_sides!(magnitude_10_has_power_150, power(251, 68));
 
 fn control(side: Side) -> Result<()> {
     let mut b = battle(side, mon(MEW, [EARTHQUAKE]), mon(MEW, [SPLASH]))?;

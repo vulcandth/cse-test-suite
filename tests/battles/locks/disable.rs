@@ -32,13 +32,11 @@ fn same_turn(side: Side, selected: Move, reply: Move, hits: u8) -> Result<()> {
 
 both_sides!(
     faster_disable_prevents_the_hit_and_pp_use,
-    same_turn(DRAGON_RAGE, DISABLE, 0),
-    ignore_gen3 = "The remaining Disable count depends on move order. See docs/regressions.md."
+    same_turn(DRAGON_RAGE, DISABLE, 0)
 );
 both_sides!(
     a_different_move_can_hit_on_the_turn_of_disable,
-    same_turn(WATER_GUN, DISABLE, 1),
-    ignore_gen3 = "The remaining Disable count depends on move order. See docs/regressions.md."
+    same_turn(WATER_GUN, DISABLE, 1)
 );
 both_sides!(
     a_repeat_without_disable_spends_pp,
@@ -171,18 +169,6 @@ both_sides!(disable_duration_roll_1, duration(1));
 both_sides!(disable_duration_roll_2, duration(2));
 both_sides!(disable_duration_roll_3, duration(3));
 both_sides!(disable_duration_roll_4, duration(4));
-both_sides!(
-    disable_duration_roll_5,
-    duration(5),
-    ignore_gen3 = "Disable still uses the Crystal duration range. See docs/regressions.md."
-);
-both_sides!(
-    disable_duration_roll_6,
-    duration(6),
-    ignore_gen3 = "Disable still uses the Crystal duration range. See docs/regressions.md."
-);
-both_sides!(
-    disable_duration_roll_7,
-    duration(7),
-    ignore_gen3 = "Disable still uses the Crystal duration range. See docs/regressions.md."
-);
+both_sides!(disable_duration_roll_5, duration(5));
+both_sides!(disable_duration_roll_6, duration(6));
+both_sides!(disable_duration_roll_7, duration(7));

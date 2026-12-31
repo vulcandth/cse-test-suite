@@ -108,13 +108,11 @@ fn remainder_4_at_6() -> Result<()> {
 }
 
 #[test]
-#[ignore = "A personality remainder of 4 gives Cascoon. See docs/regressions.md."]
 fn remainder_4_at_7() -> Result<()> {
     cocoon(nature::NAUGHTY, 0, 7, item::NO_ITEM, 4, SILCOON)
 }
 
 #[test]
-#[ignore = "A personality remainder of 4 gives Cascoon. See docs/regressions.md."]
 fn remainder_4_at_8() -> Result<()> {
     cocoon(nature::NAUGHTY, 0, 8, item::NO_ITEM, 4, SILCOON)
 }

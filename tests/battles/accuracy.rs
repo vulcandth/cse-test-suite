@@ -33,5 +33,9 @@ mod evasion;
 mod guaranteed;
 mod hidden;
 mod modifiers;
+gen3_only! {
+    mod sweep;
+    mod underwater;
+}
 mod rolls;
 mod weather;

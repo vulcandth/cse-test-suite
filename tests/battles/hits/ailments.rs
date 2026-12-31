@@ -50,8 +50,7 @@ both_sides!(
         } else {
             Status::Healthy
         }
-    ),
-    ignore_gen3 = "Twineedle still poisons Steel types. See docs/regressions.md."
+    )
 );
 both_sides!(
     twineedle_cannot_poison_through_a_substitute,
@@ -69,9 +68,7 @@ both_sides!(
         } else {
             Status::Poison
         }
-    ),
-    ignore_gen3 =
-        "An initial substitute blocks poisoning on the second strike. See docs/regressions.md."
+    )
 );
 both_sides!(
     twineedle_without_a_substitute,

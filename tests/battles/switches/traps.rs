@@ -58,7 +58,7 @@ both_sides!(
     escape(MUD_SLAP, false)
 );
 gen3_only! {
-    both_sides!(sand_tomb_prevents_a_normal_switch,escape(SAND_TOMB,true), ignore_both = "Sand Tomb deals damage without trapping. See docs/regressions.md.");
+    both_sides!(sand_tomb_prevents_a_normal_switch,escape(SAND_TOMB,true));
 }
 
 both_sides!(mean_look_prevents_a_normal_switch, escape(MEAN_LOOK, true));

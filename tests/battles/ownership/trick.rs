@@ -30,18 +30,15 @@ fn exchange(side: Side, own: Item, other: Item, possible: bool, wild: bool) -> R
 
 both_sides!(
     exchanges_metal_coat_for_pink_bow,
-    exchange(METAL_COAT, PINK_BOW, true, false),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    exchange(METAL_COAT, PINK_BOW, true, false)
 );
 both_sides!(
     takes_the_only_item,
-    exchange(NO_ITEM, PINK_BOW, true, false),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    exchange(NO_ITEM, PINK_BOW, true, false)
 );
 both_sides!(
     gives_the_only_item,
-    exchange(METAL_COAT, NO_ITEM, true, false),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    exchange(METAL_COAT, NO_ITEM, true, false)
 );
 both_sides!(two_empty_slots, exchange(NO_ITEM, NO_ITEM, false, false));
 both_sides!(
@@ -62,18 +59,15 @@ both_sides!(
 );
 both_sides!(
     wild_exchange,
-    exchange(METAL_COAT, PINK_BOW, true, true),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    exchange(METAL_COAT, PINK_BOW, true, true)
 );
 both_sides!(
     wild_take,
-    exchange(NO_ITEM, PINK_BOW, true, true),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    exchange(NO_ITEM, PINK_BOW, true, true)
 );
 both_sides!(
     wild_give,
-    exchange(METAL_COAT, NO_ITEM, true, true),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    exchange(METAL_COAT, NO_ITEM, true, true)
 );
 both_sides!(
     wild_two_empty_slots,
@@ -112,13 +106,11 @@ fn cover(side: Side, user: Move, target: Move) -> Result<()> {
 both_sides!(blocked_by_a_substitute, cover(SPLASH, SUBSTITUTE));
 both_sides!(
     without_a_substitute,
-    cover(SPLASH, SPLASH),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    cover(SPLASH, SPLASH)
 );
 both_sides!(
     from_behind_a_substitute,
-    cover(SUBSTITUTE, SPLASH),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    cover(SUBSTITUTE, SPLASH)
 );
 
 fn give(side: Side, supply: Item) -> Result<()> {
@@ -147,13 +139,11 @@ fn give(side: Side, supply: Item) -> Result<()> {
 
 both_sides!(
     a_received_berry_heals_at_half,
-    give(BERRY),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    give(BERRY)
 );
 both_sides!(
     a_received_everstone_cannot_heal,
-    give(EVERSTONE),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    give(EVERSTONE)
 );
 
 fn leave(other: Item, bench: bool) -> Result<()> {
@@ -182,20 +172,14 @@ fn leave(other: Item, bench: bool) -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "Trick does not exchange the held items. See docs/regressions.md.",
-    #[test]
-    fn escape_active_after_swap() -> Result<()> {
-        leave(PINK_BOW,false)
-    }
+#[test]
+fn escape_active_after_swap() -> Result<()> {
+    leave(PINK_BOW,false)
 }
 
-gen3_regression! {
-    "Trick does not exchange the held items. See docs/regressions.md.",
-    #[test]
-    fn escape_active_after_gift() -> Result<()> {
-        leave(NO_ITEM,false)
-    }
+#[test]
+fn escape_active_after_gift() -> Result<()> {
+    leave(NO_ITEM,false)
 }
 
 #[test]
@@ -203,20 +187,14 @@ fn escape_active_mail() -> Result<()> {
     leave(FLOWER_MAIL, false)
 }
 
-gen3_regression! {
-    "Trick does not exchange the held items. See docs/regressions.md.",
-    #[test]
-    fn escape_benched_after_swap() -> Result<()> {
-        leave(PINK_BOW,true)
-    }
+#[test]
+fn escape_benched_after_swap() -> Result<()> {
+    leave(PINK_BOW,true)
 }
 
-gen3_regression! {
-    "Trick does not exchange the held items. See docs/regressions.md.",
-    #[test]
-    fn escape_benched_after_gift() -> Result<()> {
-        leave(NO_ITEM,true)
-    }
+#[test]
+fn escape_benched_after_gift() -> Result<()> {
+    leave(NO_ITEM,true)
 }
 
 #[test]
@@ -320,78 +298,64 @@ fn cure(side: Side, supply: Item, status: Status, matches: bool) -> Result<()> {
 
 both_sides!(
     mint_wakes_the_recipient_for_curse,
-    cure(item::MINT_BERRY, Status::Sleep(3), true),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    cure(item::MINT_BERRY, Status::Sleep(3), true)
 );
 both_sides!(
     ice_berry_cannot_wake_the_recipient,
-    cure(item::ICE_BERRY, Status::Sleep(3), false),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    cure(item::ICE_BERRY, Status::Sleep(3), false)
 );
 both_sides!(
     ice_berry_cures_a_burn,
-    cure(item::ICE_BERRY, Status::Burn, true),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    cure(item::ICE_BERRY, Status::Burn, true)
 );
 both_sides!(
     ice_berry_cannot_cure_poison,
-    cure(item::ICE_BERRY, Status::Poison, false),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    cure(item::ICE_BERRY, Status::Poison, false)
 );
 both_sides!(
     taking_a_berry_at_half_moving_first,
-    take(87, true),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    take(87, true)
 );
 both_sides!(
     taking_a_berry_at_half_moving_last,
-    take(87, false),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    take(87, false)
 );
 both_sides!(
     taking_a_berry_above_half_moving_first,
-    take(88, true),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    take(88, true)
 );
 both_sides!(
     taking_a_berry_above_half_moving_last,
-    take(88, false),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    take(88, false)
 );
 both_sides!(
     berry_before_belly_drum_at_117,
-    drum(BERRY, 117),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    drum(BERRY, 117)
 );
 both_sides!(
     berry_before_belly_drum_at_118,
-    drum(BERRY, 118),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    drum(BERRY, 118)
 );
 both_sides!(
     gold_berry_before_belly_drum_at_117,
-    drum(item::GOLD_BERRY, 117),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    drum(item::GOLD_BERRY, 117)
 );
 both_sides!(
     gold_berry_before_belly_drum_at_118,
-    drum(item::GOLD_BERRY, 118),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    drum(item::GOLD_BERRY, 118)
 );
 both_sides!(
     metal_coat_before_belly_drum_at_117,
-    drum(METAL_COAT, 117),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    drum(METAL_COAT, 117)
 );
 both_sides!(
     metal_coat_before_belly_drum_at_118,
-    drum(METAL_COAT, 118),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    drum(METAL_COAT, 118)
 );
 
 // A swap of two identical items is invisible in the final inventory.
 // Compare the feedback to the same turn with two empty slots, without
-// prescribing the label or wording of a future CSE success message.
+// prescribing the label or wording of the success message.
 fn feedback(side: Side, item: Item, allowed: bool) -> Result<()> {
     let messages = |both| -> Result<Messages> {
         let mut b = battle(
@@ -412,8 +376,7 @@ fn feedback(side: Side, item: Item, allowed: bool) -> Result<()> {
 
 both_sides!(
     matching_coats_can_be_swapped,
-    feedback(METAL_COAT, true),
-    ignore_gen3_player = "Trick does not exchange the held items. See docs/regressions.md."
+    feedback(METAL_COAT, true)
 );
 both_sides!(
     matching_letters_cannot_be_swapped,

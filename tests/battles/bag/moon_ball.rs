@@ -94,12 +94,9 @@ fn against_nidoking() -> Result<()> {
     target(NIDOKING, MOON_BALL, 15)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_eevee() -> Result<()> {
-        target(EEVEE, MOON_BALL, if crate::GEN == 2 { 14 } else { 15 })
-    }
+#[test]
+fn against_eevee() -> Result<()> {
+    target(EEVEE, MOON_BALL, if crate::GEN == 2 { 14 } else { 15 })
 }
 
 #[test]
@@ -107,12 +104,9 @@ fn against_squirtle() -> Result<()> {
     target(SQUIRTLE, MOON_BALL, 15)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_pikachu() -> Result<()> {
-        target(PIKACHU, MOON_BALL, if crate::GEN == 2 { 62 } else { 63 })
-    }
+#[test]
+fn against_pikachu() -> Result<()> {
+    target(PIKACHU, MOON_BALL, if crate::GEN == 2 { 62 } else { 63 })
 }
 
 gen3_only! {
@@ -127,76 +121,49 @@ gen3_only! {
     }
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_vulpix() -> Result<()> {
-        target(VULPIX, MOON_BALL, 63)
-    }
+#[test]
+fn against_vulpix() -> Result<()> {
+    target(VULPIX, MOON_BALL, 63)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_gloom() -> Result<()> {
-        target(GLOOM, MOON_BALL, 40)
-    }
+#[test]
+fn against_gloom() -> Result<()> {
+    target(GLOOM, MOON_BALL, 40)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_growlithe() -> Result<()> {
-        target(GROWLITHE, MOON_BALL, if crate::GEN == 2 { 62 } else { 63 })
-    }
+#[test]
+fn against_growlithe() -> Result<()> {
+    target(GROWLITHE, MOON_BALL, if crate::GEN == 2 { 62 } else { 63 })
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_poliwhirl() -> Result<()> {
-        target(POLIWHIRL, MOON_BALL, 40)
-    }
+#[test]
+fn against_poliwhirl() -> Result<()> {
+    target(POLIWHIRL, MOON_BALL, 40)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_weepinbell() -> Result<()> {
-        target(WEEPINBELL, MOON_BALL, 40)
-    }
+#[test]
+fn against_weepinbell() -> Result<()> {
+    target(WEEPINBELL, MOON_BALL, 40)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_shellder() -> Result<()> {
-        target(SHELLDER, MOON_BALL, 63)
-    }
+#[test]
+fn against_shellder() -> Result<()> {
+    target(SHELLDER, MOON_BALL, 63)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_exeggcute() -> Result<()> {
-        target(EXEGGCUTE, MOON_BALL, 30)
-    }
+#[test]
+fn against_exeggcute() -> Result<()> {
+    target(EXEGGCUTE, MOON_BALL, 30)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_staryu() -> Result<()> {
-        target(STARYU, MOON_BALL, 75)
-    }
+#[test]
+fn against_staryu() -> Result<()> {
+    target(STARYU, MOON_BALL, 75)
 }
 
-gen3_regression! {
-    "Gen3 gives the bonus for a different evolution item. See docs/regressions.md.",
-    #[test]
-    fn against_sunkern() -> Result<()> {
-        target(SUNKERN, MOON_BALL, 78)
-    }
+#[test]
+fn against_sunkern() -> Result<()> {
+    target(SUNKERN, MOON_BALL, 78)
 }
 
 #[test]

@@ -244,20 +244,14 @@ fn carry_across_the_middle_byte() -> Result<()> {
     deposit(65500, 65500, true, item::NO_ITEM, (66100, 65700))
 }
 
-gen3_regression! {
-    "Pay Day adds twice the player’s level to the wallet. See docs/regressions.md.",
-    #[test]
-    fn save_only_from_the_prize_with_no_item() -> Result<()> {
-        scattered(item::NO_ITEM, PAY_DAY)
-    }
+#[test]
+fn save_only_from_the_prize_with_no_item() -> Result<()> {
+    scattered(item::NO_ITEM, PAY_DAY)
 }
 
-gen3_regression! {
-    "Pay Day adds twice the player’s level to the wallet. See docs/regressions.md.",
-    #[test]
-    fn save_only_from_the_prize_with_amulet_coin() -> Result<()> {
-        scattered(item::AMULET_COIN, PAY_DAY)
-    }
+#[test]
+fn save_only_from_the_prize_with_amulet_coin() -> Result<()> {
+    scattered(item::AMULET_COIN, PAY_DAY)
 }
 
 #[test]

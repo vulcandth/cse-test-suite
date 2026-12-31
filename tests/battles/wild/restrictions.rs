@@ -122,7 +122,6 @@ core_only! {
 
 gen3_only! {
     #[test]
-    #[ignore = "Roar and Whirlwind use the Core random draw. See docs/regressions.md."]
     fn lower_level_player_roar_on_roll_32() -> Result<()> {
         wild_exit(Player, ROAR, 32, Outcome::InProgress)
     }
@@ -147,7 +146,6 @@ core_only! {
 
 gen3_only! {
     #[test]
-    #[ignore = "Roar and Whirlwind use the Core random draw. See docs/regressions.md."]
     fn lower_level_opponent_roar_on_roll_32() -> Result<()> {
         wild_exit(Opponent, ROAR, 32, Outcome::InProgress)
     }
@@ -172,7 +170,6 @@ core_only! {
 
 gen3_only! {
     #[test]
-    #[ignore = "Roar and Whirlwind use the Core random draw. See docs/regressions.md."]
     fn lower_level_player_whirlwind_on_roll_32() -> Result<()> {
         wild_exit(Player, WHIRLWIND, 32, Outcome::InProgress)
     }
@@ -197,7 +194,6 @@ core_only! {
 
 gen3_only! {
     #[test]
-    #[ignore = "Roar and Whirlwind use the Core random draw. See docs/regressions.md."]
     fn lower_level_opponent_whirlwind_on_roll_32() -> Result<()> {
         wild_exit(Opponent, WHIRLWIND, 32, Outcome::InProgress)
     }
@@ -208,21 +204,18 @@ gen3_only! {
     }
 }
 
-gen3_regression! {
-    "Teleport still checks the player level. See docs/regressions.md.",
-    #[test]
-    fn lower_level_player_teleport_on_roll_14() -> Result<()> {
-        wild_exit(
-            Player,
-            TELEPORT,
-            14,
-            if crate::GEN == 2 {
-                Outcome::InProgress
-            } else {
-                Outcome::Escaped
-            },
-        )
-    }
+#[test]
+fn lower_level_player_teleport_on_roll_14() -> Result<()> {
+    wild_exit(
+        Player,
+        TELEPORT,
+        14,
+        if crate::GEN == 2 {
+            Outcome::InProgress
+        } else {
+            Outcome::Escaped
+        },
+    )
 }
 
 #[test]

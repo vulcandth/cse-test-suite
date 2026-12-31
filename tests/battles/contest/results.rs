@@ -176,36 +176,24 @@ fn party_of_5_without_prize_metadata() -> Result<()> {
     collect(5, 0, 0, Field::Metadata)
 }
 
-gen3_regression! {
-    "The contest prize overwrites the captured ball. See docs/regressions.md.",
-    #[test]
-    fn party_of_5_first_place_metadata() -> Result<()> {
-        collect(5, 0, 1, Field::Metadata)
-    }
+#[test]
+fn party_of_5_first_place_metadata() -> Result<()> {
+    collect(5, 0, 1, Field::Metadata)
 }
 
-gen3_regression! {
-    "The contest prize overwrites the captured ball. See docs/regressions.md.",
-    #[test]
-    fn party_of_5_second_place_metadata() -> Result<()> {
-        collect(5, 0, 2, Field::Metadata)
-    }
+#[test]
+fn party_of_5_second_place_metadata() -> Result<()> {
+    collect(5, 0, 2, Field::Metadata)
 }
 
-gen3_regression! {
-    "The contest prize overwrites the captured ball. See docs/regressions.md.",
-    #[test]
-    fn party_of_5_third_place_metadata() -> Result<()> {
-        collect(5, 0, 3, Field::Metadata)
-    }
+#[test]
+fn party_of_5_third_place_metadata() -> Result<()> {
+    collect(5, 0, 3, Field::Metadata)
 }
 
-gen3_regression! {
-    "The contest prize overwrites the captured ball. See docs/regressions.md.",
-    #[test]
-    fn party_of_5_consolation_metadata() -> Result<()> {
-        collect(5, 0, 4, Field::Metadata)
-    }
+#[test]
+fn party_of_5_consolation_metadata() -> Result<()> {
+    collect(5, 0, 4, Field::Metadata)
 }
 
 #[test]
@@ -268,36 +256,24 @@ fn party_of_6_without_prize_metadata() -> Result<()> {
     collect(6, 0, 0, Field::Metadata)
 }
 
-gen3_regression! {
-    "The contest prize overwrites the captured ball. See docs/regressions.md.",
-    #[test]
-    fn party_of_6_first_place_metadata() -> Result<()> {
-        collect(6, 0, 1, Field::Metadata)
-    }
+#[test]
+fn party_of_6_first_place_metadata() -> Result<()> {
+    collect(6, 0, 1, Field::Metadata)
 }
 
-gen3_regression! {
-    "The contest prize overwrites the captured ball. See docs/regressions.md.",
-    #[test]
-    fn party_of_6_second_place_metadata() -> Result<()> {
-        collect(6, 0, 2, Field::Metadata)
-    }
+#[test]
+fn party_of_6_second_place_metadata() -> Result<()> {
+    collect(6, 0, 2, Field::Metadata)
 }
 
-gen3_regression! {
-    "The contest prize overwrites the captured ball. See docs/regressions.md.",
-    #[test]
-    fn party_of_6_third_place_metadata() -> Result<()> {
-        collect(6, 0, 3, Field::Metadata)
-    }
+#[test]
+fn party_of_6_third_place_metadata() -> Result<()> {
+    collect(6, 0, 3, Field::Metadata)
 }
 
-gen3_regression! {
-    "The contest prize overwrites the captured ball. See docs/regressions.md.",
-    #[test]
-    fn party_of_6_consolation_metadata() -> Result<()> {
-        collect(6, 0, 4, Field::Metadata)
-    }
+#[test]
+fn party_of_6_consolation_metadata() -> Result<()> {
+    collect(6, 0, 4, Field::Metadata)
 }
 
 #[test]

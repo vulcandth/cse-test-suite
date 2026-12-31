@@ -109,50 +109,32 @@ fn supply(supply: Item, pp: u8, expected: u8, other: u8) -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "PP writes overlap IVs and personality. See docs/regressions.md.",
-    #[test]
-    fn ether_restores_ten_above_base_pp() -> Result<()> {
-        supply(item::ETHER, 42, 52, 32)
-    }
+#[test]
+fn ether_restores_ten_above_base_pp() -> Result<()> {
+    supply(item::ETHER, 42, 52, 32)
 }
 
-gen3_regression! {
-    "PP writes overlap IVs and personality. See docs/regressions.md.",
-    #[test]
-    fn ether_stops_at_56_pp() -> Result<()> {
-        supply(item::ETHER, 52, 56, 32)
-    }
+#[test]
+fn ether_stops_at_56_pp() -> Result<()> {
+    supply(item::ETHER, 52, 56, 32)
 }
 
-gen3_regression! {
-    "PP writes overlap IVs and personality. See docs/regressions.md.",
-    #[test]
-    fn max_ether_restores_only_the_selected_move() -> Result<()> {
-        supply(item::MAX_ETHER, 42, 56, 32)
-    }
+#[test]
+fn max_ether_restores_only_the_selected_move() -> Result<()> {
+    supply(item::MAX_ETHER, 42, 56, 32)
 }
 
-gen3_regression! {
-    "PP writes overlap IVs and personality. See docs/regressions.md.",
-    #[test]
-    fn elixir_respects_both_upgraded_limits() -> Result<()> {
-        supply(ELIXIR, 52, 56, 36)
-    }
+#[test]
+fn elixir_respects_both_upgraded_limits() -> Result<()> {
+    supply(ELIXIR, 52, 56, 36)
 }
 
-gen3_regression! {
-    "PP writes overlap IVs and personality. See docs/regressions.md.",
-    #[test]
-    fn elixir_restores_ten_when_the_limit_permits() -> Result<()> {
-        supply(ELIXIR, 42, 52, 36)
-    }
+#[test]
+fn elixir_restores_ten_when_the_limit_permits() -> Result<()> {
+    supply(ELIXIR, 42, 52, 36)
 }
 
-gen3_regression! {
-    "PP writes overlap IVs and personality. See docs/regressions.md.",
-    #[test]
-    fn max_elixir_restores_both_upgraded_moves() -> Result<()> {
-        supply(MAX_ELIXIR, 0, 56, 36)
-    }
+#[test]
+fn max_elixir_restores_both_upgraded_moves() -> Result<()> {
+    supply(MAX_ELIXIR, 0, 56, 36)
 }

@@ -10,7 +10,7 @@ fn present(side: Side, power_roll: u8, damage: u16) -> Result<()> {
     } else {
         pair(b, a)?
     };
-    // Hit, no critical, power choice, then a roll of 234/255.
+    // Hit, no critical, power choice, then 234/255 on Core or 90% on Gen3.
     let mut battle = club.battle(Some([100, 200, power_roll, 213, 0, 0, 0, 0, 0, 0]))?;
     let t = play(&mut battle, side, PRESENT, SPLASH)?;
     let local = t.view(side);
@@ -26,8 +26,14 @@ fn present(side: Side, power_roll: u8, damage: u16) -> Result<()> {
 
 // Level 50, Attack 75 and Defense 85 give 17, 33 and 48 before variation.
 both_sides!(present_uses_40_power, present(50, 15));
-both_sides!(present_uses_80_power, present(150, 30));
-both_sides!(present_uses_120_power, present(190, 44));
+both_sides!(
+    present_uses_80_power,
+    present(150, if crate::GEN == 2 { 30 } else { 29 })
+);
+both_sides!(
+    present_uses_120_power,
+    present(190, if crate::GEN == 2 { 44 } else { 43 })
+);
 
 fn healing(side: Side) -> Result<()> {
     let a = mon(PIKACHU, [PRESENT]);

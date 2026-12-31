@@ -9,8 +9,7 @@ fn move_data() -> Result<()> {
 use crate::support::{moves::change, sides::both_sides};
 both_sides!(
     lowers_special_defense_two_stages,
-    change(FAKE_TEARS, SpDefense, -2, 0, -2),
-    ignore_both = "Gen3 does not apply the two-stage effect"
+    change(FAKE_TEARS, SpDefense, -2, 0, -2)
 );
 both_sides!(
     stops_at_the_stage_limit,

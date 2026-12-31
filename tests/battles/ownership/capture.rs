@@ -110,20 +110,17 @@ fn party_wild_tackle_leaves_the_metal_coat() -> Result<()> {
     )
 }
 
-gen3_regression! {
-    "A wild Gen3 opponent steals from the player. See docs/regressions.md.",
-    #[test]
-    fn party_wild_thief_with_an_empty_slot_and_metal_coat() -> Result<()> {
-        capture(
-            5,
-            (SPLASH, THIEF),
-            (METAL_COAT, NO_ITEM),
-            (
-                if crate::GEN == 2 { NO_ITEM } else { METAL_COAT },
-                if crate::GEN == 2 { METAL_COAT } else { NO_ITEM },
-            ),
-        )
-    }
+#[test]
+fn party_wild_thief_with_an_empty_slot_and_metal_coat() -> Result<()> {
+    capture(
+        5,
+        (SPLASH, THIEF),
+        (METAL_COAT, NO_ITEM),
+        (
+            if crate::GEN == 2 { NO_ITEM } else { METAL_COAT },
+            if crate::GEN == 2 { METAL_COAT } else { NO_ITEM },
+        ),
+    )
 }
 
 #[test]
@@ -166,20 +163,17 @@ fn party_wild_tackle_leaves_the_berry() -> Result<()> {
     capture(5, (SPLASH, TACKLE), (BERRY, NO_ITEM), (BERRY, NO_ITEM))
 }
 
-gen3_regression! {
-    "A wild Gen3 opponent steals from the player. See docs/regressions.md.",
-    #[test]
-    fn party_wild_thief_with_an_empty_slot_and_berry() -> Result<()> {
-        capture(
-            5,
-            (SPLASH, THIEF),
-            (BERRY, NO_ITEM),
-            (
-                if crate::GEN == 2 { NO_ITEM } else { BERRY },
-                if crate::GEN == 2 { BERRY } else { NO_ITEM },
-            ),
-        )
-    }
+#[test]
+fn party_wild_thief_with_an_empty_slot_and_berry() -> Result<()> {
+    capture(
+        5,
+        (SPLASH, THIEF),
+        (BERRY, NO_ITEM),
+        (
+            if crate::GEN == 2 { NO_ITEM } else { BERRY },
+            if crate::GEN == 2 { BERRY } else { NO_ITEM },
+        ),
+    )
 }
 
 #[test]
@@ -277,20 +271,17 @@ fn box_wild_tackle_leaves_the_metal_coat() -> Result<()> {
     )
 }
 
-gen3_regression! {
-    "A wild Gen3 opponent steals from the player. See docs/regressions.md.",
-    #[test]
-    fn box_wild_thief_with_an_empty_slot_and_metal_coat() -> Result<()> {
-        capture(
-            6,
-            (SPLASH, THIEF),
-            (METAL_COAT, NO_ITEM),
-            (
-                if crate::GEN == 2 { NO_ITEM } else { METAL_COAT },
-                if crate::GEN == 2 { METAL_COAT } else { NO_ITEM },
-            ),
-        )
-    }
+#[test]
+fn box_wild_thief_with_an_empty_slot_and_metal_coat() -> Result<()> {
+    capture(
+        6,
+        (SPLASH, THIEF),
+        (METAL_COAT, NO_ITEM),
+        (
+            if crate::GEN == 2 { NO_ITEM } else { METAL_COAT },
+            if crate::GEN == 2 { METAL_COAT } else { NO_ITEM },
+        ),
+    )
 }
 
 #[test]
@@ -333,20 +324,17 @@ fn box_wild_tackle_leaves_the_berry() -> Result<()> {
     capture(6, (SPLASH, TACKLE), (BERRY, NO_ITEM), (BERRY, NO_ITEM))
 }
 
-gen3_regression! {
-    "A wild Gen3 opponent steals from the player. See docs/regressions.md.",
-    #[test]
-    fn box_wild_thief_with_an_empty_slot_and_berry() -> Result<()> {
-        capture(
-            6,
-            (SPLASH, THIEF),
-            (BERRY, NO_ITEM),
-            (
-                if crate::GEN == 2 { NO_ITEM } else { BERRY },
-                if crate::GEN == 2 { BERRY } else { NO_ITEM },
-            ),
-        )
-    }
+#[test]
+fn box_wild_thief_with_an_empty_slot_and_berry() -> Result<()> {
+    capture(
+        6,
+        (SPLASH, THIEF),
+        (BERRY, NO_ITEM),
+        (
+            if crate::GEN == 2 { NO_ITEM } else { BERRY },
+            if crate::GEN == 2 { BERRY } else { NO_ITEM },
+        ),
+    )
 }
 
 #[test]
@@ -406,7 +394,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "A wild Gen3 opponent steals from the player. See docs/regressions.md."]
     fn party_wild_covet_with_an_empty_slot_and_metal_coat() -> Result<()> {
         capture(
             5,
@@ -447,7 +434,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn party_trick_takes_the_metal_coat() -> Result<()> {
         capture(
             5,
@@ -458,7 +444,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn party_trick_gives_the_metal_coat() -> Result<()> {
         capture(
             5,
@@ -469,7 +454,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn party_trick_exchanges_items_with_metal_coat() -> Result<()> {
         capture(
             5,
@@ -500,7 +484,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "A wild Gen3 opponent steals from the player. See docs/regressions.md."]
     fn party_wild_covet_with_an_empty_slot_and_berry() -> Result<()> {
         capture(5, (SPLASH, COVET), (BERRY, NO_ITEM), (BERRY, NO_ITEM))
     }
@@ -521,19 +504,16 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn party_trick_takes_the_berry() -> Result<()> {
         capture(5, (TRICK, SPLASH), (NO_ITEM, BERRY), (BERRY, NO_ITEM))
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn party_trick_gives_the_berry() -> Result<()> {
         capture(5, (TRICK, SPLASH), (BERRY, NO_ITEM), (NO_ITEM, BERRY))
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn party_trick_exchanges_items_with_berry() -> Result<()> {
         capture(5, (TRICK, SPLASH), (PINK_BOW, BERRY), (BERRY, PINK_BOW))
     }
@@ -579,7 +559,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "A wild Gen3 opponent steals from the player. See docs/regressions.md."]
     fn box_wild_covet_with_an_empty_slot_and_metal_coat() -> Result<()> {
         capture(
             6,
@@ -620,7 +599,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn box_trick_takes_the_metal_coat() -> Result<()> {
         capture(
             6,
@@ -631,7 +609,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn box_trick_gives_the_metal_coat() -> Result<()> {
         capture(
             6,
@@ -642,7 +619,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn box_trick_exchanges_items_with_metal_coat() -> Result<()> {
         capture(
             6,
@@ -673,7 +649,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "A wild Gen3 opponent steals from the player. See docs/regressions.md."]
     fn box_wild_covet_with_an_empty_slot_and_berry() -> Result<()> {
         capture(6, (SPLASH, COVET), (BERRY, NO_ITEM), (BERRY, NO_ITEM))
     }
@@ -694,19 +669,16 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn box_trick_takes_the_berry() -> Result<()> {
         capture(6, (TRICK, SPLASH), (NO_ITEM, BERRY), (BERRY, NO_ITEM))
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn box_trick_gives_the_berry() -> Result<()> {
         capture(6, (TRICK, SPLASH), (BERRY, NO_ITEM), (NO_ITEM, BERRY))
     }
 
     #[test]
-    #[ignore = "Gen3 Trick does not exchange held items. See docs/regressions.md."]
     fn box_trick_exchanges_items_with_berry() -> Result<()> {
         capture(6, (TRICK, SPLASH), (PINK_BOW, BERRY), (BERRY, PINK_BOW))
     }
@@ -767,7 +739,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 lets the Berry activate after Knock Off. See docs/regressions.md."]
     fn party_low_hp_after_knock_off() -> Result<()> {
         berry(5, KNOCK_OFF, BERRY)
     }
@@ -778,7 +749,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 lets the Berry activate after Knock Off. See docs/regressions.md."]
     fn box_low_hp_after_knock_off() -> Result<()> {
         berry(6, KNOCK_OFF, BERRY)
     }

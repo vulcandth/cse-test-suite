@@ -1434,6 +1434,7 @@ diagnostics::retry::a_turn_after_victory_cannot_discard_the_cancellation
 diagnostics::retry::the_other_side_keeps_its_accuracy_roll::opponent
 diagnostics::retry::the_other_side_keeps_its_accuracy_roll::player
 diagnostics::snapshots::a_failed_escape_keeps_its_own_roll_and_attempt
+wild::speed::the_ninth_attempt_crosses_the_byte_boundary
 diagnostics::snapshots::a_miss_does_not_keep_an_earlier_hit::opponent
 diagnostics::snapshots::a_miss_does_not_keep_an_earlier_hit::player
 diagnostics::snapshots::a_second_throw_does_not_overwrite_the_first
@@ -1905,3 +1906,15 @@ pc16::scripts::names::sacred_ash::literal_index
 pc16::scripts::names::sacred_ash::script_variable_after_collection
 # Original 20-stack limit. CSE expanded the ordinary pocket to 40.
 pc16::inventory::capacity::item_pocket_capacity = 20, expected 40
+# Read the reference game’s own command declarations and run the dispatcher lookup.
+setup::commands::every_command_reaches_its_handler
+# PC16 #46. Core keeps active listings live during collection after CSE #166.
+pc16::mart::collection::celadon::collect_on_the_tenth_entry = 0, expected 515
+pc16::mart::collection::celadon::reuse_the_first_id_then_collect_on_the_tenth_entry = (PARLYZ_HEAL, 200), expected (POKE_BALL, 200)
+pc16::mart::collection::cherrygrove::reuse_the_first_id = (ANTIDOTE, 100), expected (POTION, 300)
+pc16::mart::collection::cherrygrove_dex::reuse_the_first_id = (POTION, 300), expected (POKE_BALL, 200)
+pc16::mart::collection::default_mart::reuse_the_first_id = (POTION, 300), expected (POKE_BALL, 200)
+pc16::mart::collection::ecruteak::collect_on_the_tenth_entry = 0, expected 515
+pc16::mart::collection::ecruteak::reuse_the_first_id_then_collect_on_the_tenth_entry = (REVIVE, 1500), expected (POKE_BALL, 200)
+pc16::mart::collection::violet::collect_on_the_tenth_entry = 0, expected 515
+pc16::mart::collection::violet::reuse_the_first_id_then_collect_on_the_tenth_entry = (FLOWER_MAIL, 50), expected (POKE_BALL, 200)

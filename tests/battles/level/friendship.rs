@@ -33,12 +33,9 @@ fn away_starting_at_0() -> Result<()> {
     level(0, 2, item::NO_ITEM, 21)
 }
 
-gen3_regression! {
-    "Leveling up at the capture location doubles the increase. See docs/regressions.md.",
-    #[test]
-    fn at_home_starting_at_0() -> Result<()> {
-        level(0, 1, item::NO_ITEM, 21)
-    }
+#[test]
+fn at_home_starting_at_0() -> Result<()> {
+    level(0, 1, item::NO_ITEM, 21)
 }
 
 #[test]
@@ -46,12 +43,9 @@ fn away_starting_at_70() -> Result<()> {
     level(70, 2, item::NO_ITEM, 21)
 }
 
-gen3_regression! {
-    "Leveling up at the capture location doubles the increase. See docs/regressions.md.",
-    #[test]
-    fn at_home_starting_at_70() -> Result<()> {
-        level(70, 1, item::NO_ITEM, 21)
-    }
+#[test]
+fn at_home_starting_at_70() -> Result<()> {
+    level(70, 1, item::NO_ITEM, 21)
 }
 
 #[test]
@@ -59,12 +53,9 @@ fn away_starting_at_99() -> Result<()> {
     level(99, 2, item::NO_ITEM, 21)
 }
 
-gen3_regression! {
-    "Leveling up at the capture location doubles the increase. See docs/regressions.md.",
-    #[test]
-    fn at_home_starting_at_99() -> Result<()> {
-        level(99, 1, item::NO_ITEM, 21)
-    }
+#[test]
+fn at_home_starting_at_99() -> Result<()> {
+    level(99, 1, item::NO_ITEM, 21)
 }
 
 #[test]
@@ -72,12 +63,9 @@ fn away_starting_at_100() -> Result<()> {
     level(100, 2, item::NO_ITEM, 21)
 }
 
-gen3_regression! {
-    "Leveling up at the capture location doubles the increase. See docs/regressions.md.",
-    #[test]
-    fn at_home_starting_at_100() -> Result<()> {
-        level(100, 1, item::NO_ITEM, 21)
-    }
+#[test]
+fn at_home_starting_at_100() -> Result<()> {
+    level(100, 1, item::NO_ITEM, 21)
 }
 
 #[test]
@@ -85,12 +73,9 @@ fn away_starting_at_199() -> Result<()> {
     level(199, 2, item::NO_ITEM, 21)
 }
 
-gen3_regression! {
-    "Leveling up at the capture location doubles the increase. See docs/regressions.md.",
-    #[test]
-    fn at_home_starting_at_199() -> Result<()> {
-        level(199, 1, item::NO_ITEM, 21)
-    }
+#[test]
+fn at_home_starting_at_199() -> Result<()> {
+    level(199, 1, item::NO_ITEM, 21)
 }
 
 #[test]
@@ -98,12 +83,9 @@ fn away_starting_at_200() -> Result<()> {
     level(200, 2, item::NO_ITEM, 21)
 }
 
-gen3_regression! {
-    "Leveling up at the capture location doubles the increase. See docs/regressions.md.",
-    #[test]
-    fn at_home_starting_at_200() -> Result<()> {
-        level(200, 1, item::NO_ITEM, 21)
-    }
+#[test]
+fn at_home_starting_at_200() -> Result<()> {
+    level(200, 1, item::NO_ITEM, 21)
 }
 
 #[test]
@@ -111,12 +93,9 @@ fn away_starting_at_218() -> Result<()> {
     level(218, 2, item::NO_ITEM, 21)
 }
 
-gen3_regression! {
-    "Leveling up at the capture location doubles the increase. See docs/regressions.md.",
-    #[test]
-    fn at_home_starting_at_218() -> Result<()> {
-        level(218, 1, item::NO_ITEM, 21)
-    }
+#[test]
+fn at_home_starting_at_218() -> Result<()> {
+    level(218, 1, item::NO_ITEM, 21)
 }
 
 #[test]
@@ -186,19 +165,16 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "The location and ball bonuses do not follow the Gen3 rules. See docs/regressions.md."]
     fn luxury_ball_away_starting_at_70() -> Result<()> {
         level(70, 2, item::LUXURY_BALL, 21)
     }
 
     #[test]
-    #[ignore = "The location and ball bonuses do not follow the Gen3 rules. See docs/regressions.md."]
     fn poke_ball_at_home_starting_at_70() -> Result<()> {
         level(70, 1, item::POKE_BALL, 21)
     }
 
     #[test]
-    #[ignore = "The location and ball bonuses do not follow the Gen3 rules. See docs/regressions.md."]
     fn luxury_ball_at_home_starting_at_70() -> Result<()> {
         level(70, 1, item::LUXURY_BALL, 21)
     }
@@ -209,19 +185,16 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "The location and ball bonuses do not follow the Gen3 rules. See docs/regressions.md."]
     fn luxury_ball_away_starting_at_100() -> Result<()> {
         level(100, 2, item::LUXURY_BALL, 21)
     }
 
     #[test]
-    #[ignore = "The location and ball bonuses do not follow the Gen3 rules. See docs/regressions.md."]
     fn poke_ball_at_home_starting_at_100() -> Result<()> {
         level(100, 1, item::POKE_BALL, 21)
     }
 
     #[test]
-    #[ignore = "The location and ball bonuses do not follow the Gen3 rules. See docs/regressions.md."]
     fn luxury_ball_at_home_starting_at_100() -> Result<()> {
         level(100, 1, item::LUXURY_BALL, 21)
     }
@@ -232,13 +205,11 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "The location and ball bonuses do not follow the Gen3 rules. See docs/regressions.md."]
     fn luxury_ball_away_starting_at_200() -> Result<()> {
         level(200, 2, item::LUXURY_BALL, 21)
     }
 
     #[test]
-    #[ignore = "The location and ball bonuses do not follow the Gen3 rules. See docs/regressions.md."]
     fn poke_ball_at_home_starting_at_200() -> Result<()> {
         level(200, 1, item::POKE_BALL, 21)
     }

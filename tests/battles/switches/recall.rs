@@ -60,7 +60,6 @@ fn bad_poison_on_return_follows_the_generation() -> Result<()> {
 }
 gen3_only! {
 #[test]
-#[ignore = "Gen3 converts bad poison to ordinary poison. See docs/regressions.md."]
 fn bad_poison_on_return_follows_the_generation() -> Result<()> {
     toxic(true, if crate::GEN == 2 { 0 } else { 1 })
 }

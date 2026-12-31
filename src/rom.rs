@@ -3,7 +3,7 @@ use anyhow::{Context, Result, bail, ensure};
 use std::{
     collections::{BTreeMap, HashMap},
     fs,
-    path::Path,
+    path::{Path, PathBuf},
     sync::{Arc, OnceLock},
 };
 use vibe_emu_core::{
@@ -81,6 +81,7 @@ fn parse_symbols(input: &str) -> Result<HashMap<String, Symbol>> {
 
 /// Each emulator reads the same game data. The test software does not open a save file.
 pub struct Rom {
+    source: PathBuf,
     pub(crate) bytes: Vec<u8>,
     // Both reference builds predate CSE’s six one-byte effort values.
     pub(crate) stat_exp: bool,
@@ -152,6 +153,7 @@ impl Rom {
             None
         };
         let rom = Self {
+            source: root,
             stat_exp: matches!(profile, "crystal" | "pc16"),
             crystal,
             bytes,
@@ -179,6 +181,11 @@ impl Rom {
             "incompatible {profile} ROM and symbols"
         );
         Ok(rom)
+    }
+
+    /// The checkout that supplied this ROM and its symbols, including reference builds.
+    pub fn source_dir(&self) -> &Path {
+        &self.source
     }
 
     pub fn symbol(&self, name: &str) -> Result<Symbol> {

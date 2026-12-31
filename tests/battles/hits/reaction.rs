@@ -32,27 +32,23 @@ both_sides!(double_kick_can_flinch, rock(DOUBLE_KICK, 2, 0, 255, true));
 both_sides!(double_kick_no_flinch, rock(DOUBLE_KICK, 2, 255, 255, false));
 both_sides!(
     double_kick_extra_chance_in_gen3,
-    rock(DOUBLE_KICK, 2, 255, 0, crate::GEN == 3),
-    ignore_gen3 = "King’s Rock is checked only once. See docs/regressions.md."
+    rock(DOUBLE_KICK, 2, 255, 0, crate::GEN == 3)
 );
 both_sides!(bonemerang_can_flinch, rock(BONEMERANG, 2, 0, 255, true));
 both_sides!(bonemerang_no_flinch, rock(BONEMERANG, 2, 255, 255, false));
 both_sides!(
     bonemerang_extra_chance_in_gen3,
-    rock(BONEMERANG, 2, 255, 0, crate::GEN == 3),
-    ignore_gen3 = "King’s Rock is checked only once. See docs/regressions.md."
+    rock(BONEMERANG, 2, 255, 0, crate::GEN == 3)
 );
 both_sides!(fury_swipes_can_flinch, rock(FURY_SWIPES, 5, 0, 255, true));
 both_sides!(fury_swipes_no_flinch, rock(FURY_SWIPES, 5, 255, 255, false));
 both_sides!(
     fury_swipes_extra_chance_in_gen3,
-    rock(FURY_SWIPES, 5, 255, 0, crate::GEN == 3),
-    ignore_gen3 = "King’s Rock is checked only once. See docs/regressions.md."
+    rock(FURY_SWIPES, 5, 255, 0, crate::GEN == 3)
 );
 
 both_sides!(
     twineedle_flinch_only_on_core,
-    rock(TWINEEDLE, 2, 0, 0, crate::GEN == 2),
-    ignore_gen3 = "Twineedle still allows King’s Rock. See docs/regressions.md."
+    rock(TWINEEDLE, 2, 0, 0, crate::GEN == 2)
 );
 both_sides!(twineedle_no_flinch, rock(TWINEEDLE, 2, 255, 255, false));

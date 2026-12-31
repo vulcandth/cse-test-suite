@@ -77,8 +77,7 @@ both_sides!(
         2,
         [0, 255],
         &[SAVED, if crate::GEN == 2 { None } else { SAVED }]
-    ),
-    ignore_gen3 = "Focus Band can fail on the next strike. See docs/regressions.md."
+    )
 );
 
 fn endure(side: Side, count: usize) -> Result<()> {

@@ -27,61 +27,51 @@ fn late(turns: u8, expected: u8) -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_0_turns() -> Result<()> {
     after(0, 15)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_1_turn() -> Result<()> {
     after(1, 19)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_2_turns() -> Result<()> {
     after(2, 24)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_3_turns() -> Result<()> {
     after(3, 28)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_4_turns() -> Result<()> {
     after(4, 33)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_5_turns() -> Result<()> {
     after(5, 37)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_6_turns() -> Result<()> {
     after(6, 42)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_7_turns() -> Result<()> {
     after(7, 46)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_8_turns() -> Result<()> {
     after(8, 51)
 }
 
 #[test]
-#[ignore = "Gen3 counts the active turn before the throw. See docs/regressions.md."]
 fn after_9_turns() -> Result<()> {
     after(9, 55)
 }
@@ -127,49 +117,41 @@ fn clock_after_80_turns() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_81_turns() -> Result<()> {
     late(81, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_82_turns() -> Result<()> {
     late(82, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_83_turns() -> Result<()> {
     late(83, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_84_turns() -> Result<()> {
     late(84, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_85_turns() -> Result<()> {
     late(85, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_86_turns() -> Result<()> {
     late(86, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_90_turns() -> Result<()> {
     late(90, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_94_turns() -> Result<()> {
     late(94, 60)
 }
@@ -210,37 +192,31 @@ fn clock_after_166_turns() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_167_turns() -> Result<()> {
     late(167, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_168_turns() -> Result<()> {
     late(168, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_169_turns() -> Result<()> {
     late(169, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_170_turns() -> Result<()> {
     late(170, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_175_turns() -> Result<()> {
     late(175, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_179_turns() -> Result<()> {
     late(179, 60)
 }
@@ -271,43 +247,36 @@ fn clock_after_251_turns() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_252_turns() -> Result<()> {
     late(252, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_253_turns() -> Result<()> {
     late(253, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_254_turns() -> Result<()> {
     late(254, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_255_turns() -> Result<()> {
     late(255, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_91_turns() -> Result<()> {
     late(91, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_92_turns() -> Result<()> {
     late(92, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_93_turns() -> Result<()> {
     late(93, 60)
 }
@@ -318,43 +287,36 @@ fn clock_after_164_turns() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_171_turns() -> Result<()> {
     late(171, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_172_turns() -> Result<()> {
     late(172, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_173_turns() -> Result<()> {
     late(173, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_174_turns() -> Result<()> {
     late(174, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_176_turns() -> Result<()> {
     late(176, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_177_turns() -> Result<()> {
     late(177, 60)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn clock_after_178_turns() -> Result<()> {
     late(178, 60)
 }
@@ -393,13 +355,11 @@ fn full_battle_after_80_turns() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn full_battle_after_81_turns() -> Result<()> {
     long_battle(81)
 }
 
 #[test]
-#[ignore = "Gen3 overflows before applying the Timer Ball cap. See docs/regressions.md."]
 fn full_battle_after_82_turns() -> Result<()> {
     long_battle(82)
 }

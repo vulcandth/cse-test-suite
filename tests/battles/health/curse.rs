@@ -119,7 +119,6 @@ both_sides!(defense_stops_at_six, stats([0, 6, 0], [1, 6, -1]));
 both_sides!(boosts_work_at_minimum_speed, stats([0, 0, -6], [1, 1, -6]));
 both_sides!(
     speed_alone_changes_only_in_gen3,
-    stats([6, 6, 0], [6, 6, if crate::GEN == 2 { 0 } else { -1 }]),
-    ignore_gen3 = "Gen3 Curse fails when only Speed can change. See docs/regressions.md."
+    stats([6, 6, 0], [6, 6, if crate::GEN == 2 { 0 } else { -1 }])
 );
 both_sides!(all_three_limits_stop_changes, stats([6, 6, -6], [6, 6, -6]));

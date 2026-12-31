@@ -140,8 +140,7 @@ both_sides!(
         0,
         Sleep(3),
         if crate::GEN == 2 { 2 } else { 0 }
-    ),
-    ignore_gen3 = "Sleep Talk can call a depleted move on Gen3. See docs/regressions.md."
+    )
 );
 both_sides!(
     called_move_keeps_one_pp,
@@ -199,12 +198,10 @@ gen3_only! {
     both_sides!(dive_is_skipped, excluded(DIVE));
     both_sides!(
         bounce_is_skipped,
-        excluded(BOUNCE),
-        ignore_both = "The selection filter accepts this Gen3 move. See docs/regressions.md."
+        excluded(BOUNCE)
     );
     both_sides!(
         focus_punch_is_skipped,
-        excluded(FOCUS_PUNCH),
-        ignore_both = "The selection filter accepts this Gen3 move. See docs/regressions.md."
+        excluded(FOCUS_PUNCH)
     );
 }

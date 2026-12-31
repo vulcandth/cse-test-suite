@@ -26,10 +26,9 @@ macro_rules! species {
 }
 mod kanto {
     use super::*;
-    gen3_regression! {
-        "Gen3 uses a different base catch rate. See docs/regressions.md.",
-        #[test]
-        fn raticate() -> Result<()> { check(RATICATE, if crate::GEN==2 {90} else {127}) }
+    #[test]
+    fn raticate() -> Result<()> {
+        check(RATICATE, if crate::GEN == 2 { 90 } else { 127 })
     }
     species! {
         bulbasaur, BULBASAUR, 45;
@@ -292,16 +291,10 @@ mod johto {
 gen3_only! {
     mod hoenn {
         use super::*;
-        gen3_regression! {
-            "Gen3 uses a different base catch rate. See docs/regressions.md.",
-            #[test]
-            fn kyogre() -> Result<()> { check(KYOGRE, 5) }
-        }
-        gen3_regression! {
-            "Gen3 uses a different base catch rate. See docs/regressions.md.",
-            #[test]
-            fn groudon() -> Result<()> { check(GROUDON, 5) }
-        }
+        #[test]
+        fn kyogre() -> Result<()> { check(KYOGRE, 5) }
+        #[test]
+        fn groudon() -> Result<()> { check(GROUDON, 5) }
         species! {
             treecko, TREECKO, 45;
             grovyle, GROVYLE, 45;

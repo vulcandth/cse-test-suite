@@ -57,8 +57,7 @@ fn escape(movement: Move, own: Item, bench: bool) -> Result<()> {
 
 both_sides!(
     thief_user_returns_after_an_open_slot_attempt,
-    user(THIEF, NO_ITEM),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    user(THIEF, NO_ITEM)
 );
 both_sides!(
     thief_user_returns_after_a_full_slot_attempt,
@@ -66,8 +65,7 @@ both_sides!(
 );
 both_sides!(
     thief_target_returns_after_an_open_slot_attempt,
-    target(THIEF, NO_ITEM),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    target(THIEF, NO_ITEM)
 );
 both_sides!(
     thief_target_returns_after_a_full_slot_attempt,
@@ -97,9 +95,7 @@ fn thief_escape_with_benched_full_slot() -> Result<()> {
 gen3_only! {
     both_sides!(
         covet_user_returns_after_an_open_slot_attempt,
-        user(COVET, NO_ITEM),
-        ignore_gen3_opponent =
-            "Gen3 opponents can take the player’s item. See docs/regressions.md."
+        user(COVET, NO_ITEM)
     );
     both_sides!(
         covet_user_returns_after_a_full_slot_attempt,
@@ -107,9 +103,7 @@ gen3_only! {
     );
     both_sides!(
         covet_target_returns_after_an_open_slot_attempt,
-        target(COVET, NO_ITEM),
-        ignore_gen3_opponent =
-            "Gen3 opponents can take the player’s item. See docs/regressions.md."
+        target(COVET, NO_ITEM)
     );
     both_sides!(
         covet_target_returns_after_a_full_slot_attempt,
@@ -152,12 +146,9 @@ fn loss(movement: Move, own: Item) -> Result<()> {
     Ok(())
 }
 
-gen3_regression! {
-    "Gen3 opponents can take the player’s item. See docs/regressions.md.",
-    #[test]
-    fn escape_after_facing_thief_with_an_open_slot() -> Result<()> {
-        loss(THIEF, NO_ITEM)
-    }
+#[test]
+fn escape_after_facing_thief_with_an_open_slot() -> Result<()> {
+    loss(THIEF, NO_ITEM)
 }
 
 #[test]
@@ -167,7 +158,6 @@ fn escape_after_facing_thief_with_a_full_slot() -> Result<()> {
 
 gen3_only! {
     #[test]
-    #[ignore = "Gen3 opponents can take the player’s item. See docs/regressions.md."]
     fn escape_after_facing_covet_with_an_open_slot() -> Result<()> {
         loss(COVET, NO_ITEM)
     }

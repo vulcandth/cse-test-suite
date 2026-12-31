@@ -118,8 +118,7 @@ both_sides!(dig_on_impact, response(DIG, false, false));
 gen3_only! {
     both_sides!(
         dive_on_impact,
-        response(DIVE, false, false),
-        ignore_gen3 = "Future Sight hits during Dive. See docs/regressions.md."
+        response(DIVE, false, false)
     );
 }
 

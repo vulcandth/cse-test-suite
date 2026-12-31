@@ -88,12 +88,9 @@ fn from_the_last_member() -> Result<()> {
     spread(&[0, 0, 0x12], &[0, 0x12, 0x12], &[0, 0x12, 0x12])
 }
 
-gen3_regression! {
-    "Only one neighbor receives Pokérus. See docs/regressions.md.",
-    #[test]
-    fn between_two_susceptible_neighbors() -> Result<()> {
-        spread(&[0, 0x12, 0], &[0, 0x12, 0x12], &[0x12, 0x12, 0x12])
-    }
+#[test]
+fn between_two_susceptible_neighbors() -> Result<()> {
+    spread(&[0, 0x12, 0], &[0, 0x12, 0x12], &[0x12, 0x12, 0x12])
 }
 
 #[test]
@@ -110,24 +107,18 @@ fn cured_neighbor_to_the_left() -> Result<()> {
     spread(&[0x10, 0x12, 0], &[0x10, 0x12, 0x12], &[0x10, 0x12, 0x12])
 }
 
-gen3_regression! {
-    "Only one neighbor receives Pokérus. See docs/regressions.md.",
-    #[test]
-    fn cured_neighbor_to_the_right() -> Result<()> {
-        spread(&[0, 0x12, 0x10], &[0, 0x12, 0x10], &[0x12, 0x12, 0x10])
-    }
+#[test]
+fn cured_neighbor_to_the_right() -> Result<()> {
+    spread(&[0, 0x12, 0x10], &[0, 0x12, 0x10], &[0x12, 0x12, 0x10])
 }
 
-gen3_regression! {
-    "Only one neighbor receives Pokérus. See docs/regressions.md.",
-    #[test]
-    fn nonadjacent_sources() -> Result<()> {
-        spread(
-            &[0x12, 0, 0, 0, 0x12, 0],
-            &[0x12, 0x12, 0, 0, 0x12, 0],
-            &[0x12, 0x12, 0, 0x12, 0x12, 0x12],
-        )
-    }
+#[test]
+fn nonadjacent_sources() -> Result<()> {
+    spread(
+        &[0x12, 0, 0, 0, 0x12, 0],
+        &[0x12, 0x12, 0, 0, 0x12, 0],
+        &[0x12, 0x12, 0, 0x12, 0x12, 0x12],
+    )
 }
 
 #[test]
@@ -154,12 +145,9 @@ fn one_member() -> Result<()> {
     spread(&[0x12], &[0x12], &[0x12])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_1_with_1_day() -> Result<()> {
-        spread(&[0x11, 0], &[0x11, 0x12], &[0x11, 0x11])
-    }
+#[test]
+fn strain_1_with_1_day() -> Result<()> {
+    spread(&[0x11, 0], &[0x11, 0x12], &[0x11, 0x11])
 }
 
 #[test]
@@ -167,20 +155,14 @@ fn strain_1_with_2_days() -> Result<()> {
     spread(&[0x12, 0], &[0x12, 0x12], &[0x12, 0x12])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_2_with_1_day() -> Result<()> {
-        spread(&[0x21, 0], &[0x21, 0x23], &[0x21, 0x21])
-    }
+#[test]
+fn strain_2_with_1_day() -> Result<()> {
+    spread(&[0x21, 0], &[0x21, 0x23], &[0x21, 0x21])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_2_with_2_days() -> Result<()> {
-        spread(&[0x22, 0], &[0x22, 0x23], &[0x22, 0x22])
-    }
+#[test]
+fn strain_2_with_2_days() -> Result<()> {
+    spread(&[0x22, 0], &[0x22, 0x23], &[0x22, 0x22])
 }
 
 #[test]
@@ -188,28 +170,19 @@ fn strain_2_with_3_days() -> Result<()> {
     spread(&[0x23, 0], &[0x23, 0x23], &[0x23, 0x23])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_3_with_1_day() -> Result<()> {
-        spread(&[0x31, 0], &[0x31, 0x34], &[0x31, 0x31])
-    }
+#[test]
+fn strain_3_with_1_day() -> Result<()> {
+    spread(&[0x31, 0], &[0x31, 0x34], &[0x31, 0x31])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_3_with_2_days() -> Result<()> {
-        spread(&[0x32, 0], &[0x32, 0x34], &[0x32, 0x32])
-    }
+#[test]
+fn strain_3_with_2_days() -> Result<()> {
+    spread(&[0x32, 0], &[0x32, 0x34], &[0x32, 0x32])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_3_with_3_days() -> Result<()> {
-        spread(&[0x33, 0], &[0x33, 0x34], &[0x33, 0x33])
-    }
+#[test]
+fn strain_3_with_3_days() -> Result<()> {
+    spread(&[0x33, 0], &[0x33, 0x34], &[0x33, 0x33])
 }
 
 #[test]
@@ -222,12 +195,9 @@ fn strain_4_with_1_day() -> Result<()> {
     spread(&[0x41, 0], &[0x41, 0x41], &[0x41, 0x41])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_5_with_1_day() -> Result<()> {
-        spread(&[0x51, 0], &[0x51, 0x52], &[0x51, 0x51])
-    }
+#[test]
+fn strain_5_with_1_day() -> Result<()> {
+    spread(&[0x51, 0], &[0x51, 0x52], &[0x51, 0x51])
 }
 
 #[test]
@@ -235,20 +205,14 @@ fn strain_5_with_2_days() -> Result<()> {
     spread(&[0x52, 0], &[0x52, 0x52], &[0x52, 0x52])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_6_with_1_day() -> Result<()> {
-        spread(&[0x61, 0], &[0x61, 0x63], &[0x61, 0x61])
-    }
+#[test]
+fn strain_6_with_1_day() -> Result<()> {
+    spread(&[0x61, 0], &[0x61, 0x63], &[0x61, 0x61])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_6_with_2_days() -> Result<()> {
-        spread(&[0x62, 0], &[0x62, 0x63], &[0x62, 0x62])
-    }
+#[test]
+fn strain_6_with_2_days() -> Result<()> {
+    spread(&[0x62, 0], &[0x62, 0x63], &[0x62, 0x62])
 }
 
 #[test]
@@ -256,28 +220,19 @@ fn strain_6_with_3_days() -> Result<()> {
     spread(&[0x63, 0], &[0x63, 0x63], &[0x63, 0x63])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_7_with_1_day() -> Result<()> {
-        spread(&[0x71, 0], &[0x71, 0x74], &[0x71, 0x71])
-    }
+#[test]
+fn strain_7_with_1_day() -> Result<()> {
+    spread(&[0x71, 0], &[0x71, 0x74], &[0x71, 0x71])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_7_with_2_days() -> Result<()> {
-        spread(&[0x72, 0], &[0x72, 0x74], &[0x72, 0x72])
-    }
+#[test]
+fn strain_7_with_2_days() -> Result<()> {
+    spread(&[0x72, 0], &[0x72, 0x74], &[0x72, 0x72])
 }
 
-gen3_regression! {
-    "Pokérus resets the duration on spread. See docs/regressions.md.",
-    #[test]
-    fn strain_7_with_3_days() -> Result<()> {
-        spread(&[0x73, 0], &[0x73, 0x74], &[0x73, 0x73])
-    }
+#[test]
+fn strain_7_with_3_days() -> Result<()> {
+    spread(&[0x73, 0], &[0x73, 0x74], &[0x73, 0x73])
 }
 
 #[test]

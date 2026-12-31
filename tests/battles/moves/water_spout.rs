@@ -13,7 +13,6 @@ fn damage_at_the_highest_roll() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 uses 217/255 at the minimum damage roll"]
 fn damage_at_the_lowest_roll() -> Result<()> {
     check_power(WATER_SPOUT, types::WATER, Special(150), 0)
 }

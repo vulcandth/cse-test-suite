@@ -19,12 +19,9 @@ fn reach(side: Side, setup: Move, movement: Move, stage: i8, roll: u8, hit: bool
     }
     assert_eq!(t.first, side.other());
     let target = t.after_first.active(side.other());
-    if setup == FLY {
-        assert!(target.airborne());
-    }
-    if setup == DIG {
-        assert!(target.underground());
-    }
+    assert_eq!(target.airborne(), matches!(setup, FLY | BOUNCE));
+    assert_eq!(target.underground(), setup == DIG);
+    assert_eq!(target.diving(), setup == DIVE);
     assert_eq!(t.hits_by(side).count(), usize::from(hit));
     Ok(())
 }
@@ -68,20 +65,11 @@ both_sides!(
     earthquake_can_miss_during_dig,
     reach(DIG, EARTHQUAKE, -1, 255, false)
 );
-both_sides!(
-    fly_avoids_magnitude,
-    reach(FLY, MAGNITUDE, 0, 0, false),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
-both_sides!(
-    dig_allows_magnitude,
-    reach(DIG, MAGNITUDE, 0, 0, true),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
-);
+both_sides!(fly_avoids_magnitude, reach(FLY, MAGNITUDE, 0, 0, false));
+both_sides!(dig_allows_magnitude, reach(DIG, MAGNITUDE, 0, 0, true));
 both_sides!(
     magnitude_can_miss_during_dig,
-    reach(DIG, MAGNITUDE, -1, 255, false),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
+    reach(DIG, MAGNITUDE, -1, 255, false)
 );
 
 gen3_only! {
@@ -113,42 +101,33 @@ gen3_only! {
     );
     both_sides!(
         dive_avoids_tackle,
-        reach(DIVE, TACKLE, 0, 0, false),
-        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+        reach(DIVE, TACKLE, 0, 0, false)
     );
     both_sides!(
         dive_avoids_swift,
-        reach(DIVE, SWIFT, 0, 0, false),
-        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+        reach(DIVE, SWIFT, 0, 0, false)
     );
     both_sides!(
         dive_avoids_thunder,
-        reach(DIVE, THUNDER, 0, 0, false),
-        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+        reach(DIVE, THUNDER, 0, 0, false)
     );
     both_sides!(
         dive_avoids_earthquake,
-        reach(DIVE, EARTHQUAKE, 0, 0, false),
-        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+        reach(DIVE, EARTHQUAKE, 0, 0, false)
     );
     both_sides!(
         dive_avoids_gust,
-        reach(DIVE, GUST, 0, 0, false),
-        ignore_both = "Dive has no underwater protection on Gen3. See docs/regressions.md."
+        reach(DIVE, GUST, 0, 0, false)
     );
     both_sides!(dive_allows_surf, reach(DIVE, SURF, 0, 0, true));
     both_sides!(dive_allows_whirlpool, reach(DIVE, WHIRLPOOL, 0, 0, true));
     both_sides!(
         bounce_avoids_tackle,
-        reach(BOUNCE, TACKLE, 0, 0, false),
-        ignore_both =
-            "Bounce resolves in one turn without going airborne. See docs/regressions.md."
+        reach(BOUNCE, TACKLE, 0, 0, false)
     );
     both_sides!(
         bounce_avoids_swift,
-        reach(BOUNCE, SWIFT, 0, 0, false),
-        ignore_both =
-            "Bounce resolves in one turn without going airborne. See docs/regressions.md."
+        reach(BOUNCE, SWIFT, 0, 0, false)
     );
     both_sides!(bounce_allows_thunder, reach(BOUNCE, THUNDER, 0, 0, true));
     both_sides!(bounce_allows_gust, reach(BOUNCE, GUST, 0, 0, true));
@@ -245,8 +224,7 @@ both_sides!(
 
 both_sides!(
     visible_target_takes_magnitude,
-    reach(SPLASH, MAGNITUDE, 0, 0, true),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
+    reach(SPLASH, MAGNITUDE, 0, 0, true)
 );
 
 both_sides!(
@@ -283,8 +261,7 @@ both_sides!(
 
 both_sides!(
     visible_target_avoids_inaccurate_magnitude,
-    reach(SPLASH, MAGNITUDE, -1, 255, false),
-    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
+    reach(SPLASH, MAGNITUDE, -1, 255, false)
 );
 
 both_sides!(fissure_during_fly, reach(FLY, FISSURE, 0, 0, false));

@@ -86,47 +86,15 @@ both_sides!(submission_miss, blocked(SUBMISSION, EEVEE, SPLASH, 255));
 both_sides!(double_edge_last_1_hp, knockout(DOUBLE_EDGE, 1));
 both_sides!(double_edge_last_3_hp, knockout(DOUBLE_EDGE, 3));
 both_sides!(double_edge_last_4_hp, knockout(DOUBLE_EDGE, 4));
-both_sides!(
-    double_edge_last_6_hp,
-    knockout(DOUBLE_EDGE, 6),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
-);
-both_sides!(
-    double_edge_last_7_hp,
-    knockout(DOUBLE_EDGE, 7),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
-);
+both_sides!(double_edge_last_6_hp, knockout(DOUBLE_EDGE, 6));
+both_sides!(double_edge_last_7_hp, knockout(DOUBLE_EDGE, 7));
 both_sides!(double_edge_last_8_hp, knockout(DOUBLE_EDGE, 8));
-both_sides!(
-    double_edge_last_11_hp,
-    knockout(DOUBLE_EDGE, 11),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
-);
-both_sides!(
-    double_edge_last_12_hp,
-    knockout(DOUBLE_EDGE, 12),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
-);
-both_sides!(
-    double_edge_last_13_hp,
-    knockout(DOUBLE_EDGE, 13),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
-);
-both_sides!(
-    double_edge_last_20_hp,
-    knockout(DOUBLE_EDGE, 20),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
-);
-both_sides!(
-    double_edge_ordinary,
-    direct(DOUBLE_EDGE, false),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
-);
-both_sides!(
-    double_edge_critical,
-    direct(DOUBLE_EDGE, true),
-    ignore_gen3 = "Gen3 Double-Edge uses one quarter. See docs/regressions.md."
-);
+both_sides!(double_edge_last_11_hp, knockout(DOUBLE_EDGE, 11));
+both_sides!(double_edge_last_12_hp, knockout(DOUBLE_EDGE, 12));
+both_sides!(double_edge_last_13_hp, knockout(DOUBLE_EDGE, 13));
+both_sides!(double_edge_last_20_hp, knockout(DOUBLE_EDGE, 20));
+both_sides!(double_edge_ordinary, direct(DOUBLE_EDGE, false));
+both_sides!(double_edge_critical, direct(DOUBLE_EDGE, true));
 both_sides!(
     double_edge_protected,
     blocked(DOUBLE_EDGE, EEVEE, PROTECT, 0)
@@ -135,63 +103,51 @@ both_sides!(double_edge_immune, blocked(DOUBLE_EDGE, GASTLY, SPLASH, 0));
 gen3_only! {
     both_sides!(
         volt_tackle_last_1_hp,
-        knockout(VOLT_TACKLE, 1),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 1)
     );
     both_sides!(
         volt_tackle_last_3_hp,
-        knockout(VOLT_TACKLE, 3),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 3)
     );
     both_sides!(
         volt_tackle_last_4_hp,
-        knockout(VOLT_TACKLE, 4),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 4)
     );
     both_sides!(
         volt_tackle_last_6_hp,
-        knockout(VOLT_TACKLE, 6),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 6)
     );
     both_sides!(
         volt_tackle_last_7_hp,
-        knockout(VOLT_TACKLE, 7),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 7)
     );
     both_sides!(
         volt_tackle_last_8_hp,
-        knockout(VOLT_TACKLE, 8),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 8)
     );
     both_sides!(
         volt_tackle_last_11_hp,
-        knockout(VOLT_TACKLE, 11),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 11)
     );
     both_sides!(
         volt_tackle_last_12_hp,
-        knockout(VOLT_TACKLE, 12),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 12)
     );
     both_sides!(
         volt_tackle_last_13_hp,
-        knockout(VOLT_TACKLE, 13),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 13)
     );
     both_sides!(
         volt_tackle_last_20_hp,
-        knockout(VOLT_TACKLE, 20),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        knockout(VOLT_TACKLE, 20)
     );
     both_sides!(
         volt_tackle_ordinary,
-        direct(VOLT_TACKLE, false),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        direct(VOLT_TACKLE, false)
     );
     both_sides!(
         volt_tackle_critical,
-        direct(VOLT_TACKLE, true),
-        ignore_both = "Volt Tackle has no recoil. See docs/regressions.md."
+        direct(VOLT_TACKLE, true)
     );
     both_sides!(
         volt_tackle_protected,

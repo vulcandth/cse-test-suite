@@ -398,12 +398,9 @@ fn snorlax_at_full_hp_level_100() -> Result<()> {
     regular(mon(SNORLAX, [SPLASH]).level(100), 8, 8)
 }
 
-gen3_regression! {
-    "Gen3 loses a bit when reducing the HP divisor. See docs/regressions.md.",
-    #[test]
-    fn snorlax_at_one_hp_level_100() -> Result<()> {
-        regular(mon(SNORLAX, [SPLASH]).level(100).hp(1), 24, 24)
-    }
+#[test]
+fn snorlax_at_one_hp_level_100() -> Result<()> {
+    regular(mon(SNORLAX, [SPLASH]).level(100).hp(1), 24, 24)
 }
 
 #[test]
@@ -422,12 +419,9 @@ fn blissey_at_full_hp_level_100() -> Result<()> {
     regular(mon(BLISSEY, [SPLASH]).level(100), 10, 10)
 }
 
-gen3_regression! {
-    "Gen3 loses a bit when reducing the HP divisor. See docs/regressions.md.",
-    #[test]
-    fn blissey_at_one_hp_level_100() -> Result<()> {
-        regular(mon(BLISSEY, [SPLASH]).level(100).hp(1), 29, 29)
-    }
+#[test]
+fn blissey_at_one_hp_level_100() -> Result<()> {
+    regular(mon(BLISSEY, [SPLASH]).level(100).hp(1), 29, 29)
 }
 
 gen3_only! {
@@ -470,7 +464,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 loses a bit when reducing the HP divisor. See docs/regressions.md."]
     fn snorlax_at_one_of_461_last_roll_141() -> Result<()> {
         last(SNORLAX, 0, 141, Outcome::InProgress)
     }
@@ -506,7 +499,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Gen3 loses a bit when reducing the HP divisor. See docs/regressions.md."]
     fn blissey_at_one_of_651_last_roll_148() -> Result<()> {
         last(BLISSEY, 0, 148, Outcome::InProgress)
     }

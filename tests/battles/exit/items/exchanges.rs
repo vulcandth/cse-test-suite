@@ -81,7 +81,6 @@ macro_rules! ending {
             }
 
             #[test]
-            #[ignore = "Trick leaves the original holder unchanged. See docs/regressions.md."]
             fn trick_leaves_the_metal_coat() -> Result<()> {
                 exchange(TRICK, $end)
             }
@@ -92,7 +91,6 @@ macro_rules! ending {
             }
 
             #[test]
-            #[ignore = "Knock Off leaves the Berry usable. See docs/regressions.md."]
             fn knock_off_preserves_the_berry() -> Result<()> {
                 berry(KNOCK_OFF, $end)
             }

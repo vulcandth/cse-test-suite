@@ -283,6 +283,38 @@ mod moves {
         reference(Move, "wLastPlayerMove", 0)
     }
 
+    gen3_only! {
+        #[test]
+        fn player_printed() -> Result<()> {
+            reference(Move, "wLastPlayerPrintedMove", 0)
+        }
+
+        #[test]
+        fn opponent_printed() -> Result<()> {
+            reference(Move, "wLastEnemyPrintedMove", 0)
+        }
+
+        #[test]
+        fn player_last_taken() -> Result<()> {
+            reference(Move, "wPlayerLastTakenMove", 0)
+        }
+
+        #[test]
+        fn opponent_last_taken() -> Result<()> {
+            reference(Move, "wEnemyLastTakenMove", 0)
+        }
+
+        #[test]
+        fn player_delayed_attack() -> Result<()> {
+            reference(Move, "wPlayerFutureSightMove", 0)
+        }
+
+        #[test]
+        fn opponent_delayed_attack() -> Result<()> {
+            reference(Move, "wEnemyFutureSightMove", 0)
+        }
+    }
+
     #[test]
     fn player_counter() -> Result<()> {
         reference(Move, "wLastPlayerCounterMove", 0)
@@ -384,6 +416,23 @@ mod items {
     #[test]
     fn opponent() -> Result<()> {
         reference(Item, "wEnemyMonItem", 0)
+    }
+
+    gen3_only! {
+        #[test]
+        fn wild_knocked_off_item() -> Result<()> {
+            reference(Item, "wWildKnockedOffItem", 0)
+        }
+
+        #[test]
+        fn player_consumed_item() -> Result<()> {
+            reference(Item, "wPlayerUsedItem", 0)
+        }
+
+        #[test]
+        fn opponent_consumed_item() -> Result<()> {
+            reference(Item, "wEnemyUsedItem", 0)
+        }
     }
 
     #[test]

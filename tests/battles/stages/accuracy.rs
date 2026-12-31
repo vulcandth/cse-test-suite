@@ -56,8 +56,7 @@ certain!(plus_five, 5);
 certain!(plus_six, 6);
 both_sides!(
     both_maximum_last_hit,
-    check(6, 6, if crate::GEN == 2 { 124 } else { 126 }, true),
-    ignore_gen3 = "Gen3 applies two accuracy factors instead of a single stage difference. See docs/regressions.md."
+    check(6, 6, if crate::GEN == 2 { 124 } else { 126 }, true)
 );
 both_sides!(
     both_maximum_first_miss,
@@ -66,8 +65,7 @@ both_sides!(
 both_sides!(both_maximum_at_roll_zero, check(6, 6, 0, true));
 both_sides!(
     both_minimum_last_hit,
-    check(-6, -6, if crate::GEN == 2 { 122 } else { 126 }, true),
-    ignore_gen3 = "Gen3 applies two accuracy factors instead of a single stage difference. See docs/regressions.md."
+    check(-6, -6, if crate::GEN == 2 { 122 } else { 126 }, true)
 );
 both_sides!(
     both_minimum_first_miss,
@@ -76,8 +74,7 @@ both_sides!(
 both_sides!(both_minimum_at_roll_zero, check(-6, -6, 0, true));
 both_sides!(
     combined_lower_limit_last_hit,
-    check(-6, 6, if crate::GEN == 2 { 12 } else { 40 }, true),
-    ignore_gen3 = "Gen3 applies two accuracy factors instead of a single stage difference. See docs/regressions.md."
+    check(-6, 6, if crate::GEN == 2 { 12 } else { 40 }, true)
 );
 both_sides!(
     combined_lower_limit_first_miss,
@@ -86,8 +83,7 @@ both_sides!(
 both_sides!(combined_lower_limit_at_roll_zero, check(-6, 6, 0, true));
 both_sides!(
     two_three_stage_changes_last_hit,
-    check(-3, 3, if crate::GEN == 2 { 30 } else { 40 }, true),
-    ignore_gen3 = "Gen3 applies two accuracy factors instead of a single stage difference. See docs/regressions.md."
+    check(-3, 3, if crate::GEN == 2 { 30 } else { 40 }, true)
 );
 both_sides!(
     two_three_stage_changes_first_miss,
@@ -96,8 +92,7 @@ both_sides!(
 both_sides!(two_three_stage_changes_at_roll_zero, check(-3, 3, 0, true));
 both_sides!(
     small_positive_difference_last_hit,
-    check(5, 4, if crate::GEN == 2 { 143 } else { 167 }, true),
-    ignore_gen3 = "Gen3 applies two accuracy factors instead of a single stage difference. See docs/regressions.md."
+    check(5, 4, if crate::GEN == 2 { 143 } else { 167 }, true)
 );
 both_sides!(
     small_positive_difference_first_miss,
@@ -110,8 +105,7 @@ both_sides!(
 );
 both_sides!(
     small_negative_difference_first_miss,
-    check(-5, -4, if crate::GEN == 2 { 104 } else { 95 }, false),
-    ignore_gen3 = "Gen3 applies two accuracy factors instead of a single stage difference. See docs/regressions.md."
+    check(-5, -4, if crate::GEN == 2 { 104 } else { 95 }, false)
 );
 both_sides!(
     small_negative_difference_at_roll_zero,

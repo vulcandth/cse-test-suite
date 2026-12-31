@@ -34,155 +34,55 @@ fn stage(side: Side, own: bool, stat: Stat, n: i8, expected: u16) -> Result<()> 
     assert_eq!(sample(b, side, SPLASH, SPLASH, 0, 255)?, expected);
     Ok(())
 }
-both_sides!(
-    neutral_stages,
-    stage(true, Attack, 0, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(neutral_stages, stage(true, Attack, 0, 19));
 
-both_sides!(
-    plus_2_attack,
-    stage(true, Attack, 2, 37),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(plus_2_attack, stage(true, Attack, 2, 37));
 
-both_sides!(
-    other_member_plus_2_attack,
-    stage(false, Attack, 2, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(other_member_plus_2_attack, stage(false, Attack, 2, 19));
 
-both_sides!(
-    minus_2_attack,
-    stage(true, Attack, -2, 10),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(minus_2_attack, stage(true, Attack, -2, 10));
 
-both_sides!(
-    other_member_minus_2_attack,
-    stage(false, Attack, -2, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(other_member_minus_2_attack, stage(false, Attack, -2, 19));
 
-both_sides!(
-    plus_6_attack,
-    stage(true, Attack, 6, 72),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(plus_6_attack, stage(true, Attack, 6, 72));
 
-both_sides!(
-    other_member_plus_6_attack,
-    stage(false, Attack, 6, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(other_member_plus_6_attack, stage(false, Attack, 6, 19));
 
-both_sides!(
-    minus_6_attack,
-    stage(true, Attack, -6, 6),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(minus_6_attack, stage(true, Attack, -6, 6));
 
-both_sides!(
-    other_member_minus_6_attack,
-    stage(false, Attack, -6, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(other_member_minus_6_attack, stage(false, Attack, -6, 19));
 
-both_sides!(
-    plus_2_defense,
-    stage(true, Defense, 2, 10),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(plus_2_defense, stage(true, Defense, 2, 10));
 
-both_sides!(
-    other_member_plus_2_defense,
-    stage(false, Defense, 2, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(other_member_plus_2_defense, stage(false, Defense, 2, 19));
 
-both_sides!(
-    minus_2_defense,
-    stage(true, Defense, -2, 37),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(minus_2_defense, stage(true, Defense, -2, 37));
 
-both_sides!(
-    other_member_minus_2_defense,
-    stage(false, Defense, -2, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(other_member_minus_2_defense, stage(false, Defense, -2, 19));
 
-both_sides!(
-    plus_6_defense,
-    stage(true, Defense, 6, 6),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(plus_6_defense, stage(true, Defense, 6, 6));
 
-both_sides!(
-    other_member_plus_6_defense,
-    stage(false, Defense, 6, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(other_member_plus_6_defense, stage(false, Defense, 6, 19));
 
-both_sides!(
-    minus_6_defense,
-    stage(true, Defense, -6, 72),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(minus_6_defense, stage(true, Defense, -6, 72));
 
-both_sides!(
-    other_member_minus_6_defense,
-    stage(false, Defense, -6, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(other_member_minus_6_defense, stage(false, Defense, -6, 19));
 
-both_sides!(
-    plus_2_special_attack,
-    stage(true, SpAttack, 2, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(plus_2_special_attack, stage(true, SpAttack, 2, 19));
 
-both_sides!(
-    minus_2_special_attack,
-    stage(true, SpAttack, -2, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(minus_2_special_attack, stage(true, SpAttack, -2, 19));
 
-both_sides!(
-    plus_6_special_attack,
-    stage(true, SpAttack, 6, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(plus_6_special_attack, stage(true, SpAttack, 6, 19));
 
-both_sides!(
-    minus_6_special_attack,
-    stage(true, SpAttack, -6, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(minus_6_special_attack, stage(true, SpAttack, -6, 19));
 
-both_sides!(
-    plus_2_special_defense,
-    stage(true, SpDefense, 2, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(plus_2_special_defense, stage(true, SpDefense, 2, 19));
 
-both_sides!(
-    minus_2_special_defense,
-    stage(true, SpDefense, -2, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(minus_2_special_defense, stage(true, SpDefense, -2, 19));
 
-both_sides!(
-    plus_6_special_defense,
-    stage(true, SpDefense, 6, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(plus_6_special_defense, stage(true, SpDefense, 6, 19));
 
-both_sides!(
-    minus_6_special_defense,
-    stage(true, SpDefense, -6, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
-);
+both_sides!(minus_6_special_defense, stage(true, SpDefense, -6, 19));
 
 fn loss(side: Side, user: Mon, action: Move, variation: u8, expected: u16) -> Result<()> {
     let b = battle(side, user, mon(SNORLAX, [CONFUSE_RAY, SPLASH]))?;
@@ -191,23 +91,19 @@ fn loss(side: Side, user: Mon, action: Move, variation: u8, expected: u16) -> Re
 }
 both_sides!(
     burn_reduces_self_damage,
-    loss(mon(MEW, [SPLASH]).status(Burn), SPLASH, 255, 10),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(MEW, [SPLASH]).status(Burn), SPLASH, 255, 10)
 );
 both_sides!(
     poison_damage_is_separate,
-    loss(mon(MEW, [SPLASH]).status(Poison), SPLASH, 255, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(MEW, [SPLASH]).status(Poison), SPLASH, 255, 19)
 );
 both_sides!(
     no_psychic_type_bonus,
-    loss(mon(MEW, [SPLASH, PSYCHIC_M]), PSYCHIC_M, 255, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(MEW, [SPLASH, PSYCHIC_M]), PSYCHIC_M, 255, 19)
 );
 both_sides!(
     no_normal_type_bonus,
-    loss(mon(TAUROS, [SPLASH, TACKLE]), TACKLE, 255, 20),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(TAUROS, [SPLASH, TACKLE]), TACKLE, 255, 20)
 );
 both_sides!(
     low_damage_roll_applies_only_on_gen3,
@@ -216,26 +112,22 @@ both_sides!(
         SPLASH,
         179,
         if crate::GEN == 2 { 19 } else { 16 }
-    ),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    )
 );
 both_sides!(
     maximum_damage_roll,
-    loss(mon(MEW, [SPLASH]), SPLASH, 255, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(MEW, [SPLASH]), SPLASH, 255, 19)
 );
 
 // CSE deliberately excludes Explosion's defense halving and
 // type-specific held bonuses from self-damage.
 both_sides!(
     explosion_preserves_defense,
-    loss(mon(MEW, [SPLASH, EXPLOSION]), EXPLOSION, 255, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(MEW, [SPLASH, EXPLOSION]), EXPLOSION, 255, 19)
 );
 both_sides!(
     selfdestruct_preserves_defense,
-    loss(mon(MEW, [SPLASH, SELFDESTRUCT]), SELFDESTRUCT, 255, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(MEW, [SPLASH, SELFDESTRUCT]), SELFDESTRUCT, 255, 19)
 );
 both_sides!(
     pink_bow_cannot_boost_a_normal_choice,
@@ -244,13 +136,11 @@ both_sides!(
         TACKLE,
         255,
         19
-    ),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    )
 );
 both_sides!(
     ordinary_normal_choice,
-    loss(mon(MEW, [SPLASH, TACKLE]), TACKLE, 255, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(MEW, [SPLASH, TACKLE]), TACKLE, 255, 19)
 );
 both_sides!(
     mystic_water_cannot_boost_a_water_choice,
@@ -259,18 +149,15 @@ both_sides!(
         WATER_GUN,
         255,
         19
-    ),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    )
 );
 both_sides!(
     ordinary_water_choice,
-    loss(mon(MEW, [SPLASH, WATER_GUN]), WATER_GUN, 255, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(MEW, [SPLASH, WATER_GUN]), WATER_GUN, 255, 19)
 );
 both_sides!(
     cubone_without_a_club,
-    loss(mon(CUBONE, [SPLASH]), SPLASH, 255, 12),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    loss(mon(CUBONE, [SPLASH]), SPLASH, 255, 12)
 );
 core_only! {
     both_sides!(
@@ -291,9 +178,7 @@ gen3_only! {
             SPLASH,
             255,
             23
-        ),
-        ignore_both =
-            "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+        )
     );
 }
 fn barrier(side: Side, setup: Move, roll: u8, damage: u16) -> Result<()> {
@@ -307,14 +192,12 @@ fn barrier(side: Side, setup: Move, roll: u8, damage: u16) -> Result<()> {
 }
 both_sides!(
     reflect_reduces_self_damage_only_on_core,
-    barrier(REFLECT, 0, if crate::GEN == 2 { 10 } else { 19 }),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    barrier(REFLECT, 0, if crate::GEN == 2 { 10 } else { 19 })
 );
 both_sides!(reflect_no_self_damage_on_128, barrier(REFLECT, 128, 0));
 both_sides!(
     light_screen_allows_self_damage,
-    barrier(LIGHT_SCREEN, 0, 19),
-    ignore_gen3 = "Gen3 reads the low Attack byte from the wrong address. See docs/regressions.md."
+    barrier(LIGHT_SCREEN, 0, 19)
 );
 both_sides!(
     light_screen_no_self_damage_on_128,

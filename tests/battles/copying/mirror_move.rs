@@ -107,28 +107,15 @@ fn banned(side: Side, choice: Move) -> Result<()> {
 }
 both_sides!(before_any_move_was_used, first(100));
 both_sides!(after_receiving_growl, first(30));
-both_sides!(
-    after_a_missed_tackle,
-    misses(255),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
+both_sides!(after_a_missed_tackle, misses(255));
 both_sides!(after_a_landed_tackle, misses(0));
-both_sides!(
-    pound_when_the_user_knows_pound,
-    attack(POUND, POUND),
-    ignore_gen3 = "The user already knows the incoming move. See docs/regressions.md."
-);
+both_sides!(pound_when_the_user_knows_pound, attack(POUND, POUND));
 both_sides!(pound_when_the_user_knows_scratch, attack(POUND, SCRATCH));
-both_sides!(
-    tackle_when_the_user_knows_tackle,
-    attack(TACKLE, TACKLE),
-    ignore_gen3 = "The user already knows the incoming move. See docs/regressions.md."
-);
+both_sides!(tackle_when_the_user_knows_tackle, attack(TACKLE, TACKLE));
 both_sides!(tackle_when_the_user_knows_scratch, attack(TACKLE, SCRATCH));
 both_sides!(
     quick_attack_when_the_user_knows_quick_attack,
-    attack(QUICK_ATTACK, QUICK_ATTACK),
-    ignore_gen3 = "The user already knows the incoming move. See docs/regressions.md."
+    attack(QUICK_ATTACK, QUICK_ATTACK)
 );
 both_sides!(
     quick_attack_when_the_user_knows_scratch,
@@ -136,72 +123,27 @@ both_sides!(
 );
 both_sides!(
     water_gun_when_the_user_knows_water_gun,
-    attack(WATER_GUN, WATER_GUN),
-    ignore_gen3 = "The user already knows the incoming move. See docs/regressions.md."
+    attack(WATER_GUN, WATER_GUN)
 );
 both_sides!(
     water_gun_when_the_user_knows_scratch,
     attack(WATER_GUN, SCRATCH)
 );
 
-both_sides!(
-    after_harden,
-    self_target(HARDEN, Defense, 1),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
-both_sides!(
-    after_defense_curl,
-    self_target(DEFENSE_CURL, Defense, 1),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
-both_sides!(
-    after_swords_dance,
-    self_target(SWORDS_DANCE, Attack, 2),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
-both_sides!(
-    after_agility,
-    self_target(AGILITY, Speed, 2),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
-both_sides!(
-    after_growth,
-    self_target(GROWTH, SpAttack, 1),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
+both_sides!(after_harden, self_target(HARDEN, Defense, 1));
+both_sides!(after_defense_curl, self_target(DEFENSE_CURL, Defense, 1));
+both_sides!(after_swords_dance, self_target(SWORDS_DANCE, Attack, 2));
+both_sides!(after_agility, self_target(AGILITY, Speed, 2));
+both_sides!(after_growth, self_target(GROWTH, SpAttack, 1));
 
-both_sides!(
-    pound_then_harden,
-    received(HARDEN, POUND),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
-both_sides!(
-    pound_then_splash,
-    received(SPLASH, POUND),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
-both_sides!(
-    pound_then_a_switch,
-    received(NO_MOVE, POUND),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
+both_sides!(pound_then_harden, received(HARDEN, POUND));
+both_sides!(pound_then_splash, received(SPLASH, POUND));
+both_sides!(pound_then_a_switch, received(NO_MOVE, POUND));
 both_sides!(pound_then_tackle, received(TACKLE, POUND));
 both_sides!(pound_then_pound, received(POUND, POUND));
-both_sides!(
-    tackle_then_harden,
-    received(HARDEN, TACKLE),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
-both_sides!(
-    tackle_then_splash,
-    received(SPLASH, TACKLE),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
-both_sides!(
-    tackle_then_a_switch,
-    received(NO_MOVE, TACKLE),
-    ignore_gen3 = "Mirror Move reads the last action instead of the last eligible move received. See docs/regressions.md."
-);
+both_sides!(tackle_then_harden, received(HARDEN, TACKLE));
+both_sides!(tackle_then_splash, received(SPLASH, TACKLE));
+both_sides!(tackle_then_a_switch, received(NO_MOVE, TACKLE));
 both_sides!(tackle_then_tackle, received(TACKLE, TACKLE));
 both_sides!(tackle_then_pound, received(POUND, TACKLE));
 
@@ -215,8 +157,7 @@ both_sides!(cannot_call_transform, banned(TRANSFORM));
 gen3_only! {
     both_sides!(
         water_pulse_when_the_user_knows_water_pulse,
-        attack(WATER_PULSE, WATER_PULSE),
-        ignore_gen3 = "The user already knows the incoming move. See docs/regressions.md."
+        attack(WATER_PULSE, WATER_PULSE)
     );
     both_sides!(
         water_pulse_when_the_user_knows_scratch,

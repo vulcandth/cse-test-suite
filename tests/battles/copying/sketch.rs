@@ -262,18 +262,15 @@ both_sides!(
 );
 both_sides!(
     fly_as_the_first_action,
-    response(FLY, if crate::GEN == 2 { FLY } else { SKETCH }),
-    ignore_gen3 = "Sketch reads a charging move before it is announced. See docs/regressions.md."
+    response(FLY, if crate::GEN == 2 { FLY } else { SKETCH })
 );
 both_sides!(
     dig_as_the_first_action,
-    response(DIG, if crate::GEN == 2 { DIG } else { SKETCH }),
-    ignore_gen3 = "Sketch reads a charging move before it is announced. See docs/regressions.md."
+    response(DIG, if crate::GEN == 2 { DIG } else { SKETCH })
 );
 both_sides!(
     solarbeam_as_the_first_action,
-    response(SOLARBEAM, if crate::GEN == 2 { SOLARBEAM } else { SKETCH }),
-    ignore_gen3 = "Sketch reads an invalid move ID during the charge. See docs/regressions.md."
+    response(SOLARBEAM, if crate::GEN == 2 { SOLARBEAM } else { SKETCH })
 );
 both_sides!(cannot_copy_transform, response(TRANSFORM, SKETCH));
 both_sides!(cannot_copy_mimic, response(MIMIC, SKETCH));
@@ -282,23 +279,20 @@ both_sides!(
     response(
         SLEEP_TALK,
         if crate::GEN == 2 { SKETCH } else { SLEEP_TALK }
-    ),
-    ignore_gen3 = "The last printed move was cleared before Sketch. See docs/regressions.md."
+    )
 );
 both_sides!(
     mirror_move_depends_on_generation,
     response(
         MIRROR_MOVE,
         if crate::GEN == 2 { SKETCH } else { MIRROR_MOVE }
-    ),
-    ignore_gen3 = "The last printed move was cleared before Sketch. See docs/regressions.md."
+    )
 );
 
 gen3_only! {
     both_sides!(
         cannot_copy_a_diving_target,
-        response(DIVE, SKETCH),
-        ignore_gen3 = "Sketch reads an invalid move ID during the charge. See docs/regressions.md."
+        response(DIVE, SKETCH)
     );
 
     // The move indexes share a low byte. The learned move must survive
@@ -365,24 +359,21 @@ both_sides!(
     response(
         RAZOR_WIND,
         if crate::GEN == 2 { RAZOR_WIND } else { SKETCH }
-    ),
-    ignore_gen3 = "Sketch reads an invalid move ID during the charge. See docs/regressions.md."
+    )
 );
 both_sides!(
     sky_attack_as_the_first_action,
     response(
         SKY_ATTACK,
         if crate::GEN == 2 { SKY_ATTACK } else { SKETCH }
-    ),
-    ignore_gen3 = "Sketch reads an invalid move ID during the charge. See docs/regressions.md."
+    )
 );
 both_sides!(
     skull_bash_as_the_first_action,
     response(
         SKULL_BASH,
         if crate::GEN == 2 { SKULL_BASH } else { SKETCH }
-    ),
-    ignore_gen3 = "Sketch reads an invalid move ID during the charge. See docs/regressions.md."
+    )
 );
 both_sides!(
     solarbeam_after_growl,
@@ -390,8 +381,7 @@ both_sides!(
         SOLARBEAM,
         GROWL,
         if crate::GEN == 2 { SOLARBEAM } else { GROWL }
-    ),
-    ignore_gen3 = "Sketch reads an invalid move ID during the charge. See docs/regressions.md."
+    )
 );
 both_sides!(
     solarbeam_after_harden,
@@ -399,26 +389,22 @@ both_sides!(
         SOLARBEAM,
         HARDEN,
         if crate::GEN == 2 { SOLARBEAM } else { HARDEN }
-    ),
-    ignore_gen3 = "Sketch reads an invalid move ID during the charge. See docs/regressions.md."
+    )
 );
 both_sides!(
     fly_after_growl,
-    previous(FLY, GROWL, if crate::GEN == 2 { FLY } else { GROWL }),
-    ignore_gen3 = "Sketch reads a charging move before it is announced. See docs/regressions.md."
+    previous(FLY, GROWL, if crate::GEN == 2 { FLY } else { GROWL })
 );
 both_sides!(
     fly_after_harden,
-    previous(FLY, HARDEN, if crate::GEN == 2 { FLY } else { HARDEN }),
-    ignore_gen3 = "Sketch reads a charging move before it is announced. See docs/regressions.md."
+    previous(FLY, HARDEN, if crate::GEN == 2 { FLY } else { HARDEN })
 );
 
 gen3_only! {
     both_sides!(learns_dive_at_release, release(DIVE));
     both_sides!(
         dive_after_growl,
-        previous(DIVE, GROWL, GROWL),
-        ignore_gen3 = "Sketch reads an invalid move ID during the charge. See docs/regressions.md."
+        previous(DIVE, GROWL, GROWL)
     );
 }
 

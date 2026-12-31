@@ -76,44 +76,30 @@ fn change(side: Side, slot: u8, forced: bool, attack: Move) -> Result<()> {
 
 both_sides!(
     switch_to_slot_2_reaches_the_other_console,
-    change(2, false, SPLASH),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
+    change(2, false, SPLASH)
 );
 both_sides!(
     switch_to_slot_3_reaches_the_other_console,
-    change(3, false, SPLASH),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
+    change(3, false, SPLASH)
 );
 both_sides!(
     switch_to_slot_4_reaches_the_other_console,
-    change(4, false, SPLASH),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
+    change(4, false, SPLASH)
 );
 both_sides!(
     switch_to_slot_5_reaches_the_other_console,
-    change(5, false, SPLASH),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
+    change(5, false, SPLASH)
 );
 both_sides!(
     switch_to_slot_6_reaches_the_other_console,
-    change(6, false, SPLASH),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
+    change(6, false, SPLASH)
 );
-both_sides!(
-    tackle_hits_the_new_member,
-    change(2, false, TACKLE),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
-);
+both_sides!(tackle_hits_the_new_member, change(2, false, TACKLE));
 both_sides!(
     a_faint_sends_the_selected_third_slot,
-    change(3, true, TACKLE),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
+    change(3, true, TACKLE)
 );
-both_sides!(
-    a_faint_can_send_the_last_slot,
-    change(6, true, TACKLE),
-    ignore_gen3 = "InitEnemyMon copies level and HP one byte early. See docs/regressions.md."
-);
+both_sides!(a_faint_can_send_the_last_slot, change(6, true, TACKLE));
 
 fn stay(side: Side, hp: u16) -> Result<()> {
     let party = [mon(RAICHU, [SPLASH]).hp(hp), mon(EEVEE, MOVES)];
@@ -133,15 +119,14 @@ fn stay(side: Side, hp: u16) -> Result<()> {
 both_sides!(tackle_hits_the_lead_without_a_switch, stay(100));
 both_sides!(a_surviving_lead_needs_no_second_exchange, stay(50));
 
-gen3_regression! {
-"InitEnemyMon copies level and HP one byte early. See docs/regressions.md.",
 #[test]
 fn two_switches_can_select_different_slots() -> Result<()> {
     let reserve = mon(EEVEE, MOVES).hp(80).caught_location(8);
     let mut b = pair(
         [mon(RAICHU, MOVES), reserve.clone()],
         [mon(SNORLAX, MOVES), mon(PIKACHU, MOVES), reserve],
-    )?.battle(Some(STREAM))?;
+    )?
+    .battle(Some(STREAM))?;
     let mut count = 0;
     let turn = b.turn_with_entry(switch(2), switch(3), |console, slot, emu| {
         assert_eq!(slot, if console == Player { 3 } else { 2 });
@@ -154,5 +139,4 @@ fn two_switches_can_select_different_slots() -> Result<()> {
     assert_eq!(turn.view(Opponent).after.player.slot, 3);
     synced(&turn);
     Ok(())
-}
 }

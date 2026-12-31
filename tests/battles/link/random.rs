@@ -85,11 +85,20 @@ both_sides!(
     the_ninth_byte_updates_all_ten_seeds,
     block(3, NEXT, 0, &[203, 201, 199])
 );
-// 42 rotates to 21, below the damage band. The game draws again.
-both_sides!(
-    the_next_turn_starts_at_the_first_new_seed,
-    block(4, NEXT, 4, &[52, 42, 213, 22])
-);
+// Core rotates 42 to 21 and retries the damage roll. Gen3 uses the
+// low nibble of 42 for 95%, so 213 becomes the accuracy roll.
+core_only! {
+    both_sides!(
+        the_next_turn_starts_at_the_first_new_seed,
+        block(4, NEXT, 4, &[52, 42, 213, 22])
+    );
+}
+gen3_only! {
+    both_sides!(
+        the_next_turn_starts_at_the_first_new_seed,
+        block(4, NEXT, 3, &[52, 42, 213])
+    );
+}
 
 #[test]
 fn replaying_a_team_pair_starts_at_turn_one() -> Result<()> {

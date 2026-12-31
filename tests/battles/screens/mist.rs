@@ -101,8 +101,7 @@ both_sides!(mist_permits_a_speed_drop_from_curse, own(CURSE, -1));
 both_sides!(mist_and_splash_leave_speed_unchanged, own(SPLASH, 0));
 both_sides!(
     safeguard_does_not_refresh_mist,
-    separate(MIST, SAFEGUARD, 5),
-    ignore_gen3 = "Gen3 Mist stays beyond turn five. See docs/regressions.md."
+    separate(MIST, SAFEGUARD, 5)
 );
 both_sides!(
     mist_does_not_refresh_safeguard,
@@ -110,25 +109,15 @@ both_sides!(
 );
 both_sides!(
     the_second_mist_expires_a_turn_later,
-    separate(SAFEGUARD, MIST, 6),
-    ignore_gen3 = "Gen3 Mist stays beyond turn five. See docs/regressions.md."
+    separate(SAFEGUARD, MIST, 6)
 );
 both_sides!(
     the_second_safeguard_expires_a_turn_later,
-    separate(MIST, SAFEGUARD, 6),
-    ignore_gen3 = "Gen3 Mist stays beyond turn five. See docs/regressions.md."
+    separate(MIST, SAFEGUARD, 6)
 );
 both_sides!(growl_on_turn_four, expiry(4));
-both_sides!(
-    growl_on_turn_five,
-    expiry(5),
-    ignore_gen3 = "Gen3 Mist stays beyond turn five. See docs/regressions.md."
-);
-both_sides!(
-    growl_on_turn_six,
-    expiry(6),
-    ignore_gen3 = "Gen3 Mist stays beyond turn five. See docs/regressions.md."
-);
+both_sides!(growl_on_turn_five, expiry(5));
+both_sides!(growl_on_turn_six, expiry(6));
 both_sides!(
     mist_stops_the_drop_from_growl,
     drop(MIST, GROWL, Attack, -1, false)
@@ -310,11 +299,7 @@ fn team(side: Side, setup: Move, change: bool) -> Result<()> {
     assert_eq!(a.stage(Attack), if guarded { 0 } else { -1 });
     Ok(())
 }
-both_sides!(
-    mist_against_growl_on_entry,
-    team(MIST, true),
-    ignore_gen3 = "Gen3 Mist fails to protect the replacement. See docs/regressions.md."
-);
+both_sides!(mist_against_growl_on_entry, team(MIST, true));
 both_sides!(growl_on_entry_without_mist, team(SPLASH, true));
 both_sides!(mist_against_growl_without_switching, team(MIST, false));
 both_sides!(growl_without_mist_or_switching, team(SPLASH, false));

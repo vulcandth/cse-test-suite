@@ -33,29 +33,13 @@ fn strikes(side: Side, action: Move, movement: Move, hits: usize) -> Result<()> 
     }
     Ok(())
 }
-both_sides!(
-    tackle_after_rage,
-    strikes(RAGE, TACKLE, 1),
-    ignore_gen3 = "Rage does not raise the Attack stage. See docs/regressions.md."
-);
+both_sides!(tackle_after_rage, strikes(RAGE, TACKLE, 1));
 both_sides!(tackle_after_splash, strikes(SPLASH, TACKLE, 1));
-both_sides!(
-    double_kick_after_rage,
-    strikes(RAGE, DOUBLE_KICK, 2),
-    ignore_gen3 = "Rage does not raise the Attack stage. See docs/regressions.md."
-);
+both_sides!(double_kick_after_rage, strikes(RAGE, DOUBLE_KICK, 2));
 both_sides!(double_kick_after_splash, strikes(SPLASH, DOUBLE_KICK, 2));
-both_sides!(
-    bonemerang_after_rage,
-    strikes(RAGE, BONEMERANG, 2),
-    ignore_gen3 = "Rage does not raise the Attack stage. See docs/regressions.md."
-);
+both_sides!(bonemerang_after_rage, strikes(RAGE, BONEMERANG, 2));
 both_sides!(bonemerang_after_splash, strikes(SPLASH, BONEMERANG, 2));
-both_sides!(
-    fury_swipes_after_rage,
-    strikes(RAGE, FURY_SWIPES, 5),
-    ignore_gen3 = "Rage does not raise the Attack stage. See docs/regressions.md."
-);
+both_sides!(fury_swipes_after_rage, strikes(RAGE, FURY_SWIPES, 5));
 both_sides!(fury_swipes_after_splash, strikes(SPLASH, FURY_SWIPES, 5));
 
 fn order(side: Side, first: Move, next: Move, attack: Move, stages: i8) -> Result<()> {
@@ -98,14 +82,9 @@ both_sides!(
 );
 both_sides!(
     quick_attack_before_second_rage,
-    order(RAGE, RAGE, QUICK_ATTACK, 1),
-    ignore_gen3 = "Rage does not raise the Attack stage. See docs/regressions.md."
+    order(RAGE, RAGE, QUICK_ATTACK, 1)
 );
-both_sides!(
-    tackle_after_first_rage,
-    order(SPLASH, RAGE, TACKLE, 1),
-    ignore_gen3 = "Rage does not raise the Attack stage. See docs/regressions.md."
-);
+both_sides!(tackle_after_first_rage, order(SPLASH, RAGE, TACKLE, 1));
 
 fn blocked(side: Side, defense: Move, expected: bool) -> Result<()> {
     let mut b = battle(side, mon(MEW, [RAGE]), mon(SNORLAX, [PROTECT, SPLASH]))?;

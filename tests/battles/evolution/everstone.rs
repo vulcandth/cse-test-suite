@@ -80,28 +80,19 @@ fn pichu_with_everstone() -> Result<()> {
     compare(PICHU, 31, item::EVERSTONE, PICHU)
 }
 
-gen3_regression! {
-    "A higher item index blocks friendship evolution. See docs/regressions.md.",
-    #[test]
-    fn pichu_with_spell_tag() -> Result<()> {
-        compare(PICHU, 31, item::SPELL_TAG, PIKACHU)
-    }
+#[test]
+fn pichu_with_spell_tag() -> Result<()> {
+    compare(PICHU, 31, item::SPELL_TAG, PIKACHU)
 }
 
-gen3_regression! {
-    "A higher item index blocks friendship evolution. See docs/regressions.md.",
-    #[test]
-    fn pichu_with_leftovers() -> Result<()> {
-        compare(PICHU, 31, item::LEFTOVERS, PIKACHU)
-    }
+#[test]
+fn pichu_with_leftovers() -> Result<()> {
+    compare(PICHU, 31, item::LEFTOVERS, PIKACHU)
 }
 
-gen3_regression! {
-    "A higher item index blocks friendship evolution. See docs/regressions.md.",
-    #[test]
-    fn pichu_with_berry() -> Result<()> {
-        compare(PICHU, 31, item::BERRY, PIKACHU)
-    }
+#[test]
+fn pichu_with_berry() -> Result<()> {
+    compare(PICHU, 31, item::BERRY, PIKACHU)
 }
 
 #[test]
@@ -119,28 +110,19 @@ fn eevee_with_everstone() -> Result<()> {
     compare(EEVEE, 31, item::EVERSTONE, EEVEE)
 }
 
-gen3_regression! {
-    "A higher item index blocks friendship evolution. See docs/regressions.md.",
-    #[test]
-    fn eevee_with_spell_tag() -> Result<()> {
-        compare(EEVEE, 31, item::SPELL_TAG, ESPEON)
-    }
+#[test]
+fn eevee_with_spell_tag() -> Result<()> {
+    compare(EEVEE, 31, item::SPELL_TAG, ESPEON)
 }
 
-gen3_regression! {
-    "A higher item index blocks friendship evolution. See docs/regressions.md.",
-    #[test]
-    fn eevee_with_leftovers() -> Result<()> {
-        compare(EEVEE, 31, item::LEFTOVERS, ESPEON)
-    }
+#[test]
+fn eevee_with_leftovers() -> Result<()> {
+    compare(EEVEE, 31, item::LEFTOVERS, ESPEON)
 }
 
-gen3_regression! {
-    "A higher item index blocks friendship evolution. See docs/regressions.md.",
-    #[test]
-    fn eevee_with_berry() -> Result<()> {
-        compare(EEVEE, 31, item::BERRY, ESPEON)
-    }
+#[test]
+fn eevee_with_berry() -> Result<()> {
+    compare(EEVEE, 31, item::BERRY, ESPEON)
 }
 
 #[test]

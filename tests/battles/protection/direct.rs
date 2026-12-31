@@ -127,12 +127,7 @@ both_sides!(detect_against_swagger, direct(DETECT, SWAGGER));
 both_sides!(endure_against_swagger, direct(ENDURE, SWAGGER));
 both_sides!(protect_against_thief, direct(PROTECT, THIEF));
 both_sides!(detect_against_thief, direct(DETECT, THIEF));
-both_sides!(
-    endure_against_thief,
-    direct(ENDURE, THIEF),
-    ignore_gen3_player =
-        "Gen3 opponents can take the player's item through Endure. See docs/regressions.md."
-);
+both_sides!(endure_against_thief, direct(ENDURE, THIEF));
 both_sides!(protect_against_disable, direct(PROTECT, DISABLE));
 both_sides!(detect_against_disable, direct(DETECT, DISABLE));
 both_sides!(endure_against_disable, direct(ENDURE, DISABLE));
@@ -178,8 +173,7 @@ gen3_only! {
     both_sides!(detect_against_will_o_wisp, burn(DETECT));
     both_sides!(
         endure_against_will_o_wisp,
-        burn(ENDURE),
-        ignore_both = "Will-O-Wisp inflicts poison. See docs/regressions.md."
+        burn(ENDURE)
     );
     fn items(side: Side, shield: Move, attack: Move) -> Result<()> {
         let mut b = battle(
@@ -215,14 +209,12 @@ gen3_only! {
     both_sides!(detect_against_trick, items(DETECT, TRICK));
     both_sides!(
         endure_against_trick,
-        items(ENDURE, TRICK),
-        ignore_gen3_opponent = "Trick has no swap effect. See docs/regressions.md."
+        items(ENDURE, TRICK)
     );
     both_sides!(protect_against_knock_off, items(PROTECT, KNOCK_OFF));
     both_sides!(detect_against_knock_off, items(DETECT, KNOCK_OFF));
     both_sides!(
         endure_against_knock_off,
-        items(ENDURE, KNOCK_OFF),
-        ignore_both = "Knock Off still permits Leftovers recovery. See docs/regressions.md."
+        items(ENDURE, KNOCK_OFF)
     );
 }

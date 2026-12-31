@@ -28,12 +28,9 @@ fn capture(size: usize, held: Item, player: Move, wild: Move) -> Result<()> {
     assert_eq!(end.messages.contains("PickedUpPayDayMoney"), cash > 0);
     Ok(())
 }
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_pay_day_against_splash_with_no_item() -> Result<()> {
-        capture(5, NO_ITEM, PAY_DAY, SPLASH)
-    }
+#[test]
+fn party_pay_day_against_splash_with_no_item() -> Result<()> {
+    capture(5, NO_ITEM, PAY_DAY, SPLASH)
 }
 
 #[test]
@@ -41,12 +38,9 @@ fn party_tackle_against_splash_with_no_item() -> Result<()> {
     capture(5, NO_ITEM, TACKLE, SPLASH)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_splash_against_pay_day_with_no_item() -> Result<()> {
-        capture(5, NO_ITEM, SPLASH, PAY_DAY)
-    }
+#[test]
+fn party_splash_against_pay_day_with_no_item() -> Result<()> {
+    capture(5, NO_ITEM, SPLASH, PAY_DAY)
 }
 
 #[test]
@@ -54,28 +48,19 @@ fn party_splash_against_tackle_with_no_item() -> Result<()> {
     capture(5, NO_ITEM, SPLASH, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_pay_day_against_pay_day_with_no_item() -> Result<()> {
-        capture(5, NO_ITEM, PAY_DAY, PAY_DAY)
-    }
+#[test]
+fn party_pay_day_against_pay_day_with_no_item() -> Result<()> {
+    capture(5, NO_ITEM, PAY_DAY, PAY_DAY)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_pay_day_against_tackle_with_no_item() -> Result<()> {
-        capture(5, NO_ITEM, PAY_DAY, TACKLE)
-    }
+#[test]
+fn party_pay_day_against_tackle_with_no_item() -> Result<()> {
+    capture(5, NO_ITEM, PAY_DAY, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_tackle_against_pay_day_with_no_item() -> Result<()> {
-        capture(5, NO_ITEM, TACKLE, PAY_DAY)
-    }
+#[test]
+fn party_tackle_against_pay_day_with_no_item() -> Result<()> {
+    capture(5, NO_ITEM, TACKLE, PAY_DAY)
 }
 
 #[test]
@@ -83,12 +68,9 @@ fn party_tackle_against_tackle_with_no_item() -> Result<()> {
     capture(5, NO_ITEM, TACKLE, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_pay_day_against_splash_with_amulet_coin() -> Result<()> {
-        capture(5, AMULET_COIN, PAY_DAY, SPLASH)
-    }
+#[test]
+fn party_pay_day_against_splash_with_amulet_coin() -> Result<()> {
+    capture(5, AMULET_COIN, PAY_DAY, SPLASH)
 }
 
 #[test]
@@ -96,12 +78,9 @@ fn party_tackle_against_splash_with_amulet_coin() -> Result<()> {
     capture(5, AMULET_COIN, TACKLE, SPLASH)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_splash_against_pay_day_with_amulet_coin() -> Result<()> {
-        capture(5, AMULET_COIN, SPLASH, PAY_DAY)
-    }
+#[test]
+fn party_splash_against_pay_day_with_amulet_coin() -> Result<()> {
+    capture(5, AMULET_COIN, SPLASH, PAY_DAY)
 }
 
 #[test]
@@ -109,28 +88,19 @@ fn party_splash_against_tackle_with_amulet_coin() -> Result<()> {
     capture(5, AMULET_COIN, SPLASH, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_pay_day_against_pay_day_with_amulet_coin() -> Result<()> {
-        capture(5, AMULET_COIN, PAY_DAY, PAY_DAY)
-    }
+#[test]
+fn party_pay_day_against_pay_day_with_amulet_coin() -> Result<()> {
+    capture(5, AMULET_COIN, PAY_DAY, PAY_DAY)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_pay_day_against_tackle_with_amulet_coin() -> Result<()> {
-        capture(5, AMULET_COIN, PAY_DAY, TACKLE)
-    }
+#[test]
+fn party_pay_day_against_tackle_with_amulet_coin() -> Result<()> {
+    capture(5, AMULET_COIN, PAY_DAY, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn party_tackle_against_pay_day_with_amulet_coin() -> Result<()> {
-        capture(5, AMULET_COIN, TACKLE, PAY_DAY)
-    }
+#[test]
+fn party_tackle_against_pay_day_with_amulet_coin() -> Result<()> {
+    capture(5, AMULET_COIN, TACKLE, PAY_DAY)
 }
 
 #[test]
@@ -138,12 +108,9 @@ fn party_tackle_against_tackle_with_amulet_coin() -> Result<()> {
     capture(5, AMULET_COIN, TACKLE, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_pay_day_against_splash_with_no_item() -> Result<()> {
-        capture(6, NO_ITEM, PAY_DAY, SPLASH)
-    }
+#[test]
+fn box_pay_day_against_splash_with_no_item() -> Result<()> {
+    capture(6, NO_ITEM, PAY_DAY, SPLASH)
 }
 
 #[test]
@@ -151,12 +118,9 @@ fn box_tackle_against_splash_with_no_item() -> Result<()> {
     capture(6, NO_ITEM, TACKLE, SPLASH)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_splash_against_pay_day_with_no_item() -> Result<()> {
-        capture(6, NO_ITEM, SPLASH, PAY_DAY)
-    }
+#[test]
+fn box_splash_against_pay_day_with_no_item() -> Result<()> {
+    capture(6, NO_ITEM, SPLASH, PAY_DAY)
 }
 
 #[test]
@@ -164,28 +128,19 @@ fn box_splash_against_tackle_with_no_item() -> Result<()> {
     capture(6, NO_ITEM, SPLASH, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_pay_day_against_pay_day_with_no_item() -> Result<()> {
-        capture(6, NO_ITEM, PAY_DAY, PAY_DAY)
-    }
+#[test]
+fn box_pay_day_against_pay_day_with_no_item() -> Result<()> {
+    capture(6, NO_ITEM, PAY_DAY, PAY_DAY)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_pay_day_against_tackle_with_no_item() -> Result<()> {
-        capture(6, NO_ITEM, PAY_DAY, TACKLE)
-    }
+#[test]
+fn box_pay_day_against_tackle_with_no_item() -> Result<()> {
+    capture(6, NO_ITEM, PAY_DAY, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_tackle_against_pay_day_with_no_item() -> Result<()> {
-        capture(6, NO_ITEM, TACKLE, PAY_DAY)
-    }
+#[test]
+fn box_tackle_against_pay_day_with_no_item() -> Result<()> {
+    capture(6, NO_ITEM, TACKLE, PAY_DAY)
 }
 
 #[test]
@@ -193,12 +148,9 @@ fn box_tackle_against_tackle_with_no_item() -> Result<()> {
     capture(6, NO_ITEM, TACKLE, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_pay_day_against_splash_with_amulet_coin() -> Result<()> {
-        capture(6, AMULET_COIN, PAY_DAY, SPLASH)
-    }
+#[test]
+fn box_pay_day_against_splash_with_amulet_coin() -> Result<()> {
+    capture(6, AMULET_COIN, PAY_DAY, SPLASH)
 }
 
 #[test]
@@ -206,12 +158,9 @@ fn box_tackle_against_splash_with_amulet_coin() -> Result<()> {
     capture(6, AMULET_COIN, TACKLE, SPLASH)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_splash_against_pay_day_with_amulet_coin() -> Result<()> {
-        capture(6, AMULET_COIN, SPLASH, PAY_DAY)
-    }
+#[test]
+fn box_splash_against_pay_day_with_amulet_coin() -> Result<()> {
+    capture(6, AMULET_COIN, SPLASH, PAY_DAY)
 }
 
 #[test]
@@ -219,28 +168,19 @@ fn box_splash_against_tackle_with_amulet_coin() -> Result<()> {
     capture(6, AMULET_COIN, SPLASH, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_pay_day_against_pay_day_with_amulet_coin() -> Result<()> {
-        capture(6, AMULET_COIN, PAY_DAY, PAY_DAY)
-    }
+#[test]
+fn box_pay_day_against_pay_day_with_amulet_coin() -> Result<()> {
+    capture(6, AMULET_COIN, PAY_DAY, PAY_DAY)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_pay_day_against_tackle_with_amulet_coin() -> Result<()> {
-        capture(6, AMULET_COIN, PAY_DAY, TACKLE)
-    }
+#[test]
+fn box_pay_day_against_tackle_with_amulet_coin() -> Result<()> {
+    capture(6, AMULET_COIN, PAY_DAY, TACKLE)
 }
 
-gen3_regression! {
-    "Gen3 awards Pay Day money after a capture. See docs/regressions.md.",
-    #[test]
-    fn box_tackle_against_pay_day_with_amulet_coin() -> Result<()> {
-        capture(6, AMULET_COIN, TACKLE, PAY_DAY)
-    }
+#[test]
+fn box_tackle_against_pay_day_with_amulet_coin() -> Result<()> {
+    capture(6, AMULET_COIN, TACKLE, PAY_DAY)
 }
 
 #[test]

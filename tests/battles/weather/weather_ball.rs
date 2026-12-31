@@ -22,11 +22,11 @@ fn damage(side:Side,setup:Move,expected:u16)->Result<()>{
 }
 both_sides!(clear_type, element(SPLASH,types::NORMAL));
 both_sides!(clear_damage, damage(SPLASH,24));
-both_sides!(sun_type, element(SUNNY_DAY,types::FIRE), ignore_gen3 = "Weather Ball stays Normal with unchanged damage. See docs/regressions.md.");
-both_sides!(sun_damage, damage(SUNNY_DAY,70), ignore_gen3 = "Weather Ball stays Normal with unchanged damage. See docs/regressions.md.");
-both_sides!(rain_type, element(RAIN_DANCE,types::WATER), ignore_gen3 = "Weather Ball stays Normal with unchanged damage. See docs/regressions.md.");
-both_sides!(rain_damage, damage(RAIN_DANCE,70), ignore_gen3 = "Weather Ball stays Normal with unchanged damage. See docs/regressions.md.");
-both_sides!(sand_type, element(SANDSTORM,types::ROCK), ignore_gen3 = "Weather Ball stays Normal with unchanged damage. See docs/regressions.md.");
-both_sides!(sand_damage, damage(SANDSTORM,48), ignore_gen3 = "Weather Ball stays Normal with unchanged damage. See docs/regressions.md.");
-both_sides!(hail_type, element(HAIL,types::ICE), ignore_gen3 = "Weather Ball stays Normal with unchanged damage. See docs/regressions.md.");
-both_sides!(hail_damage, damage(HAIL,48), ignore_gen3 = "Weather Ball stays Normal with unchanged damage. See docs/regressions.md.");
+both_sides!(sun_type, element(SUNNY_DAY,types::FIRE));
+both_sides!(sun_damage, damage(SUNNY_DAY,70));
+both_sides!(rain_type, element(RAIN_DANCE,types::WATER));
+both_sides!(rain_damage, damage(RAIN_DANCE,70));
+both_sides!(sand_type, element(SANDSTORM,types::ROCK));
+both_sides!(sand_damage, damage(SANDSTORM,48));
+both_sides!(hail_type, element(HAIL,types::ICE));
+both_sides!(hail_damage, damage(HAIL,48));

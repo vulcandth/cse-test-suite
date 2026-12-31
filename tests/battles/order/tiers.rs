@@ -124,38 +124,31 @@ both_sides!(
 gen3_only! {
     both_sides!(
         slower_fake_out_against_splash,
-        compare((FAKE_OUT, 1), (SPLASH, 0)),
-        ignore_both = "Gen3 priority differs from its generation table. See docs/regressions.md."
+        compare((FAKE_OUT, 1), (SPLASH, 0))
     );
     both_sides!(
         slower_snatch_against_protect,
-        compare((SNATCH, 4), (PROTECT, GUARD)),
-        ignore_both = "Gen3 priority differs from its generation table. See docs/regressions.md."
+        compare((SNATCH, 4), (PROTECT, GUARD))
     );
     both_sides!(
         slower_magic_coat_against_endure,
-        compare((MAGIC_COAT, 4), (ENDURE, GUARD)),
-        ignore_both = "Gen3 priority differs from its generation table. See docs/regressions.md."
+        compare((MAGIC_COAT, 4), (ENDURE, GUARD))
     );
     both_sides!(
         slower_tackle_against_focus_punch,
-        compare((TACKLE, 0), (FOCUS_PUNCH, -3)),
-        ignore_both = "Gen3 priority differs from its generation table. See docs/regressions.md."
+        compare((TACKLE, 0), (FOCUS_PUNCH, -3))
     );
     both_sides!(
         slower_vital_throw_against_focus_punch,
-        compare((VITAL_THROW, -1), (FOCUS_PUNCH, -3)),
-        ignore_both = "Gen3 priority differs from its generation table. See docs/regressions.md."
+        compare((VITAL_THROW, -1), (FOCUS_PUNCH, -3))
     );
     both_sides!(
         slower_splash_against_revenge,
-        compare((SPLASH, 0), (REVENGE, -4)),
-        ignore_both = "Gen3 priority differs from its generation table. See docs/regressions.md."
+        compare((SPLASH, 0), (REVENGE, -4))
     );
     both_sides!(
         slower_revenge_against_counter,
-        compare((REVENGE, -4), (COUNTER, REFLECTED)),
-        ignore_both = "Gen3 priority differs from its generation table. See docs/regressions.md."
+        compare((REVENGE, -4), (COUNTER, REFLECTED))
     );
 }
 

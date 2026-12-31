@@ -84,7 +84,6 @@ macro_rules! field_lead {
             }
 
             #[test]
-            #[ignore = "An Egg supplies its species’ field ability. See docs/regressions.md."]
             fn an_egg_has_no_field_ability() -> Result<()> {
                 lead($mon, true, 0)
             }

@@ -8,19 +8,16 @@ fn move_data() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Gen3 Bounce hits on the charging turn"]
 fn damage_at_the_highest_roll() -> Result<()> {
     check_power(BOUNCE, types::FLYING, Physical(85), 15)
 }
 
 #[test]
-#[ignore = "Gen3 Bounce hits on the charging turn"]
 fn damage_at_the_lowest_roll() -> Result<()> {
     check_power(BOUNCE, types::FLYING, Physical(85), 0)
 }
 
 #[test]
-#[ignore = "Gen3 Bounce hits on the charging turn"]
 fn protect_prevents_damage() -> Result<()> {
     protected(BOUNCE, types::FLYING)
 }

@@ -30,7 +30,7 @@ fn damage(
 }
 
 macro_rules! damage_at {
-    ($name:ident,$stage:expr,$offense:expr,$defense:expr $(,$reason:literal)?) => {
+    ($name:ident,$stage:expr,$offense:expr,$defense:expr) => {
         mod $name {
             use super::*;
             both_sides!(attack, damage(STRENGTH, true, Attack, $stage, $offense));
@@ -38,38 +38,20 @@ macro_rules! damage_at {
                 special_attack,
                 damage(WATERFALL, true, SpAttack, $stage, $offense)
             );
-            both_sides!(defense, damage(STRENGTH, false, Defense, $stage, $defense) $(,ignore_gen3=$reason)?);
+            both_sides!(defense, damage(STRENGTH, false, Defense, $stage, $defense));
             both_sides!(
                 special_defense,
-                damage(WATERFALL, false, SpDefense, $stage, $defense) $(,ignore_gen3=$reason)?
+                damage(WATERFALL, false, SpDefense, $stage, $defense)
             );
         }
     };
 }
 damage_at!(minus_six, -6, 10, 142);
-damage_at!(
-    minus_five,
-    -5,
-    11,
-    if crate::GEN == 2 { 130 } else { 126 },
-    "Gen3 rounds the Defense multiplier before applying it. See docs/regressions.md."
-);
-damage_at!(
-    minus_four,
-    -4,
-    13,
-    if crate::GEN == 2 { 110 } else { 107 },
-    "Gen3 rounds the Defense multiplier before applying it. See docs/regressions.md."
-);
+damage_at!(minus_five, -5, 11, if crate::GEN == 2 { 130 } else { 126 });
+damage_at!(minus_four, -4, 13, if crate::GEN == 2 { 110 } else { 107 });
 damage_at!(minus_three, -3, 16, 90);
 damage_at!(minus_two, -2, 19, 72);
-damage_at!(
-    minus_one,
-    -1,
-    25,
-    if crate::GEN == 2 { 55 } else { 54 },
-    "Gen3 rounds the Defense multiplier before applying it. See docs/regressions.md."
-);
+damage_at!(minus_one, -1, 25, if crate::GEN == 2 { 55 } else { 54 });
 damage_at!(neutral, 0, 37, 37);
 damage_at!(plus_one, 1, 54, 25);
 damage_at!(plus_two, 2, 72, 19);

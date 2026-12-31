@@ -74,8 +74,7 @@ fn asleep(side: Side, action: Move, ticks: u8, works: bool) -> Result<()> {
 }
 both_sides!(
     sleep_talk_resets_rest_only_on_core,
-    asleep(SLEEP_TALK, 3, crate::GEN == 2),
-    ignore_gen3 = "Sleep Talk can restart Rest on Gen3. See docs/regressions.md."
+    asleep(SLEEP_TALK, 3, crate::GEN == 2)
 );
 both_sides!(sleep_blocks_a_direct_rest, asleep(REST, 3, false));
 both_sides!(rest_works_on_the_wake_turn, asleep(REST, 1, true));

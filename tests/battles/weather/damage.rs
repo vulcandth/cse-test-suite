@@ -130,12 +130,10 @@ gen3_only! {
     );
     both_sides!(
         sand_while_diving,
-        exposure(SANDSTORM, EEVEE, DIVE, 50, true),
-        ignore_gen3 = "Dive takes storm damage underwater. See docs/regressions.md."
+        exposure(SANDSTORM, EEVEE, DIVE, 50, true)
     );
     both_sides!(
         hail_while_diving,
-        exposure(HAIL, EEVEE, DIVE, 50, true),
-        ignore_gen3 = "Dive takes storm damage underwater. See docs/regressions.md."
+        exposure(HAIL, EEVEE, DIVE, 50, true)
     );
 }

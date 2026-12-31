@@ -2,8 +2,7 @@ use super::*;
 
 both_sides!(
     an_empty_slot_permits_theft,
-    steal(COVET, NO_ITEM, METAL_COAT, true),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    steal(COVET, NO_ITEM, METAL_COAT, true)
 );
 both_sides!(
     an_occupied_slot_prevents_theft,
@@ -23,8 +22,7 @@ both_sides!(
 );
 both_sides!(
     a_pink_bow_is_removable,
-    steal(COVET, NO_ITEM, PINK_BOW, true),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    steal(COVET, NO_ITEM, PINK_BOW, true)
 );
 both_sides!(
     flower_mail_stays_on_the_target,
@@ -68,33 +66,27 @@ both_sides!(
 );
 both_sides!(
     metal_coat_on_a_knockout,
-    knockout(COVET, 1),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    knockout(COVET, 1)
 );
 both_sides!(
     metal_coat_on_a_survivor,
-    knockout(COVET, 120),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    knockout(COVET, 120)
 );
 both_sides!(
     a_berry_heals_the_new_holder,
-    recovery(COVET, BERRY, 10, true),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    recovery(COVET, BERRY, 10, true)
 );
 both_sides!(
     leftovers_heal_the_new_holder,
-    recovery(COVET, LEFTOVERS, 10, false),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    recovery(COVET, LEFTOVERS, 10, false)
 );
 both_sides!(
     a_metal_coat_does_not_heal,
-    recovery(COVET, METAL_COAT, 0, false),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    recovery(COVET, METAL_COAT, 0, false)
 );
 both_sides!(
     an_empty_slot_intercepts_the_berry,
-    intercept(COVET, NO_ITEM),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    intercept(COVET, NO_ITEM)
 );
 both_sides!(
     an_occupied_slot_lets_the_target_eat,
@@ -118,53 +110,43 @@ fn immunity(side: Side, species: Species) -> Result<()> {
 both_sides!(ghost_immunity_prevents_theft, immunity(GASTLY));
 both_sides!(
     normal_types_can_be_hit,
-    immunity(EEVEE),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    immunity(EEVEE)
 );
 
 both_sides!(
     a_berry_at_half_moving_first,
-    receive(COVET, 87, true),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    receive(COVET, 87, true)
 );
 both_sides!(
     a_berry_at_half_moving_last,
-    receive(COVET, 87, false),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    receive(COVET, 87, false)
 );
 both_sides!(
     a_berry_above_half_moving_first,
-    receive(COVET, 88, true),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    receive(COVET, 88, true)
 );
 both_sides!(
     a_berry_above_half_moving_last,
-    receive(COVET, 88, false),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    receive(COVET, 88, false)
 );
 both_sides!(
     a_berry_before_seismic_toss_at_50,
-    survive(COVET, BERRY, 50),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    survive(COVET, BERRY, 50)
 );
 both_sides!(
     a_berry_before_seismic_toss_at_51,
-    survive(COVET, BERRY, 51),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    survive(COVET, BERRY, 51)
 );
 both_sides!(
     a_metal_coat_before_seismic_toss_at_50,
-    survive(COVET, METAL_COAT, 50),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    survive(COVET, METAL_COAT, 50)
 );
 both_sides!(
     a_metal_coat_before_seismic_toss_at_51,
-    survive(COVET, METAL_COAT, 51),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    survive(COVET, METAL_COAT, 51)
 );
 both_sides!(
     brightpowder_on_a_hit,
-    powder(COVET, 0),
-    ignore_gen3_opponent = "Gen3 opponents can take the player’s item. See docs/regressions.md."
+    powder(COVET, 0)
 );
 both_sides!(brightpowder_on_a_miss, powder(COVET, 255));

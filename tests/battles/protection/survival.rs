@@ -117,21 +117,9 @@ fn substitute(side: Side, movement: Move, setup: Move) -> Result<()> {
     }
     Ok(())
 }
-both_sides!(
-    protect_behind_a_substitute,
-    substitute(PROTECT, SUBSTITUTE),
-    ignore_gen3 = "Protection still fails behind a substitute. See docs/regressions.md."
-);
+both_sides!(protect_behind_a_substitute, substitute(PROTECT, SUBSTITUTE));
 both_sides!(protect_without_a_substitute, substitute(PROTECT, SPLASH));
-both_sides!(
-    detect_behind_a_substitute,
-    substitute(DETECT, SUBSTITUTE),
-    ignore_gen3 = "Protection still fails behind a substitute. See docs/regressions.md."
-);
+both_sides!(detect_behind_a_substitute, substitute(DETECT, SUBSTITUTE));
 both_sides!(detect_without_a_substitute, substitute(DETECT, SPLASH));
-both_sides!(
-    endure_behind_a_substitute,
-    substitute(ENDURE, SUBSTITUTE),
-    ignore_gen3 = "Protection still fails behind a substitute. See docs/regressions.md."
-);
+both_sides!(endure_behind_a_substitute, substitute(ENDURE, SUBSTITUTE));
 both_sides!(endure_without_a_substitute, substitute(ENDURE, SPLASH));

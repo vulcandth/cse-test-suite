@@ -13,8 +13,7 @@ both_sides!(
         types::GRASS,
         Special(55),
         true
-    ),
-    ignore_gen3 = "The item bonus is applied after division. See docs/regressions.md."
+    )
 );
 both_sides!(
     normal_damage_without_the_item,

@@ -102,39 +102,21 @@ fn curl(side: Side, attack: Move, next: Action, boost: bool) -> Result<()> {
 }
 
 both_sides!(rollout_hit_1_damage, damage(ROLLOUT, 1));
-both_sides!(
-    rollout_hit_2_damage,
-    damage(ROLLOUT, 2),
-    ignore_gen3 = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
-);
-both_sides!(
-    rollout_hit_3_damage,
-    damage(ROLLOUT, 3),
-    ignore_gen3 = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
-);
-both_sides!(
-    rollout_hit_4_damage,
-    damage(ROLLOUT, 4),
-    ignore_gen3 = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
-);
-both_sides!(
-    rollout_hit_5_damage,
-    damage(ROLLOUT, 5),
-    ignore_gen3 = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
-);
+both_sides!(rollout_hit_2_damage, damage(ROLLOUT, 2));
+both_sides!(rollout_hit_3_damage, damage(ROLLOUT, 3));
+both_sides!(rollout_hit_4_damage, damage(ROLLOUT, 4));
+both_sides!(rollout_hit_5_damage, damage(ROLLOUT, 5));
 both_sides!(rollout_lock_after_hit_4, chain(ROLLOUT, 4));
 both_sides!(rollout_lock_after_hit_5, chain(ROLLOUT, 5));
 both_sides!(rollout_resets_on_protect, reset(ROLLOUT, PROTECT));
 both_sides!(rollout_resets_on_miss, reset(ROLLOUT, SPLASH));
 both_sides!(
     rollout_after_two_curls,
-    curl(ROLLOUT, DEFENSE_CURL.into(), true),
-    ignore_gen3 = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
+    curl(ROLLOUT, DEFENSE_CURL.into(), true)
 );
 both_sides!(
     rollout_after_curl_and_splash,
-    curl(ROLLOUT, SPLASH.into(), true),
-    ignore_gen3 = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
+    curl(ROLLOUT, SPLASH.into(), true)
 );
 both_sides!(
     rollout_after_curl_and_switch,
@@ -142,31 +124,26 @@ both_sides!(
 );
 both_sides!(
     rollout_after_curl_and_baton_pass,
-    curl(ROLLOUT, BATON_PASS.into(), crate::GEN == 2),
-    ignore_gen3 = "Baton Pass retains the Defense Curl flag. See docs/regressions.md."
+    curl(ROLLOUT, BATON_PASS.into(), crate::GEN == 2)
 );
 
 gen3_only! {
     both_sides!(ice_ball_hit_1_damage, damage(ICE_BALL, 1));
     both_sides!(
         ice_ball_hit_2_damage,
-        damage(ICE_BALL, 2),
-        ignore_both = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
+        damage(ICE_BALL, 2)
     );
     both_sides!(
         ice_ball_hit_3_damage,
-        damage(ICE_BALL, 3),
-        ignore_both = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
+        damage(ICE_BALL, 3)
     );
     both_sides!(
         ice_ball_hit_4_damage,
-        damage(ICE_BALL, 4),
-        ignore_both = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
+        damage(ICE_BALL, 4)
     );
     both_sides!(
         ice_ball_hit_5_damage,
-        damage(ICE_BALL, 5),
-        ignore_both = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
+        damage(ICE_BALL, 5)
     );
     both_sides!(ice_ball_lock_after_hit_4, chain(ICE_BALL, 4));
     both_sides!(ice_ball_lock_after_hit_5, chain(ICE_BALL, 5));
@@ -174,13 +151,11 @@ gen3_only! {
     both_sides!(ice_ball_resets_on_miss, reset(ICE_BALL, SPLASH));
     both_sides!(
         ice_ball_after_two_curls,
-        curl(ICE_BALL, DEFENSE_CURL.into(), true),
-        ignore_both = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
+        curl(ICE_BALL, DEFENSE_CURL.into(), true)
     );
     both_sides!(
         ice_ball_after_curl_and_splash,
-        curl(ICE_BALL, SPLASH.into(), true),
-        ignore_both = "Gen3 doubles damage after the base calculation. See docs/regressions.md."
+        curl(ICE_BALL, SPLASH.into(), true)
     );
     both_sides!(
         ice_ball_after_curl_and_switch,
@@ -188,7 +163,6 @@ gen3_only! {
     );
     both_sides!(
         ice_ball_after_curl_and_baton_pass,
-        curl(ICE_BALL, BATON_PASS.into(), crate::GEN == 2),
-        ignore_both = "Baton Pass retains the Defense Curl flag. See docs/regressions.md."
+        curl(ICE_BALL, BATON_PASS.into(), crate::GEN == 2)
     );
 }
