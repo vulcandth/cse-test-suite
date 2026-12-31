@@ -90,6 +90,7 @@ fn collect(b: &mut Emulator) -> Result<()> {
 }
 
 mod box_rules;
+mod breeding;
 mod buffer;
 mod capacity;
 mod collection;
@@ -112,6 +113,7 @@ mod stones;
 mod storage;
 mod tower;
 mod trade;
+mod whirlpool;
 mod withdrawal;
 
 mod contest;

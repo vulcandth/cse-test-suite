@@ -43,13 +43,17 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo gen3 pc16::trade::` | Trade saves under conversion table pressure |
 | `cargo core pc16::mail::` | Mailbox item IDs during collection and reuse |
 | `cargo core link::` | Cable Club, linked turns, records, Tower entry and PC16 transfers |
+| `cargo core link::records::` | Repeat opponents, record limits and sorting on both consoles |
 | `cargo gen3 pc16::tower` | Tower opponents, retries and locked IDs |
 | `cargo core pc16::mart::` | Shop stock, sale prices and ID collection while loading a list |
 | `cargo gen3 pc16::inventory::` | Bag stacks, full pockets and items in the PC |
 | `cargo core pc16::scripts::` | Map locks, script operands and item names |
 | `cargo gen3 pc16::machines::` | TM and HM numbers, names, moves and compatibility |
-| `cargo gen3 level::hms::` | HM protection in a level-up prompt |
+| `cargo gen3 level::hms::` | Move protection across the full list and in level-up prompts |
+| `cargo gen3 pc16::whirlpool::` | The Johto field prompt, party search, Glacier Badge and map tile |
 | `cargo gen3 pc16::release::` | Release decisions for party and boxed Pokémon |
+| `cargo core pc16::breeding::` | Day Care compatibility, Egg moves, ID collection and hatch cycles |
+| `cargo gen3 pc16::breeding::` | Parent selection, inheritance and delivery in both deposit orders |
 | `cargo core pc16::hall_of_fame` | Hall of Fame records before and after saving |
 | `cargo core moves::tackle` | One move |
 | `cargo core locks::disable` | Disable, PP Ups and forced Struggle |
@@ -167,6 +171,10 @@ If either action is invalid, `turn` rejects it before the game advances. Correct
 For [random choices](tests/battles/rng.rs), use `accuracy_roll`, `critical_roll`, `damage_roll` or `effect_roll` to target a side. Use `roll_for` with the caller label from `turn.random_checks` for another decision. For [Metronome](tests/battles/copying/metronome.rs), offer moves in order with `b.metronome([THIEF, SWORDS_DANCE])` and check the sampled indexes in `turn.metronome_draws`. The game decides whether to reroll. Required rolls must be consumed. The optional versions expire after one turn. `Battle::builder(...).seed(12345)` supplies repeatable bytes for otherwise unspecified rolls.
 
 Tests of a specific routine can also use the [emulator](src/emulator.rs) directly. [Link and Tower entry](tests/battles/link/party.rs) checks an existing party record. For a serial exchange, [CableClub](src/link.rs) takes two independent rosters. Call `.enter()`, `.exchange_parties()`, `.send_out()` and `.into_battle()` to run the [opening](tests/battles/link/entry.rs). For [turn tests](tests/battles/link/turns.rs), `.battle(Some(stream))` exchanges parties and initializes both leads directly to test later turns independently of the opening. Only the first console is seeded.
+
+Use `CableClub::new` for an empty Colosseum record. To test a [rematch](tests/battles/link/records.rs), write the previous scores into each emulator’s SRAM and pass both rosters to `CableClub::with_records`. Call `.finish()?` after the battle to update the scores.
+
+For [Day Care checks](docs/sources.md#day-care-and-egg-moves), start with two deposited parents and call `DayCare_InitBreeding`. When one step remains, `emu.day_care_roll(roll)?` advances the game through the Egg check. It supplies the final random byte on Core or a value from 0 to 99 on Gen3.
 
 For [evolution stones](docs/sources.md#evolution-stones), supply the stack with `.bag(...)` and start from `.roster()?`. Use `emu.stone_labels(stone)?` for the party menu, `emu.use_stone(stone, slot)?` for the item effect and `emu.bag_quantity(stone)?` for the remaining count.
 

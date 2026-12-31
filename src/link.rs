@@ -80,10 +80,18 @@ pub struct CableClub {
 
 impl CableClub {
     /// Supply two independent rosters. The player approaches the
-    /// receptionist first and supplies the internal clock.
+    /// receptionist first and supplies the internal clock. Both start
+    /// with an empty Colosseum record.
     pub fn new(mut player: Emulator, mut opponent: Emulator) -> Result<Self> {
         for b in [&mut player, &mut opponent] {
             b.write("sLinkBattleStats", &[0; 96])?;
+        }
+        Self::with_records(player, opponent)
+    }
+
+    /// Start the same session with the Colosseum records already in SRAM.
+    pub fn with_records(mut player: Emulator, mut opponent: Emulator) -> Result<Self> {
+        for b in [&mut player, &mut opponent] {
             b.call("WriteOAMDMACodeToHRAM")?;
             b.call("InitSound")?;
             b.set("hSerialConnectionStatus", 0xff)?;

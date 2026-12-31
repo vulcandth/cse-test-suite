@@ -14,6 +14,7 @@ mod opening;
 mod parties;
 mod party;
 mod random;
+mod records;
 mod results;
 mod simultaneous;
 mod switches;

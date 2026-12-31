@@ -46,4 +46,6 @@ cargo battle --no-fail-fast
 cargo battle --no-fail-fast -- --ignored
 ```
 
-Compare the last command's failures with the recorded results. Keep ROMs, saves, symbol files and local source checkouts out of Git.
+Compare the last command's failures with the recorded results. Update the pass counts and totals at the top of the [report](docs/regressions.md) for both branches. Exclude harness unit tests from those counts. Run `python scripts/check-regressions.py gen3` and `python scripts/check-regressions.py core --crystal` to check the totals and each reported outcome.
+
+Keep ROMs, saves, symbol files and local source checkouts out of Git.

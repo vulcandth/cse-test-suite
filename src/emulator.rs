@@ -299,6 +299,59 @@ impl Emulator {
         Ok(cpu)
     }
 
+    // Run the current subroutine normally, stopping before its caller
+    // consumes the result. The caller can be in a banked ROM window.
+    fn resume_caller(&mut self) -> Result<u16> {
+        let address = self.return_address();
+        let bank = self
+            .gb
+            .inspect()
+            .rom_mapping(address)
+            .context("caller outside ROM")?;
+        let resume = Breakpoint { address, bank };
+        ensure!(
+            self.until(&[resume, RETURN])? == resume,
+            "did not return to the caller"
+        );
+        Ok(address)
+    }
+
+    /// Advance one Day Care step that is due to check for an Egg. Replace
+    /// only the final eligibility draw. Core also rolls a new wait time.
+    pub fn day_care_roll(&mut self, roll: u8) -> Result<()> {
+        let (decision, draw) = if self.gen3 {
+            ensure!(roll < 100, "Gen3 Egg roll must be below 100");
+            ("DayCareStep.got_odds", "RandomRange")
+        } else {
+            ("DayCareStep.okay", "Random")
+        };
+        let decision = self.rom.symbol(decision)?.breakpoint()?;
+        let draw = self.rom.symbol(draw)?.breakpoint()?;
+        let sp = self.begin("DayCareStep")?;
+        ensure!(
+            self.until(&[decision, RETURN])? == decision,
+            "no Day Care check on this step"
+        );
+        ensure!(self.until(&[draw, RETURN])? == draw, "missing Egg roll");
+        if self.gen3 {
+            ensure!(
+                self.gb.inspect().cpu().a == 100,
+                "unexpected Egg roll range"
+            );
+        }
+        let address = self.resume_caller()?;
+        let mut next = [0];
+        self.gb.inspect().read(address, &mut next);
+        ensure!(next == [0xb8], "expected cp b after the Egg roll");
+        self.reg(Register::AF, u16::from(roll) << 8);
+        self.until(&[RETURN])?;
+        ensure!(
+            self.gb.inspect().cpu().sp == sp,
+            "unbalanced Day Care stack"
+        );
+        Ok(())
+    }
+
     /// Offer trainer and party candidates to the Battle Tower. The sampler
     /// adds B to hRandomAdd after each Random call. Control that sum and leave
     /// rejection, conversion, retries and party generation to the game.
@@ -310,17 +363,7 @@ impl Emulator {
             let candidate = *candidates
                 .get(draws)
                 .context("ran out of Tower candidates")?;
-            let address = self.return_address();
-            let bank = self
-                .gb
-                .inspect()
-                .rom_mapping(address)
-                .context("Tower sampler outside ROM")?;
-            let resume = Breakpoint { address, bank };
-            ensure!(
-                self.until(&[resume, RETURN])? == resume,
-                "lost the Tower sampler"
-            );
+            let address = self.resume_caller()?;
             let mut next = [0; 3];
             self.gb.inspect().read(address, &mut next);
             let add = self.rom.symbol("hRandomAdd")?;

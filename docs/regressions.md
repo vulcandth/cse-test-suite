@@ -1,16 +1,18 @@
 # Separate regression tests
 
-**[Core 5eab7a80][game-5eab7a80] passed 13,375 of 13,391 checks. [Gen3 fc3e7710][game-fc3e7710] passed 16,115 of 16,156 checks.**
+**[Core 5eab7a80][game-5eab7a80] passed 13,560 of 13,604 checks. [Gen3 fc3e7710][game-fc3e7710] passed 16,314 of 16,406 checks.**
 
-The tables below list 16 Core and 41 Gen3 failures in 7 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 44 Core and 92 Gen3 failures in 11 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/a2d0414aa3e38148e2ad4092f6d2c88e7918c3d4/docs/regressions.md) recorded 25 Core and 1,589 Gen3 failures. The [Core comment update](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/160) produced a byte-identical ROM. The [shop fix](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/166) restored nine Core checks. The [Gen3 changes](https://github.com/fellowship-of-the-roms/CrystalShireEngine/compare/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820...fc3e77106c610710f19b1032b25a846eac8a452f) returned **1,548 checks** to the default suite. All 24 [Magnitude cases](https://github.com/vulcandth/cse-test-suite/blob/a2d0414aa3e38148e2ad4092f6d2c88e7918c3d4/docs/regressions.md#magnitude-command-dispatch-on-gen3) now complete, and the [linked battles and Tower opponents](https://github.com/vulcandth/cse-test-suite/blob/a2d0414aa3e38148e2ad4092f6d2c88e7918c3d4/docs/regressions.md#link-and-battle-tower-opponent-data) load the correct level and HP. All 41 [Nest Ball checks](../tests/battles/bag/nest_ball.rs) pass, including the level 29 rounding case and the cutoff at level 30. The remaining failures reproduced their previous values. The last [Core guide](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/167) and [Gen3 guide](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/168) updates left both ROMs and both symbol files byte-for-byte unchanged.
+After [suite PR #15](https://github.com/vulcandth/cse-test-suite/pull/15), nine Core checks and 1,548 Gen3 checks from the [earlier report](https://github.com/vulcandth/cse-test-suite/blob/a2d0414aa3e38148e2ad4092f6d2c88e7918c3d4/docs/regressions.md) returned to the default suite. The [post-merge run](https://github.com/vulcandth/cse-test-suite/blob/64e6fae387b28b34cddf292e3320a5c29d50d4cf/docs/regressions.md) recorded 16 Core and 41 Gen3 failures on the same game revisions.
 
-The [Johto field rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/161#issuecomment-8266521159) keeps Whirlpool protected alongside Rock Smash and Dive. All three moves now block replacement and release. The [new damage roll](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/143) changes eight Gen3 link expectations. With the same cable bytes, Tackle deals 18 HP and Present deals 29 or 43 HP at power 80 or 120. The fourth Tackle consumes three bytes on Gen3 and four on Core.
+The [Day Care tests](sources.md#day-care-and-egg-moves) add 164 Core and 200 Gen3 checks. Both games miss moves inherited through level-up and compatible machines. When delivery follows the compatibility check, Gen3 also chooses the wrong parent in mixed pairs and lets a female Eevee pass Flail when deposited before Ditto. The new checks account for 28 Core and 51 Gen3 failures.
 
-The [Gen3 escape change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/139) moved the threshold to register B. The harness now records the byte the game compares. At 50 Speed against 150, [attempt nine](../tests/battles/wild/speed.rs) always succeeds on Core. Gen3 wraps to 26, so a roll of 25 succeeds and 26 fails.
+To replay the Day Care checks, including the failures below, run `cargo core pc16::breeding:: -- --include-ignored` or `cargo gen3 pc16::breeding:: -- --include-ignored`.
 
-This run adds 6 Core checks and 124 Gen3 checks. Both builds exercise command dispatch and a linked battle from party exchange through the final score. Gen3 also covers move histories, temporary IDs, delayed attacks, accuracy, Dive, Bounce, Knock Off and Recycle. All the new checks pass. PC16 reproduces all 16 Core failures and the [nine earlier shop failures](https://github.com/fellowship-of-the-roms/pokecrystal16/issues/46). Original Crystal passes the eight comparable Mail exchanges and all 38 ordinary shop checks. It uses fixed item numbers and has no equivalent of collection during a shop lookup. See the [Core comparison](sources.md#original-crystal-comparison).
+Original Crystal passes all 148 applicable Day Care checks. PC16 reproduces the same 28 failures as Core and passes the other 136 checks. The 16 collection checks use temporary IDs that original Crystal does not have. With the corrections described below, separate diagnostic builds passed all 164 Core and 200 Gen3 checks. The tables use unmodified builds at the linked commits.
+
+Another 49 Core and 50 Gen3 checks cover [saved link records](../tests/battles/link/records.rs), [move protection across the full list](../tests/battles/level/hms.rs) and [Whirlpool in the field](../tests/pc16/whirlpool.rs). All pass, including the 47 original Crystal and 49 PC16 comparisons.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -21,6 +23,10 @@ The control tables show only tests that passed.
 
 | Test group | Failed checks | Observed behavior |
 | --- | ---: | --- |
+| [Gen3 parent selection at the Day Care](#gen3-parent-selection-at-the-day-care) | 20 | Gen3 uses the father’s family and the mother’s Egg moves in the tested mixed pairs. |
+| [Gen3 move inheritance with Ditto](#gen3-move-inheritance-with-ditto) | 1 | A female Eevee passes Flail to its offspring when Ditto is deposited second. |
+| [Shared level-up moves at the Day Care](#shared-level-up-moves-at-the-day-care) | 24 | Eevee and Squirtle miss moves that both parents know and the child can learn by level. |
+| [TM and HM moves at the Day Care](#tm-and-hm-moves-at-the-day-care) | 34 | The search for compatible machines stops at the first move on both branches. |
 | [Faint messages after recoil and Destiny Bond](#faint-messages-after-recoil-and-destiny-bond) | 8 | Gen3 announces the target before the attacker. |
 | [Faint messages at the end of Perish Song](#faint-messages-at-the-end-of-perish-song) | 2 | Gen3 announces the player first even when the opponent is faster. |
 | [Destiny Bond on either Double Kick strike](#destiny-bond-on-either-double-kick-strike) | 6 | Gen3 takes the attacker down on either strike. |
@@ -28,6 +34,157 @@ The control tables show only tests that passed.
 | [Traded Mail and recipient item IDs](#traded-mail-and-recipient-item-ids) | 12 | The recipient can see Flower Mail instead of Eon Mail or reattach a Berry instead of the letter. |
 | [Portrait Mail and recipient species IDs](#portrait-mail-and-recipient-species-ids) | 4 | A letter written for Eevee selects the recipient’s Pikachu for its portrait. |
 | [Mailbox item IDs after collection](#mailbox-item-ids-after-collection) | 16 | A stored letter loses its stationery when the item table clears or reuses the ID. |
+
+## Gen3 parent selection at the Day Care
+
+**Cause.** The [compatibility check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/pokemon/breeding.asm#L14-L36) leaves the second parent’s gender in `wTempMonGender`. When [generating the Egg](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/events/daycare.asm#L532-L578), the game copies the first parent’s IVs and species but leaves the gender unchanged. [GetGender](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/pokemon/mon_stats.asm#L124-L183) reads the gender bit from that temporary record. The [delivery tests](../tests/pc16/breeding.rs) collect the Egg immediately after the successful Day Care step. With that temporary value, the game chooses the male parent as the mother. It [uses the female parent’s moves](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/pokemon/breeding.asm#L569-L584) for inheritance. An intervening use of the temporary record can change the result.
+
+**Possible correction.** Copy `wBreedMon1Gender` into `wTempMonGender` with the first parent’s IVs before calling `GetGender`.
+
+**Evidence.** The [family checks](../tests/pc16/breeding/family.rs) use both deposit orders and include two reciprocal pairs. For the move checks, both parents are the same species. Only one knows the Egg move. Compare [the inheritance rules](sources.md#day-care-and-egg-moves).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Charmander mother and Squirtle father. Mother first. | Charmander. | Squirtle. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::charmander_and_squirtle::first --> <!-- observed SQUIRTLE, expected CHARMANDER --> |
+| Gen3. Charmander mother and Squirtle father. Mother second. | Charmander. | Squirtle. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::charmander_and_squirtle::second --> <!-- observed SQUIRTLE, expected CHARMANDER --> |
+| Gen3. Eevee mother and Meowth father. Mother first. | Eevee. | Meowth. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::eevee_and_meowth::first --> <!-- observed MEOWTH, expected EEVEE --> |
+| Gen3. Eevee mother and Meowth father. Mother second. | Eevee. | Meowth. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::eevee_and_meowth::second --> <!-- observed MEOWTH, expected EEVEE --> |
+| Gen3. Meowth mother and Eevee father. Mother first. | Meowth. | Eevee. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::meowth_and_eevee::first --> <!-- observed EEVEE, expected MEOWTH --> |
+| Gen3. Meowth mother and Eevee father. Mother second. | Meowth. | Eevee. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::meowth_and_eevee::second --> <!-- observed EEVEE, expected MEOWTH --> |
+| Gen3. Squirtle mother and Charmander father. Mother first. | Squirtle. | Charmander. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::squirtle_and_charmander::first --> <!-- observed CHARMANDER, expected SQUIRTLE --> |
+| Gen3. Squirtle mother and Charmander father. Mother second. | Squirtle. | Charmander. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::squirtle_and_charmander::second --> <!-- observed CHARMANDER, expected SQUIRTLE --> |
+| Gen3. Vaporeon mother and Meowth father. Mother first. | Eevee. | Meowth. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::vaporeon_and_meowth::first --> <!-- observed MEOWTH, expected EEVEE --> |
+| Gen3. Vaporeon mother and Meowth father. Mother second. | Eevee. | Meowth. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::vaporeon_and_meowth::second --> <!-- observed MEOWTH, expected EEVEE --> |
+| Gen3. Wartortle mother and Charmander father. Mother first. | Squirtle. | Charmander. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::wartortle_and_charmander::first --> <!-- observed CHARMANDER, expected SQUIRTLE --> |
+| Gen3. Wartortle mother and Charmander father. Mother second. | Squirtle. | Charmander. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::family::wartortle_and_charmander::second --> <!-- observed CHARMANDER, expected SQUIRTLE --> |
+| Gen3. Only the father knows Flail. Mother first. | Tackle, Tail Whip, Flail. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::only_father_knows_flail::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, FLAIL] --> |
+| Gen3. Only the father knows Flail. Mother second. | Tackle, Tail Whip, Flail. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::only_father_knows_flail::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, FLAIL] --> |
+| Gen3. Only the father knows Mirror Coat. Mother first. | Tackle, Tail Whip, Mirror Coat. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::only_father_knows_mirror_coat::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, MIRROR_COAT] --> |
+| Gen3. Only the father knows Mirror Coat. Mother second. | Tackle, Tail Whip, Mirror Coat. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::only_father_knows_mirror_coat::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, MIRROR_COAT] --> |
+| Gen3. Only the mother knows Flail. Mother first. | Tackle, Tail Whip. | Tackle, Tail Whip, Flail. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::only_mother_knows_flail::first --> <!-- observed [TACKLE, TAIL_WHIP, FLAIL], expected [TACKLE, TAIL_WHIP] --> |
+| Gen3. Only the mother knows Flail. Mother second. | Tackle, Tail Whip. | Tackle, Tail Whip, Flail. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::only_mother_knows_flail::second --> <!-- observed [TACKLE, TAIL_WHIP, FLAIL], expected [TACKLE, TAIL_WHIP] --> |
+| Gen3. Only the mother knows Mirror Coat. Mother first. | Tackle, Tail Whip. | Tackle, Tail Whip, Mirror Coat. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::only_mother_knows_mirror_coat::first --> <!-- observed [TACKLE, TAIL_WHIP, MIRROR_COAT], expected [TACKLE, TAIL_WHIP] --> |
+| Gen3. Only the mother knows Mirror Coat. Mother second. | Tackle, Tail Whip. | Tackle, Tail Whip, Mirror Coat. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::only_mother_knows_mirror_coat::second --> <!-- observed [TACKLE, TAIL_WHIP, MIRROR_COAT], expected [TACKLE, TAIL_WHIP] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Load the first parent’s gender before generating the Egg. Keep the same six pairs and both orders. | All 12 Eggs have the correct species and mother slot. |
+| Give both Eevee Flail or both Squirtle Mirror Coat. | The Egg inherits the move once in both orders. |
+
+## Gen3 move inheritance with Ditto
+
+**Cause.** With Ditto in the second slot, the [move selection routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/pokemon/breeding.asm#L585-L636) loads Eevee’s species and IVs. [GetGender](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/pokemon/mon_stats.asm#L155-L183) still reads the temporary gender byte left by Ditto. In this pair that byte has the female bit clear, so the game takes the female Eevee’s moves. Choosing the right species does not prevent this error.
+
+**Possible correction.** In each Ditto path, copy the non-Ditto parent’s gender with its IVs. Test both orders independently of the [ordinary parent selection](#gen3-parent-selection-at-the-day-care).
+
+**Evidence.** [Emerald’s parent selection](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/daycare.c#L762-L815) makes a male partner the father. A female Eevee does not pass Flail in these generations. Compare [the two orders](../tests/pc16/breeding/inheritance.rs) with the [Day Care rules](sources.md#day-care-and-egg-moves).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Female Eevee first, then Ditto. | Tackle, Tail Whip. | Tackle, Tail Whip, Flail. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::a_female_with_ditto::first --> <!-- observed [TACKLE, TAIL_WHIP, FLAIL], expected [TACKLE, TAIL_WHIP] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Deposit the same female Eevee second. | The Egg knows Tackle and Tail Whip. |
+| Use a male Eevee with Flail in either slot. | The Egg also knows Flail. |
+
+## Shared level-up moves at the Day Care
+
+**Cause.** In [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5eab7a8029b4cfc36f209be1a4a9c8765ad57d8b/engine/pokemon/breeding.asm#L508-L543) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/pokemon/breeding.asm#L499-L534), `GetEggMove` reads the level from the correct bank. It then calls `GetFarWord` with the level still in A. The word it compares with the parent’s move index comes from the wrong bank.
+
+**Possible correction.** Reload the learnset bank with `ld a, b` immediately before `call GetFarWord` in `.learnset_loop`.
+
+**Evidence.** [Both parents](../tests/pc16/breeding/inheritance.rs) know the same move. None of the six moves is in the child’s starting pair. Compare the [level-up rule](sources.md#day-care-and-egg-moves) and the [16-bit learnset change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/e92c62af7f22bc3da4231b0a7f6c75a9c38818f2).
+
+**Crystal.** [Crystal](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/pokemon/breeding.asm#L421-L514) passes all 12 cases. <!-- crystal passes -->
+
+**PC16.** [PC16](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/pokemon/breeding.asm#L514-L549) reproduces all 12 Core results. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Eevee with Bite. Mother first. | Tackle, Tail Whip, Bite. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_bite::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, BITE] --> |
+| Core. Eevee with Bite. Mother second. | Tackle, Tail Whip, Bite. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_bite::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, BITE] --> |
+| Core. Eevee with Quick Attack. Mother first. | Tackle, Tail Whip, Quick Attack. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_quick_attack::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, QUICK_ATTACK] --> |
+| Core. Eevee with Quick Attack. Mother second. | Tackle, Tail Whip, Quick Attack. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_quick_attack::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, QUICK_ATTACK] --> |
+| Core. Eevee with Sand-Attack. Mother first. | Tackle, Tail Whip, Sand-Attack. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_sand_attack::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SAND_ATTACK] --> |
+| Core. Eevee with Sand-Attack. Mother second. | Tackle, Tail Whip, Sand-Attack. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_sand_attack::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SAND_ATTACK] --> |
+| Core. Squirtle with Bubble. Mother first. | Tackle, Tail Whip, Bubble. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_bubble::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, BUBBLE] --> |
+| Core. Squirtle with Bubble. Mother second. | Tackle, Tail Whip, Bubble. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_bubble::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, BUBBLE] --> |
+| Core. Squirtle with Rapid Spin. Mother first. | Tackle, Tail Whip, Rapid Spin. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_rapid_spin::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, RAPID_SPIN] --> |
+| Core. Squirtle with Rapid Spin. Mother second. | Tackle, Tail Whip, Rapid Spin. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_rapid_spin::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, RAPID_SPIN] --> |
+| Core. Squirtle with Water Gun. Mother first. | Tackle, Tail Whip, Water Gun. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_water_gun::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATER_GUN] --> |
+| Core. Squirtle with Water Gun. Mother second. | Tackle, Tail Whip, Water Gun. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_water_gun::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATER_GUN] --> |
+| Gen3. Eevee with Bite. Mother first. | Tackle, Tail Whip, Bite. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_bite::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, BITE] --> |
+| Gen3. Eevee with Bite. Mother second. | Tackle, Tail Whip, Bite. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_bite::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, BITE] --> |
+| Gen3. Eevee with Quick Attack. Mother first. | Tackle, Tail Whip, Quick Attack. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_quick_attack::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, QUICK_ATTACK] --> |
+| Gen3. Eevee with Quick Attack. Mother second. | Tackle, Tail Whip, Quick Attack. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_quick_attack::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, QUICK_ATTACK] --> |
+| Gen3. Eevee with Sand-Attack. Mother first. | Tackle, Tail Whip, Sand-Attack. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_sand_attack::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SAND_ATTACK] --> |
+| Gen3. Eevee with Sand-Attack. Mother second. | Tackle, Tail Whip, Sand-Attack. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_sand_attack::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SAND_ATTACK] --> |
+| Gen3. Squirtle with Bubble. Mother first. | Tackle, Tail Whip, Bubble. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_bubble::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, BUBBLE] --> |
+| Gen3. Squirtle with Bubble. Mother second. | Tackle, Tail Whip, Bubble. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_bubble::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, BUBBLE] --> |
+| Gen3. Squirtle with Rapid Spin. Mother first. | Tackle, Tail Whip, Rapid Spin. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_rapid_spin::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, RAPID_SPIN] --> |
+| Gen3. Squirtle with Rapid Spin. Mother second. | Tackle, Tail Whip, Rapid Spin. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_rapid_spin::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, RAPID_SPIN] --> |
+| Gen3. Squirtle with Water Gun. Mother first. | Tackle, Tail Whip, Water Gun. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_water_gun::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATER_GUN] --> |
+| Gen3. Squirtle with Water Gun. Mother second. | Tackle, Tail Whip, Water Gun. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_water_gun::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATER_GUN] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Give Quick Attack to only one Eevee, or Bubble to only one Squirtle. | The child keeps only Tackle and Tail Whip for either parent and either order. |
+| Give both Eevee Flail or both Squirtle Mirror Coat. | Both orders add a third move with full PP. |
+
+## TM and HM moves at the Day Care
+
+**Cause.** [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5eab7a8029b4cfc36f209be1a4a9c8765ad57d8b/engine/pokemon/breeding.asm#L482-L505) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/pokemon/breeding.asm#L473-L496) use `ld a, h` then `and l` to check for the zero word that ends the list. The first index is DynamicPunch (`$00df`) on Core or Focus Punch (`$0108`) on Gen3. The bitwise AND is zero in both cases. The loop exits before checking even the first TM.
+
+**Possible correction.** In `.tmhm_loop`, replace `and l` with `or l` before `jr z, .done`. This tests whether both bytes are zero.
+
+**Evidence.** Check [compatible machines](../tests/pc16/breeding/inheritance.rs) from TM01 through the last HM. Both parents know the move to isolate the search from the choice of parent. Compare [the inheritance rules](sources.md#day-care-and-egg-moves) and the [16-bit machine change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/e92c62af7f22bc3da4231b0a7f6c75a9c38818f2).
+
+**Crystal.** [Crystal](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/pokemon/breeding.asm#L421-L514) passes all 16 cases. <!-- crystal passes -->
+
+**PC16.** [PC16](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/pokemon/breeding.asm#L488-L511) reproduces all 16 Core results. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Eevee with Protect. Mother first. | Tackle, Tail Whip, Protect. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_protect::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, PROTECT] --> |
+| Core. Eevee with Protect. Mother second. | Tackle, Tail Whip, Protect. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_protect::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, PROTECT] --> |
+| Core. Eevee with Shadow Ball. Mother first. | Tackle, Tail Whip, Shadow Ball. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_shadow_ball::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SHADOW_BALL] --> |
+| Core. Eevee with Shadow Ball. Mother second. | Tackle, Tail Whip, Shadow Ball. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_shadow_ball::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SHADOW_BALL] --> |
+| Core. Eevee with Toxic. Mother first. | Tackle, Tail Whip, Toxic. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_toxic::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, TOXIC] --> |
+| Core. Eevee with Toxic. Mother second. | Tackle, Tail Whip, Toxic. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::eevee_toxic::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, TOXIC] --> |
+| Core. Squirtle with DynamicPunch. Mother first. | Tackle, Tail Whip, DynamicPunch. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_dynamicpunch::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, DYNAMICPUNCH] --> |
+| Core. Squirtle with DynamicPunch. Mother second. | Tackle, Tail Whip, DynamicPunch. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_dynamicpunch::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, DYNAMICPUNCH] --> |
+| Core. Squirtle with Strength. Mother first. | Tackle, Tail Whip, Strength. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_strength::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, STRENGTH] --> |
+| Core. Squirtle with Strength. Mother second. | Tackle, Tail Whip, Strength. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_strength::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, STRENGTH] --> |
+| Core. Squirtle with Surf. Mother first. | Tackle, Tail Whip, Surf. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_surf::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SURF] --> |
+| Core. Squirtle with Surf. Mother second. | Tackle, Tail Whip, Surf. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_surf::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SURF] --> |
+| Core. Squirtle with Waterfall. Mother first. | Tackle, Tail Whip, Waterfall. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_waterfall::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATERFALL] --> |
+| Core. Squirtle with Waterfall. Mother second. | Tackle, Tail Whip, Waterfall. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_waterfall::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATERFALL] --> |
+| Core. Squirtle with Whirlpool. Mother first. | Tackle, Tail Whip, Whirlpool. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_whirlpool::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WHIRLPOOL] --> |
+| Core. Squirtle with Whirlpool. Mother second. | Tackle, Tail Whip, Whirlpool. | Tackle, Tail Whip. | [Core 5eab7a80][game-5eab7a80] <!-- test pc16::breeding::inheritance::squirtle_whirlpool::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WHIRLPOOL] --> |
+| Gen3. Eevee with Protect. Mother first. | Tackle, Tail Whip, Protect. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_protect::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, PROTECT] --> |
+| Gen3. Eevee with Protect. Mother second. | Tackle, Tail Whip, Protect. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_protect::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, PROTECT] --> |
+| Gen3. Eevee with Shadow Ball. Mother first. | Tackle, Tail Whip, Shadow Ball. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_shadow_ball::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SHADOW_BALL] --> |
+| Gen3. Eevee with Shadow Ball. Mother second. | Tackle, Tail Whip, Shadow Ball. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_shadow_ball::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SHADOW_BALL] --> |
+| Gen3. Eevee with Toxic. Mother first. | Tackle, Tail Whip, Toxic. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_toxic::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, TOXIC] --> |
+| Gen3. Eevee with Toxic. Mother second. | Tackle, Tail Whip, Toxic. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::eevee_toxic::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, TOXIC] --> |
+| Gen3. Squirtle with Dive. Mother first. | Tackle, Tail Whip, Dive. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_dive::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, DIVE] --> |
+| Gen3. Squirtle with Dive. Mother second. | Tackle, Tail Whip, Dive. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_dive::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, DIVE] --> |
+| Gen3. Squirtle with Focus Punch. Mother first. | Tackle, Tail Whip, Focus Punch. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_focus_punch::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, FOCUS_PUNCH] --> |
+| Gen3. Squirtle with Focus Punch. Mother second. | Tackle, Tail Whip, Focus Punch. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_focus_punch::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, FOCUS_PUNCH] --> |
+| Gen3. Squirtle with Strength. Mother first. | Tackle, Tail Whip, Strength. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_strength::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, STRENGTH] --> |
+| Gen3. Squirtle with Strength. Mother second. | Tackle, Tail Whip, Strength. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_strength::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, STRENGTH] --> |
+| Gen3. Squirtle with Surf. Mother first. | Tackle, Tail Whip, Surf. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_surf::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SURF] --> |
+| Gen3. Squirtle with Surf. Mother second. | Tackle, Tail Whip, Surf. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_surf::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, SURF] --> |
+| Gen3. Squirtle with Water Pulse. Mother first. | Tackle, Tail Whip, Water Pulse. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_water_pulse::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATER_PULSE] --> |
+| Gen3. Squirtle with Water Pulse. Mother second. | Tackle, Tail Whip, Water Pulse. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_water_pulse::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATER_PULSE] --> |
+| Gen3. Squirtle with Waterfall. Mother first. | Tackle, Tail Whip, Waterfall. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_waterfall::first --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATERFALL] --> |
+| Gen3. Squirtle with Waterfall. Mother second. | Tackle, Tail Whip, Waterfall. | Tackle, Tail Whip. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::inheritance::squirtle_waterfall::second --> <!-- observed [TACKLE, TAIL_WHIP], expected [TACKLE, TAIL_WHIP, WATERFALL] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Give both parents a listed Egg move with one and two PP left. | The child inherits Flail or Mirror Coat with full PP. |
+| Use both corrections to the move lookup on a separate build. | All 28 Core and 30 Gen3 level-up and machine checks pass. |
 
 ## Shop listings during item collection
 

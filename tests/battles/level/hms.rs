@@ -83,3 +83,27 @@ gen3_only! {
     movement!(rock_smash, ROCK_SMASH, true);
     movement!(dive, DIVE, true);
 }
+
+// Walk backwards so high-index moves get low temporary IDs first. This
+// exceeds one conversion table and revisits earlier IDs after collection.
+#[test]
+fn protected_moves_across_the_entire_move_list() -> Result<()> {
+    let mut b = Emulator::new(crate::PROFILE, Player)?;
+    let last = if crate::GEN == 2 {
+        BEAT_UP
+    } else {
+        PSYCHO_BOOST
+    };
+    for index in (1..=last.id()).rev() {
+        let movement = Move::from_id(index).expect("missing move index");
+        let protected = matches!(
+            movement,
+            CUT | FLY | SURF | STRENGTH | FLASH | WATERFALL | WHIRLPOOL
+        ) || (crate::GEN == 3 && matches!(movement, ROCK_SMASH | DIVE));
+        b.load_move(index)?;
+        let id = b.byte("wPlayerMoveStructAnimation")?;
+        let cpu = b.call_with("IsHMMove", &[(AF, u16::from(id) << 8)])?;
+        assert_eq!(cpu.f & 0x10 != 0, protected, "{movement:?}, ID {id}");
+    }
+    Ok(())
+}
