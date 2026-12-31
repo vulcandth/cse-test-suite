@@ -365,6 +365,15 @@ impl Active {
             Side::Player => ("wLastPlayerMove", "wDisabledMove"),
             Side::Opponent => ("wLastEnemyMove", "wEnemyDisabledMove"),
         };
+        // Struggle changes the last move without changing the slot Encore locked.
+        // Older builds only expose the last move.
+        let encored_move =
+            if encore != 0 && emu.rom.symbol(&format!("{prefix}EncoreMoveNum")).is_ok() {
+                let slot = usize::from(byte("EncoreMoveNum")?);
+                Some(*member.moves.get(slot).context("invalid Encore slot")?)
+            } else {
+                affected(encore, last)?
+            };
         // The game can keep an old count after the confusion flag clears.
         let confusion_turns = if substatus[2] & 0x80 == 0 {
             0
@@ -405,7 +414,7 @@ impl Active {
             toxic_count: byte("ToxicCount")?,
             confusion_turns,
             encore_turns: encore,
-            encored_move: affected(encore, last)?,
+            encored_move,
             disable_turns: disable,
             disabled_move: affected(disable, disabled)?,
             repeat_count: byte("RolloutCount")?,
