@@ -100,9 +100,9 @@ fn vary(side: Side, first: u8, last: u8, order: std::cmp::Ordering) -> Result<()
     assert_eq!(t.hits[0].damage().cmp(&t.hits[1].damage()), order);
     Ok(())
 }
-const MIN: u8 = 217u8.rotate_left(1);
+const LOW: u8 = 217u8.rotate_left(1);
 use std::cmp::Ordering::{Equal, Greater, Less};
-both_sides!(second_kick_rolls_higher, vary(MIN, 255, Less));
-both_sides!(second_kick_rolls_lower, vary(255, MIN, Greater));
+both_sides!(second_kick_rolls_higher, vary(LOW, 255, Less));
+both_sides!(second_kick_rolls_lower, vary(255, LOW, Greater));
 both_sides!(both_kicks_roll_high, vary(255, 255, Equal));
-both_sides!(both_kicks_roll_low, vary(MIN, MIN, Equal));
+both_sides!(both_kicks_roll_low, vary(LOW, LOW, Equal));

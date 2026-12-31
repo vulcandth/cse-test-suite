@@ -56,7 +56,6 @@ pub(crate) fn check_power(attack: Move, kind: Type, category: Power, roll: u8) -
         _ => unreachable!(),
     };
     assert!(expected < u32::from(foe.hp));
-    // Both builds rotate a random byte right before testing the range.
     if matches!(
         attack,
         FLY | DIG | RAZOR_WIND | SKULL_BASH | SKY_ATTACK | SOLARBEAM | DIVE | BOUNCE
@@ -69,9 +68,15 @@ pub(crate) fn check_power(attack: Move, kind: Type, category: Power, roll: u8) -
     } else {
         attack.into()
     };
-    let t = b
-        .damage_roll(Player, if roll == 0 { 217u8.rotate_left(1) } else { 255 })
-        .turn(action, SPLASH)?;
+    const CORE_MIN: u8 = 217u8.rotate_left(1);
+    if roll == 0 && crate::GEN == 3 {
+        // Zero selects 85% on Gen3. Older builds reject it and draw again.
+        b.damage_roll(Player, 0)
+            .optional_roll_for("BattleCommand_DamageVariation.loop", CORE_MIN);
+    } else {
+        b.damage_roll(Player, if roll == 0 { CORE_MIN } else { 255 });
+    }
+    let t = b.turn(action, SPLASH)?;
     let hit = t
         .hits_by(Player)
         .next()

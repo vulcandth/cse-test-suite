@@ -795,7 +795,7 @@ Level 50 Mew uses [Tackle](../tests/battles/damage/critical.rs) against Snorlax 
 
 **Possible correction.** Use the 16 integers from 85 through 100 as the percentage multipliers on Gen3. Avoid rounding one byte to the nearest percentage.
 
-Level 100 Mew attacks level 50 Mew with [Strength or Waterfall](../tests/battles/damage/rolls.rs). Maximum damage is 134. Each check sweeps the accepted input range and compares distinct HP losses. This checks the attainable values only. [Damage and critical hit sources](sources.md#damage-distribution-and-critical-hits).
+Level 100 Mew attacks level 50 Mew with [Strength or Waterfall](../tests/battles/damage/rolls.rs). Maximum damage is 134. Each check sweeps all 256 bytes and compares distinct HP losses, then checks for sixteen occurrences of each. On this build, rejected bytes draw the default maximum on retry. [Damage and critical hit sources](sources.md#damage-distribution-and-critical-hits).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
@@ -808,7 +808,7 @@ Level 100 Mew attacks level 50 Mew with [Strength or Waterfall](../tests/battles
 | --- | --- |
 | Strength. Use the maximum roll. | 134 HP on Gen3. |
 | Waterfall. Use the maximum roll. | 134 HP on Gen3. |
-| Sweep the same inputs on Core. | All 39 multipliers matched the Core calculation for both attacks. |
+| Sweep the 39 accepted inputs on Core. | All 39 multipliers matched the Core calculation for both attacks. |
 
 ## Missing priority entries on Gen3
 

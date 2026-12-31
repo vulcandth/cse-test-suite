@@ -68,15 +68,17 @@ core_only! {
 
 gen3_only! {
     fn spread(side:Side,movement:Move)->Result<()> {
-        use std::collections::BTreeSet;
-        let mut losses=BTreeSet::new();
-        // CSE rejects values below 217. Sweep the accepted inputs
-        // and compare outcomes, independent of the input encoding.
-        for byte in 217..=255 {
-            losses.insert(damage(side,movement,byte)?);
+        use std::collections::{BTreeMap, BTreeSet};
+        // Rotation permutes the 256 bytes, so the sweep covers every input.
+        let mut counts = BTreeMap::new();
+        for byte in 0..=255 {
+            *counts.entry(damage(side, movement, byte)?).or_insert(0) += 1;
         }
-        let expected:BTreeSet<u16>=(85..=100).map(|pct|134*pct/100).collect();
-        assert_eq!(losses,expected);
+        let losses: BTreeSet<u16> = counts.keys().copied().collect();
+        let expected: BTreeSet<u16> = (85..=100).map(|pct| 134 * pct / 100).collect();
+        assert_eq!(losses, expected);
+        // At 134 base damage each of the sixteen percentages is distinct.
+        assert!(counts.values().all(|&count| count == 16), "{counts:?}");
         Ok(())
     }
 
