@@ -43,7 +43,10 @@ both_sides!(
 fn layers(side: Side, times: u8, divisor: u16) -> Result<()> {
     let mut b = battle(
         side,
-        [mon(MEW, [SPLASH, BATON_PASS]), mon(EEVEE, [SPLASH, RAPID_SPIN])],
+        [
+            mon(MEW, [SPLASH, BATON_PASS]),
+            mon(EEVEE, [SPLASH, RAPID_SPIN]),
+        ],
         mon(FORRETRESS, [SPIKES, SPLASH]),
     )?;
     for _ in 0..times {
