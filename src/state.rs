@@ -384,7 +384,7 @@ impl Active {
                 Type::from_id(types[0]).context("unknown primary type")?,
                 Type::from_id(types[1]).context("unknown secondary type")?,
             ],
-            spikes: screens & 1,
+            spikes: screens & if emu.gen3 { 3 } else { 1 },
             reflect: if screens & 16 != 0 {
                 byte("ReflectCount")?
             } else {

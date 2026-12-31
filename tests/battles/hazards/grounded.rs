@@ -43,7 +43,10 @@ both_sides!(
 fn layers(side: Side, times: u8, divisor: u16) -> Result<()> {
     let mut b = battle(
         side,
-        [mon(MEW, [SPLASH, BATON_PASS]), mon(EEVEE, [SPLASH])],
+        [
+            mon(MEW, [SPLASH, BATON_PASS]),
+            mon(EEVEE, [SPLASH, RAPID_SPIN]),
+        ],
         mon(FORRETRESS, [SPIKES, SPLASH]),
     )?;
     for _ in 0..times {
@@ -53,6 +56,11 @@ fn layers(side: Side, times: u8, divisor: u16) -> Result<()> {
     let active = t.after.active(side);
     assert_eq!(active.slot, 2);
     assert_eq!(active.max_hp - active.hp, active.max_hp / divisor);
+    let expected = if crate::GEN == 3 { times.min(3) } else { 1 };
+    assert_eq!(active.spikes, expected);
+
+    let cleared = play(&mut b, side, RAPID_SPIN, SPLASH)?;
+    assert_eq!(cleared.after.active(side).spikes, 0);
     Ok(())
 }
 
