@@ -15,7 +15,7 @@ The default suite now runs all 465 newly passing checks with their original expe
 | Pokédex registration and contest storage | 15 | 15 |
 | **Total** | **243** | **222** |
 
-No previously passing check failed. The 24 [Magnitude failures](#magnitude-command-dispatch-on-gen3) changed from incorrect turn results to CPU faults. The other 1,401 failures reproduced their previous values.
+The merge introduced no new failures. The 24 [Magnitude failures](#magnitude-command-dispatch-on-gen3) changed from incorrect turn results to CPU faults. The other 1,401 failures reproduced their previous values with the original checks. A later review corrected two Endure expectations on this same build. Opposing Thief replaces opposing Trick in the failure list, leaving the total unchanged.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -87,7 +87,7 @@ The control tables show only tests that passed.
 | [Twineedle poisoning on Gen3](#twineedle-poisoning-on-gen3) | 4 | Steel can be poisoned and a broken substitute still blocks the second strike’s poison. |
 | [Protection behind a substitute on Gen3](#protection-behind-a-substitute-on-gen3) | 6 | Protect, Detect and Endure fail behind the user’s own substitute. |
 | [Trapping through protection on Gen3](#trapping-through-protection-on-gen3) | 12 | Mean Look, Spider Web and Block can trap a protected target. |
-| [Knock Off and Trick against Endure on Gen3](#knock-off-and-trick-against-endure-on-gen3) | 4 | Knock Off leaves the item active and Trick leaves the user empty-handed. |
+| [Held items against Endure on Gen3](#held-items-against-endure-on-gen3) | 4 | Opposing Thief steals Leftovers, player Trick fails to swap and Knock Off leaves the item active. |
 | [Recovery by time and weather on Gen3](#recovery-by-time-and-weather-on-gen3) | 66 | The time of day still affects recovery. Sunlight uses the old multiplier. |
 | [Jump Kick and Hi Jump Kick crash damage on Gen3](#jump-kick-and-hi-jump-kick-crash-damage-on-gen3) | 12 | A miss or shield costs one eighth of the potential damage. |
 | [Double-Edge recoil on Gen3](#double-edge-recoil-on-gen3) | 22 | Double-Edge still charges one quarter of damage. |
@@ -1784,25 +1784,26 @@ In [protection/field](../tests/battles/protection/field.rs), Eevee has Mew in re
 | Use Splash in place of a trapping move. | No trap. |
 | Repeat Mean Look and Spider Web in Core and original Crystal. | Both bypassed protection under Gen II rules. |
 
-## Knock Off and Trick against Endure on Gen3
+## Held items against Endure on Gen3
 
-**Cause.** Both [Trick](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/data/moves/moves.asm#L307) and [Knock Off](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/data/moves/moves.asm#L318) select the ordinary damage effect. Neither has a step that changes the held item’s ownership or availability.
+**Cause.** [Opposing Thief](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/move_effects/thief.asm#L51-L90) can take the player's item in an ordinary battle. Both [Trick](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/data/moves/moves.asm#L307) and [Knock Off](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/data/moves/moves.asm#L318) select the ordinary damage effect. Neither has a step that changes the held item’s ownership or availability.
 
-**Possible correction.** Give Trick a swap effect. Suppress the knocked-off item for the rest of the battle after a successful hit.
+**Possible correction.** Let Thief hit through Endure. Only the player can take or exchange an item in these ordinary Gen3 battles. Suppress the knocked-off item for the rest of the battle after a successful hit.
 
-Level 35 Eevee faces a 100 HP Mew holding Leftovers in [protection/direct](../tests/battles/protection/direct.rs). Replace Protect or Detect with Endure. Record Eevee’s item after Trick and compare Mew’s HP before and after held healing for Knock Off. See [protection](sources.md#protection).
+Level 35 Eevee faces a 100 HP Mew holding Leftovers in [protection/direct](../tests/battles/protection/direct.rs). Replace Protect or Detect with Endure. The side in the test name is Mew, the defender. Check the hit for Thief, both held items for Thief and Trick and Mew’s recovery for Trick and Knock Off. See [protection](sources.md#protection) and [held item ownership](sources.md#held-item-ownership).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Gen3. Player. Trick into Endure. | Eevee holds Leftovers. | Eevee holds nothing. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test protection::direct::endure_against_trick::player --> <!-- observed NO_ITEM, expected LEFTOVERS --> |
-| Gen3. Opponent. Trick into Endure. | Eevee holds Leftovers. | Eevee holds nothing. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test protection::direct::endure_against_trick::opponent --> <!-- observed NO_ITEM, expected LEFTOVERS --> |
+| Gen3. Player defends against Thief. | Eevee holds nothing. | Eevee took Leftovers. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test protection::direct::endure_against_thief::player --> <!-- observed LEFTOVERS, expected NO_ITEM --> |
+| Gen3. Opponent defends against Trick. | Eevee holds Leftovers. | Eevee holds nothing. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test protection::direct::endure_against_trick::opponent --> <!-- observed NO_ITEM, expected LEFTOVERS --> |
 | Gen3. Player. Knock Off into Endure. | No healing. | Healed 10 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test protection::direct::endure_against_knock_off::player --> <!-- observed 10, expected 0 --> |
 | Gen3. Opponent. Knock Off into Endure. | No healing. | Healed 10 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test protection::direct::endure_against_knock_off::opponent --> <!-- observed 10, expected 0 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
 | Use Protect or Detect. | Eevee held nothing and Mew recovered 10 HP. |
-| Use Thief against Endure. | Eevee took the Leftovers. |
+| Player uses Thief against Endure. | Eevee hit and took the Leftovers. |
+| Opponent uses Trick against Endure. | Mew kept Leftovers and recovered 10 HP. |
 
 ## Recovery by time and weather on Gen3
 

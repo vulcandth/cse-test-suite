@@ -30,10 +30,19 @@ fn turn(side: Side, shield: Move, movement: Move) -> Result<Turn> {
     Ok(t)
 }
 
+fn check_items(t: &Turn, defender: Side, transferred: bool) {
+    let items = if transferred {
+        (item::LEFTOVERS, item::NO_ITEM)
+    } else {
+        (item::NO_ITEM, item::LEFTOVERS)
+    };
+    assert_eq!(t.after.active(defender.other()).item, items.0);
+    assert_eq!(t.after.active(defender).item, items.1);
+}
+
 fn direct(side: Side, shield: Move, movement: Move) -> Result<()> {
     let t = turn(side, shield, movement)?;
     let a = t.after.active(side);
-    let other = t.after.active(side.other());
     let hit = shield == ENDURE;
     let applied = match movement {
         DRAGON_RAGE => t.hits.first().is_some_and(|h| h.damage() == 40),
@@ -49,7 +58,12 @@ fn direct(side: Side, shield: Move, movement: Move) -> Result<()> {
         SWEET_SCENT => a.stage(Evasion) == -1,
         CONFUSE_RAY => a.confused(),
         SWAGGER => a.confused() && a.stage(Attack) == 2,
-        THIEF => other.item == item::LEFTOVERS && a.item == item::NO_ITEM,
+        THIEF => {
+            // Endure lets the attack hit. The attacker may still be unable to steal.
+            let steals = hit && (crate::GEN == 2 || side == Opponent);
+            check_items(&t, side, steals);
+            t.hits.len() == 1
+        }
         DISABLE => a.disable_turns > 0,
         ENCORE => a.encore_turns > 0,
         TOXIC => a.status == Status::Toxic,
@@ -113,7 +127,12 @@ both_sides!(detect_against_swagger, direct(DETECT, SWAGGER));
 both_sides!(endure_against_swagger, direct(ENDURE, SWAGGER));
 both_sides!(protect_against_thief, direct(PROTECT, THIEF));
 both_sides!(detect_against_thief, direct(DETECT, THIEF));
-both_sides!(endure_against_thief, direct(ENDURE, THIEF));
+both_sides!(
+    endure_against_thief,
+    direct(ENDURE, THIEF),
+    ignore_gen3_player =
+        "Gen3 opponents can take the player's item through Endure. See docs/regressions.md."
+);
 both_sides!(protect_against_disable, direct(PROTECT, DISABLE));
 both_sides!(detect_against_disable, direct(DETECT, DISABLE));
 both_sides!(endure_against_disable, direct(ENDURE, DISABLE));
@@ -170,17 +189,17 @@ gen3_only! {
         )?;
         let t = play(&mut b, side, shield, attack)?;
         let hit = shield == ENDURE;
-        if attack == TRICK {
-            assert_eq!(
-                t.after.active(side.other()).item,
-                if hit { item::LEFTOVERS } else { item::NO_ITEM }
-            );
+        let lost_recovery = if attack == TRICK {
+            let swaps = hit && side == Opponent;
+            check_items(&t, side, swaps);
+            swaps
         } else {
+            // Gen III Knock Off suppresses the held item for this battle.
             assert_eq!(t.hits.len(), usize::from(hit));
-        }
-        // Gen III Knock Off suppresses the held item for this battle.
+            hit
+        };
         let healing = t.after.active(side).hp - t.before_residual.active(side).hp;
-        assert_eq!(healing, if hit { 0 } else { 10 });
+        assert_eq!(healing, if lost_recovery { 0 } else { 10 });
         Ok(())
     }
     both_sides!(protect_against_hyper_voice, direct(PROTECT, HYPER_VOICE));
@@ -197,7 +216,7 @@ gen3_only! {
     both_sides!(
         endure_against_trick,
         items(ENDURE, TRICK),
-        ignore_both = "Trick has no swap effect. See docs/regressions.md."
+        ignore_gen3_opponent = "Trick has no swap effect. See docs/regressions.md."
     );
     both_sides!(protect_against_knock_off, items(PROTECT, KNOCK_OFF));
     both_sides!(detect_against_knock_off, items(DETECT, KNOCK_OFF));
