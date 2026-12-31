@@ -1,3 +1,4 @@
+mod encounter;
 mod restrictions;
 mod roaming;
 mod speed;

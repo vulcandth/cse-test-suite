@@ -10,6 +10,7 @@ mod crystal;
 pub use bag::{ItemUse, use_item};
 pub mod dex;
 mod emulator;
+mod encounter;
 mod link;
 pub use link::{
     Browse, CableClub, LinkAction, LinkBattle, LinkByte, LinkExchange, LinkRandom, LinkRoom,
@@ -29,6 +30,7 @@ pub use dex::{
     Item, Move, Nature, Species, Trainer, Type, item, moves, nature, species, trainer, types,
 };
 pub use emulator::Emulator;
+pub use encounter::Encounter;
 pub use messages::Messages;
 pub use rom::{Rom, Symbol};
 pub use state::{Active, Member, Outcome, SIDES, Side, Stat, State, Weather};

@@ -71,6 +71,9 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo gen3 berries::conditions` | Held status cures |
 | `cargo gen3 damage::chance` | Critical hit ranks |
 | `cargo core bag::ether` | Restore PP from the Bag |
+| `cargo core wild::encounter::` | Grass and water encounters, radio music, Repel and Cleanse Tag |
+| `cargo gen3 abilities::` | Lead abilities, encounter rates, levels and type selection |
+| `cargo gen3 pc16::encounter::` | Encounter selection and held items during ID collection |
 | `cargo gen3 wild::speed` | Escape checks with controlled random bytes |
 | `cargo gen3 natures` | The 25 natures |
 | `cargo core type_chart` | Core type matchups |
@@ -121,6 +124,8 @@ See [actions](tests/battles/actions.rs), [multi-turn fixtures](tests/battles/fix
 ## What runs
 
 The [Rust harness](src/battle.rs) runs each CSE build with [vibe-emu-core 1.0.0](https://crates.io/crates/vibe-emu-core/1.0.0). It initializes independent parties and RAM, resolves game IDs through CSE's conversion tables, and calls the game's stat and move routines.
+
+For [wild encounters](docs/sources.md#wild-selection-and-field-abilities), use [`field`](tests/battles/support/encounter.rs) to load the map and party. `try_wild_encounter` supplies a byte for each call to `Random` and returns the threshold, rolls and any selected species and level before battle.
 
 [Turn tests](src/turn.rs) drive the compiled battle loop with scripted choices and random bytes. They record the move order, hit damage, accuracy checks, message labels and battle state. They bypass graphics and sound. The move-history callback inside the text script still runs. Script a voluntary change with `switch(2)`, queue a replacement with `b.send_in(Player, 3)`, or check a choice with `b.check_action(Player, TACKLE)`. Slot numbers start at one. Supply items with `.bag([(item::POTION, 2)])` on the builder. Select `use_item(item::POTION).on(2)` for the second party member or omit `.on(2)` to heal the active member. [Bag tests](tests/battles/bag.rs) also cover a refused item, a move choice for Ether and item consumption.
 

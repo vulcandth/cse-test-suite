@@ -96,6 +96,7 @@ mod collection;
 mod conversion;
 mod database;
 mod deposits;
+mod encounter;
 mod hall_of_fame;
 mod link;
 mod mail;

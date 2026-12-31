@@ -1,12 +1,10 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed 12,933 of 12,949 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,937 of 15,456 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed 13,030 of 13,046 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 14,107 of 15,661 checks.**
 
-The tables below list 16 Core and 1,519 Gen3 failures in 134 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 16 Core and 1,554 Gen3 failures in 138 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/9cfb984c490684ef2a86672f2548f4089ab3c953/docs/regressions.md) has the same game failures. The 67 new [diagnostic checks](sources.md#harness-tests) pass on both branches. Rejecting an action before the turn starts now preserves the random seed, scripted rolls and choices, including a pending evolution cancellation.
-
-The [report before the battle exit tests](https://github.com/vulcandth/cse-test-suite/blob/cf45e50a6d793dca5c17f63ee4c8872efb305229/docs/regressions.md) recorded 16 Core and 1,497 Gen3 failures. The [battle exit and Tower](sources.md#battle-exit-and-tower-rules) and [last-member tests](sources.md#last-members-and-faint-messages) add 123 checks on Core and 140 on Gen3. Ten Gen3 checks show reversed faint messages. Six others reproduce early status damage and six show the effect of Trick and Knock Off on the party after battle.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/0b436b3b33b861e29d77a210187c44f840b1b07b/docs/regressions.md) recorded 16 Core and 1,519 Gen3 failures. The [wild encounter tests](sources.md#wild-selection-and-field-abilities) add 97 checks on Core and 205 on Gen3. All 35 new failures are on Gen3. They concern Cleanse Tag, Eggs and the effect of a lead ability on encounter rates and levels.
 
 The current Core failures all concern [Mail](sources.md#trade-center-and-mail). Eight involve Mail exchanged between games and eight involve Mail stored in the PC. PC16 reproduces all 16. Original Crystal passes the eight exchange cases.
 
@@ -37,6 +35,10 @@ The control tables show only tests that passed.
 | [PP restoration on the active Pokémon](#pp-restoration-on-the-active-pokémon) | 25 | Gen3 copies PP over the active Pokémon’s IV and personality bytes. |
 | [Guard Spec. after switching and on turn six](#guard-spec-after-switching-and-on-turn-six) | 2 | Gen3 ties Guard Spec. to its user with no five-turn limit. |
 | [X Accuracy in Gen3](#x-accuracy-in-gen3) | 2 | Gen3 bypasses accuracy checks instead of raising accuracy by one stage. |
+| [Cleanse Tag in each party position](#cleanse-tag-in-each-party-position) | 12 | Gen3 halves the rate for a holder in any slot. |
+| [Field abilities on Eggs](#field-abilities-on-eggs) | 4 | Gen3 returns the species’ ability for an Egg in slot one. |
+| [Encounter rates with a lead ability](#encounter-rates-with-a-lead-ability) | 10 | Gen3 keeps the base rate for six rate-changing abilities. |
+| [Wild levels after Hustle, Pressure and Vital Spirit](#wild-levels-after-hustle-pressure-and-vital-spirit) | 9 | Gen3 uses the original level even on an activating roll. |
 | [Escape attempts against a faster opponent](#escape-attempts-against-a-faster-opponent) | 5 | Gen3 still uses the Crystal threshold and resets the attempt count on Fight. |
 | [Roaming Pokémon with sleep or freeze](#roaming-pokémon-with-sleep-or-freeze) | 2 | Sleep and freeze stop a roaming Raikou from fleeing on Gen3. |
 | [Roar and Whirlwind against a higher level](#roar-and-whirlwind-against-a-higher-level) | 4 | Gen3 uses the Core draw for the level check. |
@@ -684,6 +686,109 @@ Use [X Accuracy](../tests/battles/bag/x_accuracy.rs) before Sing against Snorlax
 | Use Splash first, then Sing. | One accuracy check. |
 | Check Attack after X Accuracy. | Attack stayed at stage 0. |
 | Core. Use X Accuracy before Sing. | Accuracy stayed at stage 0 and Sing skipped the check. |
+
+## Cleanse Tag in each party position
+
+**Cause.** The Gen3 [item loop](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/overworld/wildmons.asm#L260-L285) still searches all six positions and shifts the rate right once at the first match. That is the [Core rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/overworld/wildmons.asm#L258-L283).
+
+**Possible correction.** On Gen3 look up only the first member’s held item. If it is Cleanse Tag, multiply the rate by two before dividing by three. Use enough bits for the intermediate product.
+
+[Give the tag](../tests/battles/wild/encounter/tag.rs) to one of six Mew on Route 29. A rate of 25 becomes 16 with the tag in slot one under the [Generation III rule](sources.md#wild-selection-and-field-abilities). The other five hold Berries.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Fainted holder in slot 5. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::fifth::a_fainted_holder --> <!-- observed 12, expected 25 --> |
+| Gen3. Healthy holder in slot 5. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::fifth::holding_cleanse_tag --> <!-- observed 12, expected 25 --> |
+| Gen3. Fainted holder in slot 4. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::fourth::a_fainted_holder --> <!-- observed 12, expected 25 --> |
+| Gen3. Healthy holder in slot 4. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::fourth::holding_cleanse_tag --> <!-- observed 12, expected 25 --> |
+| Gen3. Fainted holder in slot 1. | Threshold 16. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::lead::a_fainted_holder --> <!-- observed 12, expected 16 --> |
+| Gen3. Healthy holder in slot 1. | Threshold 16. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::lead::holding_cleanse_tag --> <!-- observed 12, expected 16 --> |
+| Gen3. Fainted holder in slot 2. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::second::a_fainted_holder --> <!-- observed 12, expected 25 --> |
+| Gen3. Healthy holder in slot 2. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::second::holding_cleanse_tag --> <!-- observed 12, expected 25 --> |
+| Gen3. Fainted holder in slot 6. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::sixth::a_fainted_holder --> <!-- observed 12, expected 25 --> |
+| Gen3. Healthy holder in slot 6. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::sixth::holding_cleanse_tag --> <!-- observed 12, expected 25 --> |
+| Gen3. Fainted holder in slot 3. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::third::a_fainted_holder --> <!-- observed 12, expected 25 --> |
+| Gen3. Healthy holder in slot 3. | Threshold 25. | Threshold 12. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::encounter::tag::third::holding_cleanse_tag --> <!-- observed 12, expected 25 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Replace the tag with a Berry or leave the item slot empty. | Threshold 25 in every position. |
+| Supply the tag on Core, Crystal or PC16. | Threshold 12 for all six positions, healthy or fainted. |
+
+## Field abilities on Eggs
+
+**Cause.** [`GetLeadAbility`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/pokemon.asm#L282-L296) checks the underlying species with [`IsAPokemon`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/pokemon.asm#L1-L17). An Egg has a valid species there. The [Egg flag](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/constants/pokemon_data_constants.asm#L93-L100) is in the second personality byte.
+
+**Possible correction.** Return `NO_ABILITY` for a set `MON_IS_EGG` flag before looking up the ability. Leave ordinary fainted members eligible.
+
+The [tests](../tests/battles/abilities/lookup.rs) set the Egg marker and flag, verify the underlying species and keep a battle-ready member in slot two.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Togepi Egg in slot one. | No ability (0). | Hustle (13). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::lookup::hustle::an_egg_has_no_field_ability --> <!-- observed 13, expected 0 --> |
+| Gen3. Staryu Egg in slot one. | No ability (0). | Illuminate (75). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::lookup::illuminate::an_egg_has_no_field_ability --> <!-- observed 75, expected 0 --> |
+| Gen3. Pikachu Egg in slot one. | No ability (0). | Static (57). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::lookup::static_lead::an_egg_has_no_field_ability --> <!-- observed 57, expected 0 --> |
+| Gen3. Torkoal Egg in slot one. | No ability (0). | White Smoke (35). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::lookup::white_smoke::an_egg_has_no_field_ability --> <!-- observed 35, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Remove the Egg marker and flag, keeping slot one at zero HP. | The four abilities in the Actual column. |
+| Change shininess or nature with either ability slot selected. | The specified ability for all 16 tested species. Current species and base stats stay intact. |
+
+## Encounter rates with a lead ability
+
+**Cause.** [The caller](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/overworld/wildmons.asm#L221-L228) holds the threshold in B and the first living member’s level in C. [`GetLeadAbility`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/pokemon.asm#L282-L296) replaces C with a species ID. [`BattleJumptable`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/battle.asm#L207-L229) puts the ability number in B and restores the saved BC after the handler. The rate changes never reach the comparison. [Intimidate and Keen Eye](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/overworld/wildmons.asm#L571-L577) also return on a gap of exactly five.
+
+**Possible correction.** Preserve the input rate and level through ability lookup. Let the encounter handler read those inputs and return its modified rate. Include equality at five levels. Check other users of the shared jump table before changing its calling convention.
+
+[Choose a level 2 Pidgey](../tests/battles/abilities/rate.rs) on Route 29, then try the last byte below the [intended rate](sources.md#wild-selection-and-field-abilities) and the first byte at it. The table gives the threshold and which draws start a battle.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Arena Trap. | 50. Only 49 starts a battle. | 25. Neither byte starts a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::arena_trap::rate_and_cutoff --> <!-- observed (25, None, None), expected (50, Some((PIDGEY, 2)), None) --> |
+| Gen3. Illuminate. | 50. Only 49 starts a battle. | 25. Neither byte starts a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::illuminate::rate_and_cutoff --> <!-- observed (25, None, None), expected (50, Some((PIDGEY, 2)), None) --> |
+| Gen3. Intimidate, fainted lead, five levels below slot two. | 12. Only 11 starts a battle. | 25. Both 11 and 12 start a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::intimidate::five_below_the_first_living_member --> <!-- observed (25, Some((PIDGEY, 2)), Some((PIDGEY, 2))), expected (12, Some((PIDGEY, 2)), None) --> |
+| Gen3. Intimidate, five levels below. | 12. Only 11 starts a battle. | 25. Both 11 and 12 start a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::intimidate::five_levels_below --> <!-- observed (25, Some((PIDGEY, 2)), Some((PIDGEY, 2))), expected (12, Some((PIDGEY, 2)), None) --> |
+| Gen3. Intimidate, six levels below. | 12. Only 11 starts a battle. | 25. Both 11 and 12 start a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::intimidate::six_levels_below --> <!-- observed (25, Some((PIDGEY, 2)), Some((PIDGEY, 2))), expected (12, Some((PIDGEY, 2)), None) --> |
+| Gen3. Keen Eye, fainted lead, five levels below slot two. | 12. Only 11 starts a battle. | 25. Both 11 and 12 start a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::keen_eye::five_below_the_first_living_member --> <!-- observed (25, Some((PIDGEY, 2)), Some((PIDGEY, 2))), expected (12, Some((PIDGEY, 2)), None) --> |
+| Gen3. Keen Eye, five levels below. | 12. Only 11 starts a battle. | 25. Both 11 and 12 start a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::keen_eye::five_levels_below --> <!-- observed (25, Some((PIDGEY, 2)), Some((PIDGEY, 2))), expected (12, Some((PIDGEY, 2)), None) --> |
+| Gen3. Keen Eye, six levels below. | 12. Only 11 starts a battle. | 25. Both 11 and 12 start a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::keen_eye::six_levels_below --> <!-- observed (25, Some((PIDGEY, 2)), Some((PIDGEY, 2))), expected (12, Some((PIDGEY, 2)), None) --> |
+| Gen3. Stench. | 12. Only 11 starts a battle. | 25. Both 11 and 12 start a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::stench::rate_and_cutoff --> <!-- observed (25, Some((PIDGEY, 2)), Some((PIDGEY, 2))), expected (12, Some((PIDGEY, 2)), None) --> |
+| Gen3. White Smoke. | 12. Only 11 starts a battle. | 25. Both 11 and 12 start a battle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::rate::white_smoke::rate_and_cutoff --> <!-- observed (25, Some((PIDGEY, 2)), Some((PIDGEY, 2))), expected (12, Some((PIDGEY, 2)), None) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Move the holder of Arena Trap, Illuminate, Stench or White Smoke to slot two behind Mew. | Threshold 25. Byte 24 starts a battle. |
+| Use Hyper Cutter, Natural Cure or Sticky Hold on the same species. | Threshold 25. Only 24 of the pair 24 and 25 starts a battle. |
+| Give Intimidate or Keen Eye a four-level gap, including a fainted lead with the comparison level in slot two. | Threshold 25. Only 24 of the pair 24 and 25 starts a battle. |
+
+## Wild levels after Hustle, Pressure and Vital Spirit
+
+**Cause.** The [level handler](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/overworld/wildmons.asm#L557-L570) increments C on a successful roll. That register holds a temporary species ID after [ability lookup](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/pokemon.asm#L282-L296). The [dispatch routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/battle.asm#L207-L229) restores C afterward. The handler never updates `wCurPartyLevel`, the value [Repel reads](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/overworld/wildmons.asm#L502-L514).
+
+**Possible correction.** On activation add one eighth of the selected wild level, with a minimum increase of one, to `wCurPartyLevel`. Cap the result at level 100 and check Repel afterward.
+
+[Supply zero](../tests/battles/abilities/levels.rs) on the ability roll. The [CSE field rule](sources.md#wild-selection-and-field-abilities) raises a level 2 Pidgey to 3 and a level 16 Rattata to 18. With Repel the first living member is level 3.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Hustle on Route 38. | Level 18 Rattata. | Level 16 Rattata. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::hustle::gain_two_levels_at_sixteen --> <!-- observed Some((RATTATA, 16)), expected Some((RATTATA, 18)) --> |
+| Gen3. Hustle on Route 29. | Level 3 Pidgey. | Level 2 Pidgey. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::hustle::increase_the_selected_level --> <!-- observed Some((PIDGEY, 2)), expected Some((PIDGEY, 3)) --> |
+| Gen3. Hustle on Route 29 with Repel. | Level 3 Pidgey. | No encounter. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::hustle::the_increase_reaches_the_repel_level --> <!-- observed None, expected Some((PIDGEY, 3)) --> |
+| Gen3. Pressure on Route 38. | Level 18 Rattata. | Level 16 Rattata. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::pressure::gain_two_levels_at_sixteen --> <!-- observed Some((RATTATA, 16)), expected Some((RATTATA, 18)) --> |
+| Gen3. Pressure on Route 29. | Level 3 Pidgey. | Level 2 Pidgey. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::pressure::increase_the_selected_level --> <!-- observed Some((PIDGEY, 2)), expected Some((PIDGEY, 3)) --> |
+| Gen3. Pressure on Route 29 with Repel. | Level 3 Pidgey. | No encounter. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::pressure::the_increase_reaches_the_repel_level --> <!-- observed None, expected Some((PIDGEY, 3)) --> |
+| Gen3. Vital Spirit on Route 38. | Level 18 Rattata. | Level 16 Rattata. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::vital_spirit::gain_two_levels_at_sixteen --> <!-- observed Some((RATTATA, 16)), expected Some((RATTATA, 18)) --> |
+| Gen3. Vital Spirit on Route 29. | Level 3 Pidgey. | Level 2 Pidgey. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::vital_spirit::increase_the_selected_level --> <!-- observed Some((PIDGEY, 2)), expected Some((PIDGEY, 3)) --> |
+| Gen3. Vital Spirit on Route 29 with Repel. | Level 3 Pidgey. | No encounter. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test abilities::levels::vital_spirit::the_increase_reaches_the_repel_level --> <!-- observed None, expected Some((PIDGEY, 3)) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Change only the ability roll to one. | Pidgey stays at 2 and Rattata at 16. Repel blocks Pidgey. |
+| Select Serene Grace on Togepi. | Level 2 Pidgey without an ability roll. |
+| Select a level 5 Growlithe using Flash Fire against level 5 Repel. | The new level passes, while the original level 4 Pidgey is blocked. |
+
+In an isolated Gen3 build, changing the item check, Egg guard, register handling, five-level comparison and wild level calculation made all 205 encounter checks pass. This experiment covers these encounters only. The tables above use the unmodified game.
 
 ## Escape attempts against a faster opponent
 

@@ -1,4 +1,5 @@
 // Both test targets use the same module tree and Cargo filters.
+gen3_only! { mod abilities; }
 mod accuracy;
 mod actions;
 mod ai;

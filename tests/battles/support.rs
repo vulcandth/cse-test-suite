@@ -1,6 +1,7 @@
 pub(crate) mod attacks;
 pub(crate) mod bag;
 pub(crate) mod capture;
+pub(crate) mod encounter;
 pub(crate) mod items;
 pub(crate) mod mail;
 pub(crate) mod moves;
