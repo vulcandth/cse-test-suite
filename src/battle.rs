@@ -61,6 +61,7 @@ pub struct BattleBuilder<const GEN: u8> {
     pub(crate) unown: Vec<u8>,
     pub(crate) surfing: Option<crate::Species>,
     pub(crate) storage: Option<(u8, u16)>,
+    pub(crate) contest: crate::contest::Contest,
     pub(crate) elapsed_turns: u8,
     pub(crate) registered: Vec<crate::Species>,
 }
@@ -164,6 +165,7 @@ impl<const GEN: u8> BattleBuilder<GEN> {
             !self.wild || self.teams[1].0.len() == 1,
             "wild battles need one target"
         );
+        self.validate_contest()?;
         for team in &self.teams {
             team.validate()?;
         }
@@ -186,6 +188,7 @@ impl<const GEN: u8> BattleBuilder<GEN> {
             emu,
             state,
             finished: false,
+            contest_party: (self.kind == WildKind::Contest).then_some(self.teams[0].0.len()),
             choices: Choices {
                 seed: self.seed,
                 ..Choices::default()
@@ -195,8 +198,9 @@ impl<const GEN: u8> BattleBuilder<GEN> {
 }
 
 pub struct Battle<const GEN: u8> {
-    choices: Choices,
-    finished: bool,
+    pub(crate) choices: Choices,
+    pub(crate) finished: bool,
+    pub(crate) contest_party: Option<usize>,
     pub(crate) emu: Emulator,
     pub(crate) state: State,
 }
@@ -368,6 +372,7 @@ impl<const GEN: u8> Battle<GEN> {
             unown: Vec::new(),
             surfing: None,
             storage: None,
+            contest: crate::contest::Contest::default(),
             elapsed_turns: 0,
             registered: Vec::new(),
         }

@@ -7,6 +7,8 @@ pub enum Action {
     Move(Move),
     Switch(u8),
     Item(crate::ItemUse),
+    /// Throw one ball supplied by the Bug-Catching Contest officer.
+    ParkBall,
     Run,
     /// Leave the opponent's move selection to the game.
     Auto,
@@ -48,7 +50,24 @@ pub(crate) fn selection(
             ensure!(side == Side::Opponent, "only the opponent has AI");
             Ok(None)
         }
+        Action::ParkBall => {
+            ensure!(
+                side == Side::Player,
+                "only the player can throw a Park Ball"
+            );
+            ensure!(
+                emu.byte("wBattleType")? == crate::WildKind::Contest as u8,
+                "ParkBall requires a contest"
+            );
+            ensure!(emu.byte("wParkBallsRemaining")? > 0, "out of Park Balls");
+            ensure!(can_leave, "locked into a move");
+            Ok(None)
+        }
         Action::Item(selection) => {
+            ensure!(
+                emu.byte("wBattleType")? != crate::WildKind::Contest as u8,
+                "use ParkBall during the contest"
+            );
             ensure!(side == Side::Player, "only the player can use the Bag");
             ensure!(can_leave, "locked into a move");
             selection.validate(emu)?;

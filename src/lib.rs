@@ -4,6 +4,8 @@
 pub use anyhow::Result;
 mod bag;
 mod battle;
+mod contest;
+pub use contest::ContestResult;
 mod crystal;
 pub use bag::{ItemUse, use_item};
 pub mod dex;
@@ -32,10 +34,10 @@ pub use turn::{
 pub mod prelude {
     pub use crate::{
         AccuracyCheck, Action,
-        Action::{Auto, Continue, Run},
-        Active, AfterBattle, BattleStyle, Capture, Entry, EscapeCheck, Evolution, FightMenu, Hit,
-        Item, ItemUse, Member, Messages, Mon, Move, MoveOrder, MoveRestriction, Nature, Outcome,
-        RandomCheck, Result, ShakeCheck, Side,
+        Action::{Auto, Continue, ParkBall, Run},
+        Active, AfterBattle, BattleStyle, Capture, ContestResult, Entry, EscapeCheck, Evolution,
+        FightMenu, Hit, Item, ItemUse, Member, Messages, Mon, Move, MoveOrder, MoveRestriction,
+        Nature, Outcome, RandomCheck, Result, ShakeCheck, Side,
         Side::{Opponent, Player},
         Species, Stat,
         Stat::*,

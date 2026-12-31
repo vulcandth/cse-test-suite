@@ -18,6 +18,7 @@ mod locks;
 mod moves;
 gen3_only! { mod natures; }
 mod capture;
+mod contest;
 mod copying;
 mod end_turn;
 mod evolution;

@@ -581,6 +581,19 @@ The [storage reader](../src/storage.rs) copies cartridge RAM to a fresh emulator
 | [capture/tower](../tests/battles/capture/tower.rs) | [Pokédex](https://wiki.pokemonwiki.com/wiki/ポケモンずかん) 722172 excludes link and facility opponents. Compare a regular trainer and the original [Crystal send-out](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/battle/core.asm#L3549-L3557). Exercise the actual lead, switch and replacement routines on both clock roles with the rosters already loaded, plus forced switches outside the Colosseum. |
 | [link/opening](../tests/battles/link/opening.rs) | The sampler selects from the [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/data/battle_tower/parties.asm) or [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/data/battle_tower/parties.asm) Tower rosters. The [trainer reader](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/battle_tower/battle_tower.asm#L101-L216) supplies a complete party. A healthy entrant keeps the selected level, HP and stats. Check both sides of the [record boundary](regressions.md#link-and-battle-tower-opponent-data) without passing through the harness’s preloaded lead. |
 
+## Bug-Catching Contest
+
+Port the PC suite’s [31 contest scenarios](https://github.com/vulcandth/pc-test-suite/blob/b8868103a19a81e454e585dee8c3972119ff79fe/tests/battles/contest.rs), then follow the retained entry through prizes and party or storage delivery. The [Japanese Wiki archive](https://archive.org/details/wiki-wiki.xn--rckteqa2e.com_w-20250601) supplies [contest rules](https://wiki.pokemonwiki.com/wiki/むしとりたいかい) 703487 and [Park Ball](https://wiki.pokemonwiki.com/wiki/パークボール_(むしとりたいかい)) 609390. It specifies one competitor, 20 supplied balls and a 1.5× catch modifier. The gate scripts supply CSE’s explicit capacity requirements. No matching direct cartridge trial was found in the previously reviewed mechanics list.
+
+| Tests | Evidence and scope |
+| --- | --- |
+| [contest](../tests/battles/contest.rs) | Park Ball validation, its rate compared with a Poké Ball, the last throw, escaping, catching or declining a replacement, and seen/caught flags. All 31 cases also pass on original Crystal. |
+| [contest/gates](../tests/battles/contest/gates.rs) | Run both map scripts through the party-count and capacity branches. Change only the number of available slots. Original Crystal uses its active box, while CSE and PC16 can use all 15 boxes. |
+| [contest/results](../tests/battles/contest/results.rs) | Use the original one-member contest party, return up to five reserves, then claim the catch. Compare names, current stats and caught data. Sample storage boundaries and each of the four prizes. The helper supplies the placing and skips presentation, so these tests do not verify scoring or judge selection. |
+| [PC16 contest handoff](../tests/pc16/contest.rs) | Existing party moves must survive a failed storage allocation. Compare 299 and 300 occupied slots with the same prior buffer destination. See the regression report for the precise setup and limits. |
+
+The [contest helpers](../src/contest.rs) use the same script command dispatcher as the game. `contest_prize` selects the judge’s result and executes the prize commands. `claim_entry` runs the party return and catch handoff, declining the nickname prompt. The scoring routine, contest timer, rankings and complete overworld event loop remain outside these checks.
+
 ## Harness tests
 
 The [symbol reader tests](../src/rom.rs) check the [RGBDS symbol format](https://rgbds.gbdev.io/docs/v1.0.4/rgblink.1#SYMBOL_FILE) and bank constraints in the [PC reader](https://github.com/vulcandth/pc-test-suite/tree/b8868103a19a81e454e585dee8c3972119ff79fe/src/rom.rs). They do not assert a game mechanic.

@@ -104,3 +104,26 @@ pub(crate) fn read(emu: &Emulator, number: u8, slot: u8) -> Result<Option<BoxedM
         nickname: copy.read("wBufferMonNickname")?,
     }))
 }
+
+impl Emulator {
+    /// Leave a chosen number of destinations for a catch. Original
+    /// Crystal can only deposit to the current box. Its gate reads the
+    /// count there. CSE can use all fifteen boxes.
+    pub fn free_box_slots(&mut self, remaining: u16) -> Result<()> {
+        if self.rom.crystal.is_some() {
+            ensure!(
+                remaining <= u16::from(SLOTS),
+                "only one active box in Crystal"
+            );
+            let n = SLOTS - remaining as u8;
+            let mut species = vec![self.byte("wPartyMon1Species")?; usize::from(n)];
+            species.push(0xff);
+            self.set("sBoxCount", n)?;
+            return self.write("sBoxSpecies", &species);
+        }
+        let count = (u16::from(BOXES) * u16::from(SLOTS))
+            .checked_sub(remaining)
+            .context("more than 300 free slots")?;
+        initialize(self, 1, count)
+    }
+}

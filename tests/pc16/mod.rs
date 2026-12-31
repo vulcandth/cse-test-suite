@@ -103,3 +103,5 @@ mod save;
 mod storage;
 mod tower;
 mod withdrawal;
+
+mod contest;

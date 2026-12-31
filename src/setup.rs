@@ -112,11 +112,26 @@ pub(crate) fn roster<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emul
         for (i, mon) in team.iter().enumerate() {
             let id = member(&mut emu, &format!("{party}Mon{}", i + 1), mon)
                 .with_context(|| format!("setting up {side:?} slot {}", i + 1))?;
+            for suffix in ["Nickname", "OT"] {
+                emu.write(&format!("{party}Mon{}{suffix}", i + 1), &[0x80, 0x50])?;
+            }
             species.push(if mon.egg { 0xfd } else { id });
         }
         emu.set(&format!("{party}Count"), team.len() as u8)?;
         species.push(0xff);
         emu.write(&format!("{party}Species"), &species)?;
+    }
+    if options.kind == crate::WildKind::Contest {
+        emu.call("ContestDropOffMons")?;
+        ensure!(
+            emu.byte("wScriptVar")? == 0 && emu.byte("wPartyCount")? == 1,
+            "contest officer refused the team"
+        );
+        emu.set("wParkBallsRemaining", options.contest.balls)?;
+        if let Some(entry) = &options.contest.previous {
+            let id = member(&mut emu, "wContestMon", entry)?;
+            register(&mut emu, id, "SetSeenAndCaughtMon")?;
+        }
     }
     if options.storage.is_some() || options.wild {
         emu.write("wPlayerName", &[0x80, 0x50])?;
@@ -297,8 +312,6 @@ fn member(emu: &mut Emulator, prefix: &str, mon: &Mon) -> Result<u8> {
         emu.write(&field("EVs"), &mon.evs)?;
         "EVs"
     };
-    emu.write(&field("Nickname"), &[0x80, 0x50])?;
-    emu.write(&field("OT"), &[0x80, 0x50])?;
     if emu.gen3 {
         let [hp, atk, def, spe, spa, spd] = mon.ivs;
         emu.write(

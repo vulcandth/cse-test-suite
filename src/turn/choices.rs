@@ -44,6 +44,7 @@ pub(crate) struct Choices {
     pub offers: VecDeque<Option<u8>>,
     pub use_next: VecDeque<bool>,
     pub escape: VecDeque<u8>,
+    pub contest_choice: VecDeque<bool>,
     pub catches: VecDeque<u8>,
     pub shakes: VecDeque<u8>,
     pub replacements: [VecDeque<u8>; 2],
@@ -237,6 +238,7 @@ impl Choices {
                 && self.offers.is_empty()
                 && self.use_next.is_empty()
                 && self.escape.is_empty()
+                && self.contest_choice.is_empty()
                 && self.catches.is_empty()
                 && self.shakes.is_empty()
                 && self.replacements.iter().all(VecDeque::is_empty)

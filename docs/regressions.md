@@ -1,13 +1,13 @@
 # Separate regression tests
 
-**238 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,634 checks failed on [Gen3 a7d64730][game-a7d64730].**
+**243 checks failed on [Core 5a45cbe7][game-5a45cbe7] and 1,647 checks failed on [Gen3 a7d64730][game-a7d64730].**
 
-Core passed 11,594 of 11,832 checks. Gen3 passed 12,637 of 14,271 checks.
-The tables below give the 1,872 failures in 150 groups.
+Core passed 11,687 of 11,930 checks. Gen3 passed 12,722 of 14,369 checks.
+The tables below give the 1,890 failures in 153 groups.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/d0ac6ac/docs/regressions.md) recorded 228 failures on Core and 1553 on Gen3.
-Those checks still fail on the same revisions. The other 91 failures come from new tests.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/f7fd0ea/docs/regressions.md) recorded 238 failures on Core and 1634 on Gen3.
+Those checks still fail on the same revisions. The other 18 failures come from new tests.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -169,6 +169,9 @@ Each Core group records a comparison with [original Crystal](sources.md#original
 | [Seeing opponents in the Tower and Colosseum](#seeing-opponents-in-the-tower-and-colosseum) | 20 | Both builds register opponents in battles excluded from the Pokédex. |
 | [Pay Day after a capture](#pay-day-after-a-capture) | 20 | Gen3 collects scattered coins when the player catches the opponent. |
 | [Capturing a transformed Pokémon](#capturing-a-transformed-pokémon) | 5 | Gen3 refills spent PP when a transformed target joins the party. |
+| [Contest admission with full storage](#contest-admission-with-full-storage) | 4 | Both gates admit a full party when every box slot is occupied. |
+| [Contest handoff into full Newbox storage](#contest-handoff-into-full-newbox-storage) | 6 | A failed allocation copies stale buffer moves into the lead Pokémon. |
+| [The contest prize changes the caught ball](#the-contest-prize-changes-the-caught-ball) | 8 | Gen3 uses the last prize item when recording a Park Ball catch. |
 
 ## Flail and Reversal with more than 255 HP
 
@@ -4670,6 +4673,90 @@ The [copying tests](../tests/battles/capture/copying.rs) include the [Route 34 e
 | Use Pound without transforming, then catch Mew. | Pound has 34 PP. |
 | Fill the party first. | The PC restores both moves to full PP. |
 | Capture the transformed Ditto on Core. | Transform has ten PP, as it does in Crystal. |
+
+## Contest admission with full storage
+
+**Cause.** The gate scripts test `VAR_BOXSPACE`. The [Core variable](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/overworld/variables.asm#L139-L142) and [Gen3 variable](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/overworld/variables.asm#L139-L142) count free database records. Both builds have 300 visible slots, with additional database capacity. Filling all slots leaves records free, so both gate scripts accept the player. The change dates to [Newbox](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/008aae81109e3050522c9609ec9ff5ac286f36df).
+
+**Possible correction.** Check for a usable destination as well as a free database record. Preserve the bypass when the party has an empty slot.
+
+The [gate tests](../tests/battles/contest/gates.rs) run the party-count and capacity branches of both map scripts. The [Route 35 refusal](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/maps/Route35NationalParkGate.asm#L128-L133) and [Route 36 refusal](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/maps/Route36NationalParkGate.asm#L180-L187) establish the intended full-storage behavior.
+
+**Crystal.** Both full gates refuse entry. The original [variable](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/overworld/variables.asm#L126-L134) counts slots in the active box. The comparison fills that box, since Crystal cannot automatically choose another. The six paired gate controls also pass. <!-- crystal passes -->
+
+**PC16.** Both failures match after the earlier [Newbox change](https://github.com/fellowship-of-the-roms/pokecrystal16/commit/ba72772a33d5562dc4528712d71f9925b3bafc46). <!-- pc16 matches -->
+
+**Local check.** The isolated build checks visible space at the gate, returns immediately when allocation fails, and selects Park Ball before writing Gen3 caught data. All 98 contest checks pass on each branch. These tables record the unmodified game revisions.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Route 35 gate, six party members and no free box slots. | The officer refuses entry. | The officer proceeds to the participation prompt. | [Core 5a45cbe7][game-5a45cbe7] <!-- test contest::gates::route_35_party_of_6_with_0_free --> <!-- observed true, expected false --> |
+| Core. Route 36 gate, six party members and no free box slots. | The officer refuses entry. | The officer proceeds to the participation prompt. | [Core 5a45cbe7][game-5a45cbe7] <!-- test contest::gates::route_36_party_of_6_with_0_free --> <!-- observed true, expected false --> |
+| Gen3. Route 35 gate, six party members and no free box slots. | The officer refuses entry. | The officer proceeds to the participation prompt. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::gates::route_35_party_of_6_with_0_free --> <!-- observed true, expected false --> |
+| Gen3. Route 36 gate, six party members and no free box slots. | The officer refuses entry. | The officer proceeds to the participation prompt. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::gates::route_36_party_of_6_with_0_free --> <!-- observed true, expected false --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Leave one box slot available with a full team. | Both gates proceed. |
+| Leave one party slot available with full storage. | Both gates proceed. |
+| Leave 20 or more box slots available. | Both gates proceed. |
+
+## Contest handoff into full Newbox storage
+
+**Cause.** The [Core handoff](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/engine/pokemon/caught_data.asm#L87-L143) and [Gen3 handoff](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/caught_data.asm#L83-L139) branch to `.BoxFull` when `NewStorageBoxPointer` fails. That label continues through caught-data writes and `UpdateStorageBoxMonFromTemp` using the previous buffer destination. In this fixture that destination is party slot 1. [The storage writer](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pc/bills_pc.asm#L507-L517) copies the buffer into the party when the saved box number is zero.
+
+**Possible correction.** Return before any writes when allocation fails. Preserve the retained catch for a later handoff and provide a full-storage result to the caller. Fix admission too.
+
+The [PC16 contest tests](../tests/pc16/contest.rs) compare the lead’s four move IDs before and after the real handoff. Filling storage uses the lead as its source and leaves `wBufferMonBox=0`, `wBufferMonSlot=1`. Capture presentation reuses part of the buffer. The failed allocation never loads the catch into it. The overwritten values are 109, 116, 120 and 118 instead of the existing move IDs 1, 2, 0 and 0.
+
+The five reserves and box pointers remain intact. The handoff reports a boxed catch and clears the retained entry, although all 300 box occupants are unchanged. This is a reproducible stale-buffer condition. Other prior buffer destinations can produce different corruption. The tests begin after admission and do not claim to reproduce every overworld route into that buffer state.
+
+**PC16.** All three failures and their one-free-slot controls reproduce on [PC16’s handoff](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/pokemon/caught_data.asm). Crystal has a different storage writer and refuses the full-storage admission tested above. <!-- pc16 matches -->
+
+**Local check.** The isolated build checks visible space at the gate, returns immediately when allocation fails, and selects Park Ball before writing Gen3 caught data. All 98 contest checks pass on each branch. These tables record the unmodified game revisions.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. All boxes full, no prize. | The four move IDs remain [1, 2, 0, 0]. | The four move IDs become [109, 116, 120, 118]. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::contest::party_moves_after_prize_0_with_300_boxed --> <!-- observed [109, 116, 120, 118], expected [1, 2, 0, 0] --> |
+| Core. All boxes full, first prize. | The four move IDs remain [1, 2, 0, 0]. | The four move IDs become [109, 116, 120, 118]. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::contest::party_moves_after_prize_1_with_300_boxed --> <!-- observed [109, 116, 120, 118], expected [1, 2, 0, 0] --> |
+| Core. All boxes full, consolation prize. | The four move IDs remain [1, 2, 0, 0]. | The four move IDs become [109, 116, 120, 118]. | [Core 5a45cbe7][game-5a45cbe7] <!-- test pc16::contest::party_moves_after_prize_4_with_300_boxed --> <!-- observed [109, 116, 120, 118], expected [1, 2, 0, 0] --> |
+| Gen3. All boxes full, no prize. | The four move IDs remain [1, 2, 0, 0]. | The four move IDs become [109, 116, 120, 118]. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::contest::party_moves_after_prize_0_with_300_boxed --> <!-- observed [109, 116, 120, 118], expected [1, 2, 0, 0] --> |
+| Gen3. All boxes full, first prize. | The four move IDs remain [1, 2, 0, 0]. | The four move IDs become [109, 116, 120, 118]. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::contest::party_moves_after_prize_1_with_300_boxed --> <!-- observed [109, 116, 120, 118], expected [1, 2, 0, 0] --> |
+| Gen3. All boxes full, consolation prize. | The four move IDs remain [1, 2, 0, 0]. | The four move IDs become [109, 116, 120, 118]. | [Gen3 a7d64730][game-a7d64730] <!-- test pc16::contest::party_moves_after_prize_4_with_300_boxed --> <!-- observed [109, 116, 120, 118], expected [1, 2, 0, 0] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Leave Box 15 slot 20 free, with the same prior buffer and prize. | Scyther occupies the free slot and the lead’s moves remain intact. |
+| Compare no prize, first prize and the consolation prize. | The same three full-storage failures reproduce. The respective free-slot controls pass. |
+
+## The contest prize changes the caught ball
+
+**Cause.** The [prize scripts](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/events/std_scripts.asm#L333-L365) give an item before the catch is handed over. [Script_giveitem](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/overworld/scripting.asm#L1665-L1689) leaves that item in `wCurItem`. [SetBoxmonOrEggmonCaughtData](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/a7d64730b8a0059f9d2730f31c9bee747aa19de4/engine/pokemon/caught_data.asm#L149-L178) then derives the caught ball from that item’s low index byte. The [three-byte caught-data change](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/317863cc1d0f65b07f72554875d45fa71f7960d0) did not make the contest select its own ball at handoff.
+
+**Possible correction.** Select Park Ball explicitly for the retained contest catch before writing its caught data. The prize must not supply the ball index.
+
+The [result tests](../tests/battles/contest/results.rs) supply a placing to the judge and run the actual prize commands. They verify the prize quantity, return the original reserves and hand over the retained level 14 Scyther. The expected bytes are `[84, 14, 19]`, containing morning plus Park Ball, level 14, and National Park. First prize produces `[124, 14, 19]`, second `[83, 14, 19]`, third `[81, 14, 19]` and consolation `[80, 14, 19]`. Time, level and location survive in these cases.
+
+[Park Ball](https://wiki.pokemonwiki.com/wiki/パークボール_(むしとりたいかい)) 609390 identifies the contest ball. [Trainer memo](https://wiki.pokemonwiki.com/wiki/トレーナーメモ) 632289 describes the record. CSE’s caught-data change establishes that Gen3 records the ball. Core does not store one.
+
+**Local check.** The isolated build checks visible space at the gate, returns immediately when allocation fails, and selects Park Ball before writing Gen3 caught data. All 98 contest checks pass on each branch. These tables record the unmodified game revisions.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Party slot 6, consolation. | Caught data [84, 14, 19]. | Caught data [80, 14, 19]. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::results::party_of_5_consolation_metadata --> <!-- observed [80, 14, 19], expected [84, 14, 19] --> |
+| Gen3. Party slot 6, first place. | Caught data [84, 14, 19]. | Caught data [124, 14, 19]. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::results::party_of_5_first_place_metadata --> <!-- observed [124, 14, 19], expected [84, 14, 19] --> |
+| Gen3. Party slot 6, second place. | Caught data [84, 14, 19]. | Caught data [83, 14, 19]. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::results::party_of_5_second_place_metadata --> <!-- observed [83, 14, 19], expected [84, 14, 19] --> |
+| Gen3. Party slot 6, third place. | Caught data [84, 14, 19]. | Caught data [81, 14, 19]. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::results::party_of_5_third_place_metadata --> <!-- observed [81, 14, 19], expected [84, 14, 19] --> |
+| Gen3. Box 1 slot 1, consolation. | Caught data [84, 14, 19]. | Caught data [80, 14, 19]. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::results::party_of_6_consolation_metadata --> <!-- observed [80, 14, 19], expected [84, 14, 19] --> |
+| Gen3. Box 1 slot 1, first place. | Caught data [84, 14, 19]. | Caught data [124, 14, 19]. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::results::party_of_6_first_place_metadata --> <!-- observed [124, 14, 19], expected [84, 14, 19] --> |
+| Gen3. Box 1 slot 1, second place. | Caught data [84, 14, 19]. | Caught data [83, 14, 19]. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::results::party_of_6_second_place_metadata --> <!-- observed [83, 14, 19], expected [84, 14, 19] --> |
+| Gen3. Box 1 slot 1, third place. | Caught data [84, 14, 19]. | Caught data [81, 14, 19]. | [Gen3 a7d64730][game-a7d64730] <!-- test contest::results::party_of_6_third_place_metadata --> <!-- observed [81, 14, 19], expected [84, 14, 19] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Hand over the same catch before awarding a prize. | The party and box both record Park Ball. |
+| Award each prize on Core. | The party and box retain morning, level 14 and National Park. |
+| Check the recipient’s identity, nickname and the returned reserves. | Those records remain correct at every placing. |
 
 ## Repeat the checks
 

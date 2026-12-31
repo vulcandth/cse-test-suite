@@ -225,6 +225,7 @@ pub(crate) fn execute(
     let mut messages = Messages::default();
     let mut learned_moves = Vec::new();
     let mut ball = capture::Throw::default();
+    let mut last_ball = false;
     let mut bag = crate::bag::Menu::default();
     let mut hits = hits::Hits::default();
     let mut first = None;
@@ -253,6 +254,12 @@ pub(crate) fn execute(
         if point == RETURN {
             if ball.caught() {
                 outcome = Outcome::Caught;
+            } else if last_ball {
+                ensure!(
+                    emu.byte("wBattleResult")? & 0xf == 2,
+                    "the contest did not end in a draw"
+                );
+                outcome = Outcome::OutOfBalls;
             }
             ensure!(
                 outcome != Outcome::InProgress
@@ -326,6 +333,14 @@ pub(crate) fn execute(
             }
             "BattleTurn" => {
                 ensure!(cpu.sp == sp - 2, "unbalanced turn stack");
+                if player == Action::ParkBall && emu.byte("wParkBallsRemaining")? == 0 {
+                    // The ROM tests the remaining stock at the top of the
+                    // next turn, after the opponent's action and residuals.
+                    ensure!(!last_ball, "the game continued after the final Park Ball");
+                    last_ball = true;
+                    emu.gb.step();
+                    continue;
+                }
                 break;
             }
             "AIChooseMove" if opponent != Action::Auto => {
@@ -345,6 +360,9 @@ pub(crate) fn execute(
             "BattleMenu.loop" if choices.run_refusal && !attempted_run => {
                 attempted_run = true;
                 emu.jump("BattleMenu_Run")?;
+            }
+            "BattleMenu.loop" if player == Action::ParkBall => {
+                emu.jump("BattleMenu_Pack")?;
             }
             "BattleMenu.loop" if player == Action::Run => {
                 ensure!(
@@ -549,6 +567,10 @@ pub(crate) fn execute(
                     );
                     match caller {
                         _ if caller.starts_with("PokeBallEffect.") => false,
+                        "BugContest_SetCaughtContestMon" => choices
+                            .contest_choice
+                            .pop_front()
+                            .context("choose whether to replace the contest entry")?,
                         "ForgetMove" => choices.learning_prompt(emu, false)?,
                         "LearnMove.cancel" => choices.learning_prompt(emu, true)?,
                         _ if caller.starts_with("AskUseNextPokemon") => {
