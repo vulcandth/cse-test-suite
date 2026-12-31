@@ -98,11 +98,13 @@ mod database;
 mod deposits;
 mod hall_of_fame;
 mod link;
+mod mail;
 mod rewards;
 mod roots;
 mod save;
 mod storage;
 mod tower;
+mod trade;
 mod withdrawal;
 
 mod contest;

@@ -12,8 +12,9 @@ pub mod dex;
 mod emulator;
 mod link;
 pub use link::{
-    CableClub, LinkAction, LinkBattle, LinkByte, LinkExchange, LinkRandom, LinkRoom, LinkScore,
-    LinkTurn, LinkView,
+    Browse, CableClub, LinkAction, LinkBattle, LinkByte, LinkExchange, LinkRandom, LinkRoom,
+    LinkScore, LinkTrade, LinkTurn, LinkView, TradeChoice, TradeDecision, TradeExchange,
+    TradeResult, TradeSummary, TradeView,
 };
 mod messages;
 mod rom;

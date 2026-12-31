@@ -11,7 +11,7 @@ Each target builds a different game revision. Both targets run the [shared tests
 | [Gen3](tests/battles/gen3.rs) | [`ee16b4cea`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
 The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, theft, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage, cures, multi-turn moves, Disable, Encore, individual strikes, Beat Up, Counter, Mirror Coat, protection, healing, recoil, HP costs, Destiny Bond, weather, binding, delayed attacks end-of-turn order, experience, evolution, rewards and party effects.
-The [Cable Club tests](docs/sources.md#cable-club-and-link-battles) connect two emulators, exchange parties and play Colosseum battles from both clock roles.
+The [Cable Club tests](docs/sources.md#cable-club-and-link-battles) connect two emulators, exchange parties and play Colosseum battles from both clock roles. [Trade Center checks](docs/sources.md#trade-center-and-mail) cover offers, eligibility, evolution, Mail and both copies of the trade save.
 The [PC16 tests](tests/pc16) check species, move and item conversion, garbage collection, saves, Hall of Fame records, Day Care, [box storage and withdrawal](docs/sources.md#pc16-box-storage), Battle Tower opponents and pending rewards. Each fixture starts with fresh emulator memory. No player save file is opened.
 
 The [source index](docs/sources.md) explains the expected results. [Known discrepancies](docs/regressions.md) list the failures, evidence and controls for each build.
@@ -37,6 +37,9 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo test --locked` | Harness unit tests without a game build |
 | `cargo battle` | Harness, battles and PC16 on both targets |
 | `cargo core pc16::` | Core conversion tables and the systems that use them |
+| `cargo core link::trade::` | Trade Center decisions, records, evolution and Mail |
+| `cargo gen3 pc16::trade::` | Trade saves under conversion table pressure |
+| `cargo core pc16::mail::` | Mailbox item IDs during collection and reuse |
 | `cargo core link::` | Cable Club, linked turns, records, Tower entry and PC16 transfers |
 | `cargo gen3 pc16::tower` | Tower opponents, retries and locked IDs |
 | `cargo core pc16::hall_of_fame` | Hall of Fame records before and after saving |
@@ -136,6 +139,8 @@ Use `.wallet(100)`, `.trainer_reward(8)` or `.savings(500, 1)` to set the starti
 For [random choices](tests/battles/rng.rs), use `accuracy_roll`, `critical_roll`, `damage_roll` or `effect_roll` to target a side. Use `roll_for` with the caller label from `turn.random_checks` for another decision. For [Metronome](tests/battles/copying/metronome.rs), offer moves in order with `b.metronome([THIEF, SWORDS_DANCE])` and check the sampled indexes in `turn.metronome_draws`. The game decides whether to reroll. Required rolls must be consumed. The optional versions expire after one turn. `Battle::builder(...).seed(12345)` supplies repeatable bytes for otherwise unspecified rolls.
 
 Tests of a specific routine can also use the [emulator](src/emulator.rs) directly. [Link and Tower entry](tests/battles/link/party.rs) checks an existing party record. For a serial exchange, [CableClub](src/link.rs) takes two independent rosters. Call `.enter()`, `.exchange_parties()`, `.send_out()` and `.into_battle()` to run the [opening](tests/battles/link/entry.rs). For [turn tests](tests/battles/link/turns.rs), `.battle(Some(stream))` exchanges parties and initializes both leads directly to isolate the [Gen3 send-out discrepancy](docs/regressions.md#link-and-battle-tower-opponent-data). Only the first console is seeded.
+
+For [trades](src/link/trade.rs), call `.trade_center()?` on a fresh `CableClub`. Use `.summary(...)` to inspect a party, `.trade(1, 2)?` to exchange the first player slot for the second opponent slot, or `.offer(...)` to answer the prompts separately. `.finish()?` stops at the exit to `ExitLinkCommunications`. Saves stay in emulator memory.
 
 The scripted opponent starts with its supplied stats. On trainer replacement the fixture supplies its genetic inputs before the game recalculates stats. Use zero EVs for trainer reserves, since this loader omits EVs.
 

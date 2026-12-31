@@ -1,12 +1,17 @@
 //! Two independent CGBs connected in memory. The game on each end
 //! runs its serial interrupt. No bytes are written into receive buffers.
 mod battle;
+mod trade;
 use crate::{Emulator, Result, SIDES, Side, emulator::RETURN};
 use anyhow::{Context, bail, ensure};
 pub use battle::{LinkAction, LinkBattle, LinkExchange, LinkRandom, LinkScore, LinkTurn, LinkView};
 use std::sync::{
     Arc,
     atomic::{AtomicU16, Ordering},
+};
+pub use trade::{
+    Browse, LinkTrade, TradeChoice, TradeDecision, TradeExchange, TradeResult, TradeSummary,
+    TradeView,
 };
 use vibe_emu_core::{
     gameboy::{Breakpoint, RunStop},
@@ -329,13 +334,6 @@ impl CableClub {
         Ok(())
     }
     pub fn party(&self, console: Side, team: Side, slot: u8) -> Result<crate::Member> {
-        ensure!((1..=6).contains(&slot), "invalid party slot");
-        let b = self.emulator(console);
-        let prefix = team.names().2;
-        ensure!(
-            slot <= b.byte(&format!("{prefix}Count"))?,
-            "empty party slot"
-        );
-        crate::Member::read(b, &format!("{prefix}Mon{slot}"))
+        self.emulator(console).party_member(team, slot)
     }
 }

@@ -17,6 +17,7 @@ mod random;
 mod results;
 mod simultaneous;
 mod switches;
+mod trade;
 mod turns;
 
 const MOVES: [Move; 4] = [SPLASH, TACKLE, DEFENSE_CURL, QUICK_ATTACK];

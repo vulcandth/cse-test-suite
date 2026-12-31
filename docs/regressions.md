@@ -1,10 +1,12 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 12,426 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,424 of 14,887 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed 12,623 of 12,639 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,623 of 15,102 checks.**
 
-The tables below list 1,463 Gen3 failures in 129 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 16 Core and 1,479 Gen3 failures in 132 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/808c2d0b1e0c982317a0921716ff0db853161e21/docs/regressions.md) recorded 1,444 failures. The [Cable Club tests](sources.md#cable-club-and-link-battles) add 211 checks on Core and 213 on Gen3. The 19 new failures reproduce the known [opponent record shift](#link-and-battle-tower-opponent-data) after a real party exchange.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/5c16030af1caf7e80d0d84b31e9c748404026a7f/docs/regressions.md) recorded 1,463 Gen3 failures and none on Core. The [Trade Center and Mail tests](sources.md#trade-center-and-mail) add 213 checks on Core and 215 on Gen3. Each branch has 16 new failures. Eight involve Mail exchanged between games and eight involve Mail stored in the PC. PC16 reproduces all 16 Core results. Original Crystal passes the eight exchange cases.
+
+The [Cable Club tests](sources.md#cable-club-and-link-battles) also reproduce the known [opponent record shift](#link-and-battle-tower-opponent-data) after a real party exchange.
 
 The [merged battle tests](https://github.com/vulcandth/cse-test-suite/blob/77e717c8092ed6d35537d3b902e6c7b15349a3b8/docs/regressions.md) recorded 1,432 Gen3 failures after the review of battle expectations. The game revisions are unchanged. The [trainer](sources.md#trainer-decisions), [reserve, immunity and message checks](sources.md#reserves-immunities-and-messages) added 204 checks on Core and 220 on Gen3. Eight [Will-O-Wisp hits](#will-o-wisp-inflicts-poison) and four [trainer decisions](#trainer-choices-for-will-o-wisp) account for the increase.
 
@@ -17,7 +19,7 @@ Each row shows one failed check. **Expected** gives the rule from the [source in
 **Actual** gives the measured result. **Game commit** links to the exact source for that observation.
 The control tables show only tests that passed.
 
-| Test group | Failed checks | Observed behavior on Gen3 |
+| Test group | Failed checks | Observed behavior |
 | --- | ---: | --- |
 | [Flail and Reversal with more than 255 HP](#flail-and-reversal-with-more-than-255-hp) | 12 | Gen3 changes to a lower power one HP early at three limits. |
 | [Link and Battle Tower opponent data](#link-and-battle-tower-opponent-data) | 45 | Gen3 reads the opponent's caught location as its level and shifts the following fields. |
@@ -148,6 +150,103 @@ The control tables show only tests that passed.
 | [Pay Day after a capture](#pay-day-after-a-capture) | 20 | Gen3 collects scattered coins when the player catches the opponent. |
 | [Capturing a transformed Pokémon](#capturing-a-transformed-pokémon) | 5 | Gen3 refills spent PP when a transformed target joins the party. |
 | [The contest prize changes the caught ball](#the-contest-prize-changes-the-caught-ball) | 8 | Gen3 uses the last prize item when recording a Park Ball catch. |
+| [Traded Mail and recipient item IDs](#traded-mail-and-recipient-item-ids) | 12 | The recipient can see Flower Mail instead of Eon Mail or reattach a Berry instead of the letter. |
+| [Portrait Mail and recipient species IDs](#portrait-mail-and-recipient-species-ids) | 4 | A letter written for Eevee selects the recipient’s Pikachu for its portrait. |
+| [Mailbox item IDs after collection](#mailbox-item-ids-after-collection) | 16 | A stored letter loses its stationery when the item table clears or reuses the ID. |
+
+## Traded Mail and recipient item IDs
+
+**Cause.** The [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/link/link.asm#L2155-L2169) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/link/link.asm#L2151-L2165) trade routines copy the entire letter from `wLinkOTMail` to `sPartyMail`. The [party exchange](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/link/link.asm#L1096-L1134) translates the held item into the recipient’s item table. The separate stationery byte in the letter keeps the sender’s ID. The backup preserves that byte too.
+
+In the [exchange](../tests/battles/link/trade/mail.rs), Eevee carries a letter with item ID 1. The recipient trades Pikachu and keeps Raichu with a Berry. ID 1 already means Berry here. Eevee arrives holding the correct Mail under a different ID. The [viewer](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/pokemon/mail_2.asm#L85-L146) cannot match the saved ID to stationery and selects the first design. [Reattaching](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/pokemon/mail.asm#L83-L114) the stored letter writes the old byte into the held item. The message and author survive.
+
+**Possible correction.** For an incoming letter, store the recipient’s translated held item as the stationery byte before saving. An isolated build using this change selected Eon Mail and restored both kinds of Mail in these cases.
+
+**Crystal.** The same [exchange](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/link/link.asm#L1418-L2064) uses fixed item numbers. All six checks pass. <!-- crystal passes -->
+
+**PC16.** The [letter copy](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/link/link.asm#L2184-L2198) reproduces both the wrong design and the wrong item in both directions. <!-- pc16 matches -->
+
+See [Trade Center and Mail](sources.md#trade-center-and-mail) for the expected designs and the mailbox rules.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Player sends Eon Mail. Open the letter. | `LoadEonMailGFX`. | `LoadFlowerMailGFX`. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test link::trade::mail::eon_design_with_a_berry_on_the_reserve::player --> <!-- observed "LoadFlowerMailGFX", expected "LoadEonMailGFX" --> |
+| Opponent sends Eon Mail. Open the letter. | `LoadEonMailGFX`. | `LoadFlowerMailGFX`. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test link::trade::mail::eon_design_with_a_berry_on_the_reserve::opponent --> <!-- observed "LoadFlowerMailGFX", expected "LoadEonMailGFX" --> |
+| Player sends Eon Mail. Reattach it. | Eon Mail. | Berry. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test link::trade::mail::eon_mail_reattaches_with_a_berry_on_the_reserve::player --> <!-- observed BERRY, expected EON_MAIL --> |
+| Opponent sends Eon Mail. Reattach it. | Eon Mail. | Berry. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test link::trade::mail::eon_mail_reattaches_with_a_berry_on_the_reserve::opponent --> <!-- observed BERRY, expected EON_MAIL --> |
+| Player sends Flower Mail. Reattach it. | Flower Mail. | Berry. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test link::trade::mail::flower_mail_reattaches_with_a_berry_on_the_reserve::player --> <!-- observed BERRY, expected FLOWER_MAIL --> |
+| Opponent sends Flower Mail. Reattach it. | Flower Mail. | Berry. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test link::trade::mail::flower_mail_reattaches_with_a_berry_on_the_reserve::opponent --> <!-- observed BERRY, expected FLOWER_MAIL --> |
+| Player sends Eon Mail. Open the letter. | `LoadEonMailGFX`. | `LoadFlowerMailGFX`. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::trade::mail::eon_design_with_a_berry_on_the_reserve::player --> <!-- observed "LoadFlowerMailGFX", expected "LoadEonMailGFX" --> |
+| Opponent sends Eon Mail. Open the letter. | `LoadEonMailGFX`. | `LoadFlowerMailGFX`. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::trade::mail::eon_design_with_a_berry_on_the_reserve::opponent --> <!-- observed "LoadFlowerMailGFX", expected "LoadEonMailGFX" --> |
+| Player sends Eon Mail. Reattach it. | Eon Mail. | Berry. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::trade::mail::eon_mail_reattaches_with_a_berry_on_the_reserve::player --> <!-- observed BERRY, expected EON_MAIL --> |
+| Opponent sends Eon Mail. Reattach it. | Eon Mail. | Berry. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::trade::mail::eon_mail_reattaches_with_a_berry_on_the_reserve::opponent --> <!-- observed BERRY, expected EON_MAIL --> |
+| Player sends Flower Mail. Reattach it. | Flower Mail. | Berry. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::trade::mail::flower_mail_reattaches_with_a_berry_on_the_reserve::player --> <!-- observed BERRY, expected FLOWER_MAIL --> |
+| Opponent sends Flower Mail. Reattach it. | Flower Mail. | Berry. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::trade::mail::flower_mail_reattaches_with_a_berry_on_the_reserve::opponent --> <!-- observed BERRY, expected FLOWER_MAIL --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Keep Raichu without a held item. Read Eon Mail in either direction. | The viewer selects `LoadEonMailGFX`. |
+| Leave the same item slot empty. Store and reattach either letter in either direction. | Eon Mail and Flower Mail each return as the original item. |
+
+## Portrait Mail and recipient species IDs
+
+**Cause.** [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/link/link.asm#L2155-L2169) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/link/link.asm#L2151-L2165) also copy the sender’s species byte into the letter. The [viewer](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/pokemon/mail_2.asm#L91-L99) places it into `wCurPartySpecies` for [the portrait](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/pokemon/mail_2.asm#L562-L590). The recipient interprets it in a different species table.
+
+[GivePokeMail](../tests/battles/support/mail.rs) writes a letter for Eevee. The other console keeps Pikachu and offers Raichu. Eevee arrives in the second slot with Portrait Mail. The [test](../tests/battles/link/trade/mail.rs) checks the species at entry to `LoadPortraitMailGFX`, before drawing. The same ID now means Pikachu. See [the portrait rule](sources.md#trade-center-and-mail).
+
+**Possible correction.** Exchange the original portrait species as a stable index and translate it on receipt. Using the received member’s species passed these direct exchanges in an isolated build. A forwarded letter can depict a different species from its current holder, so the original identity needs to travel with the letter.
+
+**Crystal.** Fixed species IDs preserve Eevee in both directions. <!-- crystal passes -->
+
+**PC16.** The [same copy](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/link/link.asm#L2184-L2198) selects Pikachu in both directions. <!-- pc16 matches -->
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Player sends Portrait Mail. Check the species for the portrait. | Eevee. | Pikachu. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test link::trade::mail::portrait_when_the_recipient_has_a_pikachu::player --> <!-- observed PIKACHU, expected EEVEE --> |
+| Opponent sends Portrait Mail. Check the species for the portrait. | Eevee. | Pikachu. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test link::trade::mail::portrait_when_the_recipient_has_a_pikachu::opponent --> <!-- observed PIKACHU, expected EEVEE --> |
+| Player sends Portrait Mail. Check the species for the portrait. | Eevee. | Pikachu. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::trade::mail::portrait_when_the_recipient_has_a_pikachu::player --> <!-- observed PIKACHU, expected EEVEE --> |
+| Opponent sends Portrait Mail. Check the species for the portrait. | Eevee. | Pikachu. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::trade::mail::portrait_when_the_recipient_has_a_pikachu::opponent --> <!-- observed PIKACHU, expected EEVEE --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| The recipient keeps Eevee instead of Pikachu. Trade in either direction. | The drawing routine receives Eevee. |
+
+## Mailbox item IDs after collection
+
+**Cause.** [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/16/table_functions.asm#L107-L159) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/16/table_functions.asm#L107-L159) retain held items during collection but omit the types in occupied mailbox entries. [SendMailToPC](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/pokemon/mail.asm#L1-L35) removes the held item and leaves a one-byte type in the mailbox. [Saving the tables](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/menus/save.asm#L374-L396) can also collect unused IDs.
+
+The [storage tests](../tests/pc16/mail.rs) write the letter locally, deposit it and request eight other items to move the original ID out of the recent list. After collection, reattaching the letter returns an ID with no index. If the allocator has reused the slot for Berry, the member gets a Berry. The table shows the permanent item index read through the restored byte. No trade is involved.
+
+**Possible correction.** Mark the item type of every occupied mailbox entry during collection. Stop at the mailbox count so a deleted letter cannot retain the ID. The analogous [reward protection](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/c7b84dceff0885da33ddfe25e08f12e1e07a9736) also checks saved values. Both isolated builds preserved the letters and released the deleted entries with this change.
+
+**PC16.** Its [item collector](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/16/table_functions.asm#L106) reproduces all eight Core outcomes. Original Crystal has no runtime item table. <!-- pc16 matches -->
+
+See [stored Mail](sources.md#trade-center-and-mail) for the deposit and withdrawal rules.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Eon Mail after collection. | Eon Mail (151). | Empty slot (0). | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mail::eon::after_collection --> <!-- observed 0, expected 151 --> |
+| Eon Mail after refilling the table. | Eon Mail (151). | Berry (142). | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mail::eon::after_refilling_the_table --> <!-- observed 142, expected 151 --> |
+| Eon Mail after saving the table. | Eon Mail (151). | Empty slot (0). | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mail::eon::after_saving_the_table --> <!-- observed 0, expected 151 --> |
+| Flower Mail after collection. | Flower Mail (133). | Empty slot (0). | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mail::flower::after_collection --> <!-- observed 0, expected 133 --> |
+| Flower Mail after refilling the table. | Flower Mail (133). | Berry (142). | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mail::flower::after_refilling_the_table --> <!-- observed 142, expected 133 --> |
+| Flower Mail after saving the table. | Flower Mail (133). | Empty slot (0). | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mail::flower::after_saving_the_table --> <!-- observed 0, expected 133 --> |
+| Eon Mail in the second slot after collection. | Eon Mail (151). | Empty slot (0). | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mail::second_letter_survives_collection --> <!-- observed 0, expected 151 --> |
+| Eon Mail in the tenth slot after collection. | Eon Mail (151). | Empty slot (0). | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mail::tenth_letter_survives_collection --> <!-- observed 0, expected 151 --> |
+| Eon Mail after collection. | Eon Mail (134). | Empty slot (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mail::eon::after_collection --> <!-- observed 0, expected 134 --> |
+| Eon Mail after refilling the table. | Eon Mail (134). | Berry (783). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mail::eon::after_refilling_the_table --> <!-- observed 783, expected 134 --> |
+| Eon Mail after saving the table. | Eon Mail (134). | Empty slot (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mail::eon::after_saving_the_table --> <!-- observed 0, expected 134 --> |
+| Flower Mail after collection. | Flower Mail (118). | Empty slot (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mail::flower::after_collection --> <!-- observed 0, expected 118 --> |
+| Flower Mail after refilling the table. | Flower Mail (118). | Berry (783). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mail::flower::after_refilling_the_table --> <!-- observed 783, expected 118 --> |
+| Flower Mail after saving the table. | Flower Mail (118). | Empty slot (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mail::flower::after_saving_the_table --> <!-- observed 0, expected 118 --> |
+| Eon Mail in the second slot after collection. | Eon Mail (134). | Empty slot (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mail::second_letter_survives_collection --> <!-- observed 0, expected 134 --> |
+| Eon Mail in the tenth slot after collection. | Eon Mail (134). | Empty slot (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mail::tenth_letter_survives_collection --> <!-- observed 0, expected 134 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Reattach either letter without collection, or collect while the ID is recent. | The restored index identifies the original stationery. |
+| Another member holds the same kind of Mail during collection. | The held item keeps the index live. |
+| Delete the second or tenth letter before collection. | The deleted Eon Mail ID is free. |
 
 ## Flail and Reversal with more than 255 HP
 

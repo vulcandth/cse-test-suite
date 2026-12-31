@@ -58,6 +58,12 @@ impl Emulator {
         Ok(b)
     }
 
+    /// Decode an occupied party slot using this game's conversion tables.
+    pub fn party_member(&self, side: Side, slot: u8) -> Result<crate::Member> {
+        ensure!((1..=6).contains(&slot), "invalid party slot");
+        crate::state::party(self, side, slot)
+    }
+
     pub fn write(&mut self, label: &str, data: &[u8]) -> Result<()> {
         let (region, offset) = self.rom.symbol(label)?.ram()?;
         self.gb
