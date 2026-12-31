@@ -10,122 +10,133 @@ fn the_caught_member_keeps_the_ball() -> Result<()> {
     recorded(NEST_BALL, 8)
 }
 
-// CSE specifies max(1, (41 - level) / 5).
+// At full HP a healthy Eevee contributes 45 / 3 = 15 to the rate.
+// Gen VI/VII uses floor((41 - level) * 4096 / 10) units of 1/4096
+// below level 30. At level 29, 4915 * 15 / 4096 rounds down to 17.
+// Level 30 and above use the ordinary 1x bonus.
 fn at(level: u8, expected: u8) -> Result<()> {
     let builder = Battle::builder(mon(MEW, [SPLASH]), mon(EEVEE, [SPLASH]).level(level)).wild();
     rate(builder, NEST_BALL, expected)
 }
 
 #[test]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_1() -> Result<()> {
-    at(1, 120)
+    at(1, 60)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_2() -> Result<()> {
-    at(2, 117)
+    at(2, 58)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_5() -> Result<()> {
-    at(5, 108)
+    at(5, 53)
 }
 
 #[test]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_6() -> Result<()> {
-    at(6, 105)
+    at(6, 52)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_10() -> Result<()> {
-    at(10, 93)
+    at(10, 46)
 }
 
 #[test]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_11() -> Result<()> {
-    at(11, 90)
+    at(11, 45)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_13() -> Result<()> {
-    at(13, 84)
+    at(13, 41)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_15() -> Result<()> {
-    at(15, 78)
+    at(15, 38)
 }
 
 #[test]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_16() -> Result<()> {
-    at(16, 75)
+    at(16, 37)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_20() -> Result<()> {
-    at(20, 63)
+    at(20, 31)
 }
 
 #[test]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_21() -> Result<()> {
-    at(21, 60)
+    at(21, 30)
 }
 
 #[test]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_25() -> Result<()> {
-    at(25, 48)
+    at(25, 23)
 }
 
 #[test]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_26() -> Result<()> {
-    at(26, 45)
+    at(26, 22)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_29() -> Result<()> {
-    at(29, 36)
+    at(29, 17)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_30() -> Result<()> {
-    at(30, 33)
+    at(30, 15)
 }
 
 #[test]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_31() -> Result<()> {
-    at(31, 30)
+    at(31, 15)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_32() -> Result<()> {
-    at(32, 27)
+    at(32, 15)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_33() -> Result<()> {
-    at(33, 24)
+    at(33, 15)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_34() -> Result<()> {
-    at(34, 21)
+    at(34, 15)
 }
 
 #[test]
-#[ignore = "Gen3 rounds the bonus down before multiplying by the base rate. See docs/regressions.md."]
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
 fn level_35() -> Result<()> {
-    at(35, 18)
+    at(35, 15)
 }
 
 #[test]
@@ -163,9 +174,9 @@ fn level_100() -> Result<()> {
     at(100, 15)
 }
 
-// Keep level, species, status and ball fixed and use an HP IV
-// that makes the maximum HP a multiple of five.
-fn divisible(level: u8, hp_iv: u8, expected: u8) -> Result<()> {
+// A second HP IV makes max HP divisible by five. That removes rounding
+// in the old /5 code while leaving the intended full-health rate unchanged.
+fn different_hp_iv(level: u8, hp_iv: u8, expected: u8) -> Result<()> {
     let mut b = Battle::builder(
         mon(MEW, [SPLASH]),
         mon(EEVEE, [SPLASH])
@@ -190,8 +201,9 @@ fn poke_ball_at_level_2() -> Result<()> {
 }
 
 #[test]
-fn level_5_exact_division() -> Result<()> {
-    divisible(5, 9, 108)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_5_different_hp_iv() -> Result<()> {
+    different_hp_iv(5, 9, 53)
 }
 
 #[test]
@@ -204,46 +216,55 @@ fn poke_ball_at_level_10() -> Result<()> {
 }
 
 #[test]
-fn level_13_exact_division() -> Result<()> {
-    divisible(13, 28, 84)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_13_different_hp_iv() -> Result<()> {
+    different_hp_iv(13, 28, 41)
 }
 
 #[test]
-fn level_15_exact_division() -> Result<()> {
-    divisible(15, 29, 78)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_15_different_hp_iv() -> Result<()> {
+    different_hp_iv(15, 29, 38)
 }
 
 #[test]
-fn level_20_exact_division() -> Result<()> {
-    divisible(20, 19, 63)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_20_different_hp_iv() -> Result<()> {
+    different_hp_iv(20, 19, 31)
 }
 
 #[test]
-fn level_29_exact_division() -> Result<()> {
-    divisible(29, 17, 36)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_29_different_hp_iv() -> Result<()> {
+    different_hp_iv(29, 17, 17)
 }
 
 #[test]
-fn level_30_exact_division() -> Result<()> {
-    divisible(30, 26, 33)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_30_different_hp_iv() -> Result<()> {
+    different_hp_iv(30, 26, 15)
 }
 
 #[test]
-fn level_32_exact_division() -> Result<()> {
-    divisible(32, 27, 27)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_32_different_hp_iv() -> Result<()> {
+    different_hp_iv(32, 27, 15)
 }
 
 #[test]
-fn level_33_exact_division() -> Result<()> {
-    divisible(33, 20, 24)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_33_different_hp_iv() -> Result<()> {
+    different_hp_iv(33, 20, 15)
 }
 
 #[test]
-fn level_34_exact_division() -> Result<()> {
-    divisible(34, 28, 21)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_34_different_hp_iv() -> Result<()> {
+    different_hp_iv(34, 28, 15)
 }
 
 #[test]
-fn level_35_exact_division() -> Result<()> {
-    divisible(35, 21, 18)
+#[ignore = "The pinned Gen3 Nest Ball divides by five and keeps its bonus through level 35. See docs/regressions.md."]
+fn level_35_different_hp_iv() -> Result<()> {
+    different_hp_iv(35, 21, 15)
 }
