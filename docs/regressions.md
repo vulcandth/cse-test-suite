@@ -1,7 +1,7 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,938 of 14,369 checks.**
-The tables below list the 1,431 remaining Gen3 failures in 129 groups. Counting the [application turn of Disable](sources.md#move-restrictions-and-pp) exposes four additional failures. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,937 of 14,369 checks.**
+The tables below list the 1,432 remaining Gen3 failures in 129 groups. Correcting the [escape thresholds](sources.md#escape-and-pursuit-in-wild-battles) adds one failure overall. Counting the [application turn of Disable](sources.md#move-restrictions-and-pp) exposes four additional failures. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
 The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
@@ -42,7 +42,7 @@ The control tables show only tests that passed.
 | [PP restoration on the active Pokémon](#pp-restoration-on-the-active-pokémon) | 25 | Gen3 copies PP over the active Pokémon’s IV and personality bytes. |
 | [Guard Spec. after switching and on turn six](#guard-spec-after-switching-and-on-turn-six) | 2 | Gen3 ties Guard Spec. to its user with no five-turn limit. |
 | [X Accuracy in Gen3](#x-accuracy-in-gen3) | 2 | Gen3 bypasses accuracy checks instead of raising accuracy by one stage. |
-| [Escape attempts against a faster opponent](#escape-attempts-against-a-faster-opponent) | 4 | Gen3 uses a lower threshold and resets the attempt count on Fight. |
+| [Escape attempts against a faster opponent](#escape-attempts-against-a-faster-opponent) | 5 | Gen3 still uses the Crystal threshold and resets the attempt count on Fight. |
 | [Roaming Pokémon with sleep or freeze](#roaming-pokémon-with-sleep-or-freeze) | 2 | Sleep and freeze stop a roaming Raikou from fleeing on Gen3. |
 | [Roar and Whirlwind against a higher level](#roar-and-whirlwind-against-a-higher-level) | 4 | Gen3 uses the Core draw for the level check. |
 | [Player Teleport below the wild level](#player-teleport-below-the-wild-level) | 1 | A lower-level player can fail to Teleport on Gen3. |
@@ -567,24 +567,24 @@ Use [X Accuracy](../tests/battles/bag/x_accuracy.rs) before Sing against Snorlax
 
 ## Escape attempts against a faster opponent
 
-**Cause.** The escape loops in [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/battle/core.asm#L3602-L3774) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L3653-L3825) increment the count but add 30 only for previous failures. They also accept equality. [Fight on Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L4830-L4836) clears the counter.
+**Cause.** [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L3653-L3825) divides the opponent’s Speed by four before the main division and accepts equality. [Fight](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L4830-L4836) clears the counter.
 
-**Possible correction.** Use the Generation III Speed formula on Gen3, include the current attempt, reject equality and preserve previous failures after Fight. The original Crystal replay supports the existing Core behavior.
+**Possible correction.** For a slower player, use the low byte of 128 times the player’s Speed divided by the opponent’s Speed, rounded down, plus 30 per prior failure. Require a roll below that value and preserve the count across Fight.
 
 In [the Speed checks](../tests/battles/wild/speed.rs), Snorlax has 50 Speed and Jolteon has 150. Force each prior failure with 255. [Escape sources and conflicts](sources.md#escape-and-pursuit-in-wild-battles).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Gen3. Attempt 1, roll 71. | Escape. | The battle continued. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::speed::the_first_attempt_succeeds_below_the_threshold --> <!-- observed InProgress, expected Escaped --> |
-| Gen3. Attempt 2, roll 101. | Escape. | The battle continued. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::speed::one_failure_increases_the_threshold_by_thirty --> <!-- observed InProgress, expected Escaped --> |
-| Gen3. Attempt 3, roll 131. | Escape. | The battle continued. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::speed::two_failures_increase_the_threshold_by_sixty --> <!-- observed InProgress, expected Escaped --> |
+| Gen3. Attempt 1, roll 42. | Battle continues. | Escape. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::speed::the_first_attempt_fails_at_the_threshold --> <!-- observed Escaped, expected InProgress --> |
+| Gen3. Attempt 1, roll 43. | Battle continues. | Escape. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::speed::first_attempt_with_a_roll_of_43 --> <!-- observed Escaped, expected InProgress --> |
+| Gen3. Attempt 2, roll 72. | Battle continues. | Escape. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::speed::one_failure_is_insufficient_at_the_second_threshold --> <!-- observed Escaped, expected InProgress --> |
+| Gen3. Attempt 3, roll 102. | Battle continues. | Escape. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::speed::two_failures_are_insufficient_at_the_third_threshold --> <!-- observed Escaped, expected InProgress --> |
 | Gen3. Use Splash between two attempts. | Attempt 2. | Attempt 1. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test wild::speed::attack_between_attempts --> <!-- observed 1, expected 2 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
-| Gen3. Increase each failing roll by one. | The battle continued. |
-| Gen3. Keep each roll and add one prior failure. | Snorlax escaped. |
-| Both. Roll 43 on attempt one. | Snorlax escaped. |
+| Gen3. Try rolls 41, 71 and 101 on attempts one through three. | Snorlax escaped. |
+| Core. Roll 43 on attempt one. | Snorlax escaped. |
 | Gen3. Try again without Splash. | The next attempt was number 2. |
 
 ## Roaming Pokémon with sleep or freeze
