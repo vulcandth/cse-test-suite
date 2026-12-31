@@ -55,6 +55,9 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo gen3 pc16::contest::` | Hidden reserves and catch delivery under storage and ID pressure |
 | `cargo core ai::` | Trainer choices, medicine, switches and wild move selection |
 | `cargo gen3 messages::` | Text callbacks and move announcements in turn order |
+| `cargo core exit::` | Held items, status, experience and party data after battle |
+| `cargo core rules::tower::` | Tower restrictions, prizes and switch offers |
+| `cargo gen3 faints::double::` | Last-member knockouts and faint messages |
 | `cargo core pay_day::` | Coin amounts, Tower wins, trainer prizes and Mom’s savings |
 | `cargo gen3 post_battle::` | Eggs, Shuckle and Pokérus after battle |
 | `cargo core evolution::` | Evolution after a knockout and cancellation |
@@ -125,6 +128,8 @@ Use `.trainer(trainer::PRYCE)` on the builder to load a trainer’s class and it
 `turn.messages.moves()` gives the side and move at each announcement. The [message tests](tests/battles/messages.rs) check their order alongside the effect labels. The [bench](tests/battles/bench.rs) and [immunity](tests/battles/immunities.rs) cases compare complete turns.
 
 For [level-up moves](tests/battles/level/learn.rs), set `.xp_to_next(1)` and queue `b.replace_move(TACKLE, BUBBLE)` or `b.decline_move(BUBBLE)` before the knockout. Check `turn.learned_moves` for the party slot and move. [Award tests](tests/battles/level/awards.rs) compare experience and training separately. `b.training(Player, 1)` reads six EVs in CSE and five stat experience values in original Crystal.
+
+Use `.tower()` on the builder for [Battle Tower rules](docs/sources.md#battle-exit-and-tower-rules). The game sets the battle style before the harness supplies the teams. The tests stop before the Tower’s post-battle healing.
 
 Call `b.finish()?` once after the final turn to run [battle exit](src/turn/after.rs). Queue `b.cancel_evolution(1)` or move choices for the evolved form after the turn and before finishing. The result records attempts, messages, moves and payouts. Read `b.party(Player, 1)?` for the updated party. The turn snapshots still show the pre-evolution battler. [Evolution tests](tests/battles/evolution.rs) cover both generations.
 

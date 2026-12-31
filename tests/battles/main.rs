@@ -26,6 +26,7 @@ mod contest;
 mod copying;
 mod end_turn;
 mod evolution;
+mod exit;
 mod level;
 mod order;
 mod ownership;

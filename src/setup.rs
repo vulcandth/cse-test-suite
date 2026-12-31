@@ -86,7 +86,19 @@ pub(crate) fn roster<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emul
         emu.set("wStatusFlags2", emu.byte("wStatusFlags2")? | (1 << 6))?;
     }
     if options.tower {
-        emu.set("wInBattleTowerBattle", 1)?;
+        // Let the Tower caller select its battle rules, including Set mode.
+        // Stop before it heals the party or loads a random opponent. The
+        // fixture provides both rosters, including the desired HP and PP.
+        let sp = emu.begin("RunBattleTowerTrainer")?;
+        let start = emu
+            .rom
+            .symbol("StubbedTrainerRankings_Healings")?
+            .breakpoint()?;
+        ensure!(
+            emu.until(&[start, crate::emulator::RETURN])? == start,
+            "the Tower returned before setting up the trainer battle"
+        );
+        emu.reg(Register::SP, sp);
     }
     emu.set("wBattleType", options.kind as u8)?;
     if !options.wild {

@@ -1,10 +1,12 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed 12,743 of 12,759 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,752 of 15,249 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed 12,866 of 12,882 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,870 of 15,389 checks.**
 
-The tables below list 16 Core and 1,497 Gen3 failures in 132 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 16 Core and 1,519 Gen3 failures in 134 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/745f7d464783b1b4a655fa4d012e88cdf8a0a018/docs/regressions.md) recorded 16 Core and 1,479 Gen3 failures. The [evolution stone checks](sources.md#evolution-stones) add 120 checks on Core and 147 on Gen3. The 18 new failures cover 87 incorrect Gen3 party menu labels. Actual stone use passed on both branches.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/cf45e50a6d793dca5c17f63ee4c8872efb305229/docs/regressions.md) recorded 16 Core and 1,497 Gen3 failures. The [battle exit and Tower](sources.md#battle-exit-and-tower-rules) and [last-member tests](sources.md#last-members-and-faint-messages) add 123 checks on Core and 140 on Gen3. Ten Gen3 checks show reversed faint messages. Six others reproduce early status damage and six show the effect of Trick and Knock Off on the party after battle.
+
+The [report before the stone tests](https://github.com/vulcandth/cse-test-suite/blob/745f7d464783b1b4a655fa4d012e88cdf8a0a018/docs/regressions.md) recorded 16 Core and 1,479 Gen3 failures. The [evolution stone checks](sources.md#evolution-stones) add 120 checks on Core and 147 on Gen3. The 18 new failures cover 87 incorrect Gen3 party menu labels. Actual stone use passed on both branches.
 
 The [report before the trade tests](https://github.com/vulcandth/cse-test-suite/blob/5c16030af1caf7e80d0d84b31e9c748404026a7f/docs/regressions.md) recorded 1,463 Gen3 failures and none on Core. The [Trade Center and Mail tests](sources.md#trade-center-and-mail) add 213 checks on Core and 215 on Gen3. Each branch has 16 new failures. Eight involve Mail exchanged between games and eight involve Mail stored in the PC. PC16 reproduces all 16 Core results. Original Crystal passes the eight exchange cases.
 
@@ -63,7 +65,9 @@ The control tables show only tests that passed.
 | [Thaw timing on Gen3](#thaw-timing-on-gen3) | 6 | Natural thawing still uses the Core end-of-turn check. |
 | [Fire moves against a frozen target](#fire-moves-against-a-frozen-target) | 6 | Fire Spin, Overheat and Eruption leave the Gen3 target frozen. |
 | [Thawing on a miss or into Protect](#thawing-on-a-miss-or-into-protect) | 8 | Gen3 requires Flame Wheel and Sacred Fire to hit before the user thaws. |
-| [Status damage before a slower attack](#status-damage-before-a-slower-attack) | 6 | Burn and poison already lowered Gen3 HP when the slower hit arrived. |
+| [Faint messages after recoil and Destiny Bond](#faint-messages-after-recoil-and-destiny-bond) | 8 | Gen3 announces the target before the attacker. |
+| [Faint messages at the end of Perish Song](#faint-messages-at-the-end-of-perish-song) | 2 | Gen3 announces the player first even when the opponent is faster. |
+| [Status damage before a slower attack](#status-damage-before-a-slower-attack) | 12 | Burn and poison lower Gen3 HP before the slower move and can prevent it altogether. |
 | [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 14 | The move poisons Fire types and fails against Poison types. |
 | [Trainer choices for Will-O-Wisp](#trainer-choices-for-will-o-wisp) | 4 | A Youngster chooses Will-O-Wisp against Fire and avoids it against Poison. |
 | [Fake Out on the first turn](#fake-out-on-the-first-turn) | 4 | The Gen3 target can act after a successful Fake Out. |
@@ -109,9 +113,9 @@ The control tables show only tests that passed.
 | [Weather, Leftovers, Leech Seed and status damage](#weather-leftovers-leech-seed-and-status-damage) | 20 | Gen3 uses the Generation II order. The wrong effect can take the last HP. |
 | [Future Sight relative to weather and Leftovers](#future-sight-relative-to-weather-and-leftovers) | 6 | Gen3 takes the delayed hit before the weather tick or item recovery. |
 | [Opposing Thief and Covet in ordinary battles](#opposing-thief-and-covet-in-ordinary-battles) | 61 | Gen3 lets opponents steal the player’s items. |
-| [Trick exchanges and received items](#trick-exchanges-and-received-items) | 41 | Trick spends PP without transferring either item. |
+| [Trick exchanges and received items](#trick-exchanges-and-received-items) | 44 | Trick spends PP without transferring either item. |
 | [Recycle after a held item is consumed](#recycle-after-a-held-item-is-consumed) | 16 | Recycle leaves the position empty. |
-| [Knock Off and held effects](#knock-off-and-held-effects) | 16 | Knock Off deals damage but leaves items usable. |
+| [Knock Off and held effects](#knock-off-and-held-effects) | 19 | Knock Off deals damage but leaves items usable. |
 | [Thick Club and Light Ball after Transform](#thick-club-and-light-ball-after-transform) | 12 | Gen3 uses the original species for the damage bonus. |
 | [Transform on the first turn of Dive](#transform-on-the-first-turn-of-dive) | 2 | Transform copies a target that is underwater. |
 | [Charging moves write an invalid move ID on Gen3](#charging-moves-write-an-invalid-move-id-on-gen3) | 38 | Five charging moves save 198. Mimic and Sketch can stall while looking up its name. |
@@ -1306,6 +1310,49 @@ A frozen Mew uses [either move](../tests/battles/status/thaw.rs) against Protect
 | Change Protect to Splash. | Mew thawed and hit. |
 | Use Ember against Splash. | Mew stayed frozen. |
 
+## Faint messages after recoil and Destiny Bond
+
+**Cause.** The Gen3 [turn handlers](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L871-L954) check the target before the attacker. Whichever handler runs first announces [its own faint](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L2281-L2307) before checking for a second one. This happens in both the [opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L2049-L2057) and [player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L2620-L2628) paths.
+
+**Possible correction.** For Gen3 recoil and Destiny Bond, resolve the attacker’s faint before resuming the target’s faint. Keep the separate order for Explosion and Selfdestruct. Preserve the battle result and check replacement and experience handling when reserves remain.
+
+The [tests](../tests/battles/faints/double.rs) use a 1 HP Raichu and a 1 HP Snorlax. Raichu uses the named move. Against Destiny Bond, Snorlax uses Tackle and is the attacker. The [Gen III scripts](sources.md#last-members-and-faint-messages) check the attacker first in these cases. Both members faint and the player loses without a prize in all eight runs.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Opponent uses Destiny Bond. | Player then opponent. | Opponent then player. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::destiny_bond::faint_messages::opponent --> <!-- observed [Opponent, Player], expected [Player, Opponent] --> |
+| Gen3. Player uses Destiny Bond. | Opponent then player. | Player then opponent. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::destiny_bond::faint_messages::player --> <!-- observed [Player, Opponent], expected [Opponent, Player] --> |
+| Gen3. Opponent uses Double-Edge. | Opponent then player. | Player then opponent. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::double_edge::faint_messages::opponent --> <!-- observed [Player, Opponent], expected [Opponent, Player] --> |
+| Gen3. Player uses Double-Edge. | Player then opponent. | Opponent then player. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::double_edge::faint_messages::player --> <!-- observed [Opponent, Player], expected [Player, Opponent] --> |
+| Gen3. Opponent uses Struggle. | Opponent then player. | Player then opponent. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::struggle::faint_messages::opponent --> <!-- observed [Player, Opponent], expected [Opponent, Player] --> |
+| Gen3. Player uses Struggle. | Player then opponent. | Opponent then player. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::struggle::faint_messages::player --> <!-- observed [Opponent, Player], expected [Player, Opponent] --> |
+| Gen3. Opponent uses Take Down. | Opponent then player. | Player then opponent. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::take_down::faint_messages::opponent --> <!-- observed [Player, Opponent], expected [Opponent, Player] --> |
+| Gen3. Player uses Take Down. | Player then opponent. | Opponent then player. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::take_down::faint_messages::player --> <!-- observed [Opponent, Player], expected [Player, Opponent] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Use Explosion or Selfdestruct with the same two members. | Target then attacker. |
+| Repeat the four moves on Core. | Target then attacker, matching Crystal and PC16. |
+| Play out the final knockouts in the Tower. | The player loses and keeps 100 money. |
+
+## Faint messages at the end of Perish Song
+
+**Cause.** [Perish Song](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L1138-L1205) visits both members. In a local battle, the [subsequent faint check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L206-L224) always [starts with the player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L259-L282).
+
+**Possible correction.** In Gen3, process the final counts and faint messages in [end-of-turn order](sources.md#last-members-and-faint-messages). Keep the result check after both counts.
+
+Let either member [use Perish Song](../tests/battles/faints/double.rs), then use Splash for three turns. Raichu is faster than Snorlax. Both faint and the player loses in either position.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Opponent sings as Raichu. | Opponent then player. | Player then opponent. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::perish_song::faint_messages::opponent --> <!-- observed [Player, Opponent], expected [Opponent, Player] --> |
+| Gen3. Player sings as Snorlax. | Opponent then player. | Player then opponent. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::slower_perish_song_user::player --> <!-- observed [Player, Opponent], expected [Opponent, Player] --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Give Raichu to the player and let either side sing. | Player then opponent. |
+| Repeat on Core with either side faster. | Player then opponent, matching Crystal and PC16. |
+
 ## Status damage before a slower attack
 
 **Cause.** Gen3 processes [status damage](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L1003-L1137) immediately after each action, as on Core.
@@ -1313,6 +1360,8 @@ A frozen Mew uses [either move](../tests/battles/status/thaw.rs) against Protect
 **Possible correction.** On Gen3 schedule burn and poison damage after both actions. Keep the separate per-turn Toxic increase.
 
 Let [Mew use Splash before Snorlax uses Tackle](../tests/battles/status/damage.rs). Record HP at the hit before damage is subtracted. Mew has 175 maximum HP. [Status sources](sources.md#status-conditions).
+
+In the [last-member tests](../tests/battles/faints/double.rs) Raichu moves before Snorlax. Both select Splash. The faster member faints and the slower one retains 1 HP. Gen3 should [finish both actions first](sources.md#last-members-and-faint-messages). A separate build of [CSE PR #98](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/98) at [efad871b](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/efad871b7dab45e7be8dca0ed49674a9622b8d33) passed all six new announcement checks. The table uses the pinned Gen3 revision.
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
@@ -1322,12 +1371,19 @@ Let [Mew use Splash before Snorlax uses Tackle](../tests/battles/status/damage.r
 | Gen3. Opponent. Poison. | 175 HP before Tackle. | 154 HP before Tackle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::damage::poison_and_a_slower_attack::opponent --> <!-- observed 154, expected 175 --> |
 | Gen3. Player. Toxic. | 175 HP before Tackle. | 165 HP before Tackle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::damage::toxic_and_a_slower_attack::player --> <!-- observed 165, expected 175 --> |
 | Gen3. Opponent. Toxic. | 175 HP before Tackle. | 165 HP before Tackle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::damage::toxic_and_a_slower_attack::opponent --> <!-- observed 165, expected 175 --> |
+| Gen3. Opponent moves first. Both have 1 HP and burn. | Two moves announced. | One move announced. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::burn_at_one_hp::opponent --> <!-- observed 1, expected 2 --> |
+| Gen3. Player moves first. Both have 1 HP and burn. | Two moves announced. | One move announced. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::burn_at_one_hp::player --> <!-- observed 1, expected 2 --> |
+| Gen3. Opponent moves first. Both have 1 HP and poison. | Two moves announced. | One move announced. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::poison_at_one_hp::opponent --> <!-- observed 1, expected 2 --> |
+| Gen3. Player moves first. Both have 1 HP and poison. | Two moves announced. | One move announced. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::poison_at_one_hp::player --> <!-- observed 1, expected 2 --> |
+| Gen3. Opponent moves first. Both have 1 HP and bad poison. | Two moves announced. | One move announced. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::toxic_at_one_hp::opponent --> <!-- observed 1, expected 2 --> |
+| Gen3. Player moves first. Both have 1 HP and bad poison. | Two moves announced. | One move announced. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test faints::double::toxic_at_one_hp::player --> <!-- observed 1, expected 2 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
 | Remove the condition. | 175 HP before Tackle. |
 | Use Splash on both sides for four turns. | The losses were 21 each for burn and poison, and 10, 20, 30 and 40 for Toxic. |
 | Keep the condition on Core. | 154 HP for burn and poison, 165 for Toxic. |
+| Raise the faster member from 1 HP to 80 HP. | Both moves are announced with burn, poison or bad poison. |
 
 ## Will-O-Wisp inflicts poison
 
@@ -2729,6 +2785,8 @@ CSE’s [Trick description](https://github.com/fellowship-of-the-roms/CrystalShi
 
 The [capture tests](../tests/battles/ownership/capture.rs) check both holders after the wild encounter ends. [Trick](https://wiki.pokemonwiki.com/wiki/トリック) 739283 specifically describes getting a transferred item back by catching the recipient. The Bag counts do not change.
 
+In the [exit tests](../tests/battles/exit/items/exchanges.rs) Mew has Pink Bow and Snorlax has Metal Coat. Read Mew’s held slot after [battle exit](sources.md#battle-exit-and-tower-rules). The Bag still has three Pink Bows and two Metal Coats.
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Trade Metal Coat for Pink Bow. | User holds PINK_BOW. | User holds METAL_COAT. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ownership::trick::exchanges_metal_coat_for_pink_bow::player --> <!-- observed METAL_COAT, expected PINK_BOW --> |
@@ -2772,6 +2830,9 @@ The [capture tests](../tests/battles/ownership/capture.rs) check both holders af
 | Party slot 6. Player uses Trick to give Metal Coat. | Player empty, catch Metal Coat. | Player Metal Coat, catch empty. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ownership::capture::party_trick_gives_the_metal_coat --> <!-- observed (METAL_COAT, NO_ITEM), expected (NO_ITEM, METAL_COAT) --> |
 | Party slot 6. Player uses Trick to take Berry. | Player Berry, catch empty. | Player empty, catch Berry. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ownership::capture::party_trick_takes_the_berry --> <!-- observed (NO_ITEM, BERRY), expected (BERRY, NO_ITEM) --> |
 | Party slot 6. Player uses Trick to take Metal Coat. | Player Metal Coat, catch empty. | Player empty, catch Metal Coat. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ownership::capture::party_trick_takes_the_metal_coat --> <!-- observed (NO_ITEM, METAL_COAT), expected (METAL_COAT, NO_ITEM) --> |
+| Gen3. Mew uses Trick before escape. | Metal Coat. | Pink Bow. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test exit::items::exchanges::escape::trick_leaves_the_metal_coat --> <!-- observed PINK_BOW, expected METAL_COAT --> |
+| Gen3. Mew uses Trick before trainer victory. | Metal Coat. | Pink Bow. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test exit::items::exchanges::trainer_win::trick_leaves_the_metal_coat --> <!-- observed PINK_BOW, expected METAL_COAT --> |
+| Gen3. Mew uses Trick before wild victory. | Metal Coat. | Pink Bow. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test exit::items::exchanges::wild_win::trick_leaves_the_metal_coat --> <!-- observed PINK_BOW, expected METAL_COAT --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -2781,6 +2842,7 @@ The [capture tests](../tests/battles/ownership/capture.rs) check both holders af
 | Compare two copies of Flower Mail with two empty slots. | Both attempts give the same feedback. |
 | Run after an attempt to trade for wild Mail. | The active or benched user retains Metal Coat. |
 | Make the wild Pokémon use Trick in the same encounter. | The player and wild Pokémon keep their items. |
+| Use Splash in place of Trick before trainer victory, wild victory or escape. | Mew keeps Pink Bow. The Bag counts stay the same. |
 
 ## Recycle after a held item is consumed
 
@@ -2825,6 +2887,8 @@ The [CSE description](https://github.com/fellowship-of-the-roms/CrystalShireEngi
 
 The [capture tests](../tests/battles/ownership/capture.rs) distinguish temporary suppression from permanent loss. The section of [Knock Off](https://wiki.pokemonwiki.com/wiki/はたきおとす) 739284 about losing an item on capture starts with Generation V. In Generation III [the item remains in the party record](https://bulbapedia.bulbagarden.net/wiki/Knock_Off#Generations_III_and_IV). Compare [Emerald’s battle-only suppression](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L2878-L2886) and [handoff of the party record](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L10055-L10058). A Snorlax at 80 HP survives the hit below the Berry threshold. Only an unsuppressed Berry can be consumed.
 
+In the [exit tests](../tests/battles/exit/items/exchanges.rs) the hit leaves Eevee alive at or below its Berry threshold. Check the held slot after the battle ends. A suppressed Berry should still be there.
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Berry holder starts at 66 HP. | 52 HP. | 62 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ownership::knock_off::stops_the_berry_before_recovery::player --> <!-- observed 62, expected 52 --> |
@@ -2843,6 +2907,9 @@ The [capture tests](../tests/battles/ownership/capture.rs) distinguish temporary
 | Gen3. Follow Knock Off with Covet. | User holds NO_ITEM. | User holds METAL_COAT. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ownership::knock_off::suppression_blocks_covet --> <!-- observed METAL_COAT, expected NO_ITEM --> |
 | Box 1, slot 1. Knock Off hits a low-HP Snorlax before capture. | Snorlax still holds the Berry. | Snorlax has no held item. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ownership::capture::box_low_hp_after_knock_off --> <!-- observed NO_ITEM, expected BERRY --> |
 | Party slot 6. Knock Off hits a low-HP Snorlax before capture. | Snorlax still holds the Berry. | Snorlax has no held item. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ownership::capture::party_low_hp_after_knock_off --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Knock Off hits Eevee before escape. | Berry. | No item. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test exit::items::exchanges::escape::knock_off_preserves_the_berry --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Knock Off hits Eevee before trainer victory. | Berry. | No item. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test exit::items::exchanges::trainer_win::knock_off_preserves_the_berry --> <!-- observed NO_ITEM, expected BERRY --> |
+| Gen3. Knock Off hits Eevee before wild victory. | Berry. | No item. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test exit::items::exchanges::wild_win::knock_off_preserves_the_berry --> <!-- observed NO_ITEM, expected BERRY --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
@@ -2851,6 +2918,7 @@ The [capture tests](../tests/battles/ownership/capture.rs) distinguish temporary
 | Use Pound before Thief or Covet. | The player can take Metal Coat. |
 | Change only the target’s item to Mail. | Thief and Covet leave it in place. |
 | Use Pound at 80 HP or keep the target above half after Knock Off. | Pound allows the Berry to heal and consumes it. Above half HP both the party and the box retain the Berry. |
+| Replace Knock Off with Pound before each of the three exits. | Eevee uses the Berry and has an empty slot afterward. |
 
 ## Thick Club and Light Ball after Transform
 
