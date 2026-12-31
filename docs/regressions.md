@@ -1,7 +1,7 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,942 of 14,369 checks.**
-The tables below list the 1,427 remaining Gen3 failures in 129 groups. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,938 of 14,369 checks.**
+The tables below list the 1,431 remaining Gen3 failures in 129 groups. Counting the [application turn of Disable](sources.md#move-restrictions-and-pp) exposes four additional failures. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
 The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
@@ -73,7 +73,7 @@ The control tables show only tests that passed.
 | [Move flinches during sleep on Gen3](#move-flinches-during-sleep-on-gen3) | 6 | Headbutt cannot interrupt waking, Snore or Sleep Talk. |
 | [Gen3 confusion damage reads the wrong Attack](#gen3-confusion-damage-reads-the-wrong-attack) | 82 | Most self-hits deal 2 HP. A +6 boost gives different results on each side. |
 | [Focus Band and confusion on Gen3](#focus-band-and-confusion-on-gen3) | 2 | A lethal self-hit bypasses Focus Band. |
-| [Disable duration on Gen3](#disable-duration-on-gen3) | 6 | Disable can persist for one, six or seven turns. |
+| [Disable duration on Gen3](#disable-duration-on-gen3) | 10 | Disable can leave too many turns and its countdown depends on move order. |
 | [Disable during Encore on Gen3](#disable-during-encore-on-gen3) | 2 | An encored and disabled Tackle stops the user from attacking. |
 | [Bide duration on Gen3](#bide-duration-on-gen3) | 2 | One draw adds an extra turn before Bide releases. |
 | [Protect during a Gen3 rampage](#protect-during-a-gen3-rampage) | 18 | The user remains locked or becomes confused after hitting Protect. |
@@ -1417,24 +1417,29 @@ Give [a 2 HP Mew](../tests/battles/status/survival.rs) Focus Band and force a se
 
 ## Disable duration on Gen3
 
-**Cause.** The [duration draw](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/move_effects/disable.asm#L1-L73) masks the random byte to three bits and rejects zero. It uses the original one-to-seven range.
+**Cause.** The [duration draw](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/move_effects/disable.asm#L1-L73) chooses one to seven and adds a tick. The counter drops before a target acts, so the same roll leaves different counts depending on who moved first.
 
-**Possible correction.** Choose a duration of two to five actions. Include the turn stopped by a faster Disable.
+**Possible correction.** Choose two to five turns. Decrement at the end of the application turn and each later turn, regardless of move order.
 
-In [the duration tests](../tests/battles/locks/disable.rs), Mew uses Disable before Eevee can repeat Tackle. Read the count after Eevee loses its action. Check the permitted interval without choosing a specific mapping for the random byte. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
+In [the tests](../tests/battles/locks/disable.rs), a faster Disable stops the selected move but allows a different move to hit. Compare the count after the turn to the slower Disable control with the same roll. The duration cases check the range of remaining turns and expiry. [Move restrictions and PP](sources.md#move-restrictions-and-pp).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Gen3. Player. Roll 1. | 2–5 turns. | 1 turn. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_1::player --> <!-- observed 1, expected 2 --> |
-| Gen3. Opponent. Roll 1. | 2–5 turns. | 1 turn. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_1::opponent --> <!-- observed 1, expected 2 --> |
-| Gen3. Player. Roll 6. | 2–5 turns. | 6 turns. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_6::player --> <!-- observed 6, expected 5 --> |
-| Gen3. Opponent. Roll 6. | 2–5 turns. | 6 turns. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_6::opponent --> <!-- observed 6, expected 5 --> |
-| Gen3. Player. Roll 7. | 2–5 turns. | 7 turns. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_7::player --> <!-- observed 7, expected 5 --> |
-| Gen3. Opponent. Roll 7. | 2–5 turns. | 7 turns. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_7::opponent --> <!-- observed 7, expected 5 --> |
+| Gen3. Player. Disable stops Dragon Rage. Roll 3. | 4 turns left. | 3 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::faster_disable_prevents_the_hit_and_pp_use::player --> <!-- observed 3, expected 4 --> |
+| Gen3. Opponent. Disable stops Dragon Rage. Roll 3. | 4 turns left. | 3 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::faster_disable_prevents_the_hit_and_pp_use::opponent --> <!-- observed 3, expected 4 --> |
+| Gen3. Player. Water Gun still hits. Roll 3. | 4 turns left. | 3 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::a_different_move_can_hit_on_the_turn_of_disable::player --> <!-- observed 3, expected 4 --> |
+| Gen3. Opponent. Water Gun still hits. Roll 3. | 4 turns left. | 3 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::a_different_move_can_hit_on_the_turn_of_disable::opponent --> <!-- observed 3, expected 4 --> |
+| Gen3. Player. Roll 5. | 1–4 turns left. | 5 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_5::player --> <!-- observed 5, expected 4 --> |
+| Gen3. Opponent. Roll 5. | 1–4 turns left. | 5 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_5::opponent --> <!-- observed 5, expected 4 --> |
+| Gen3. Player. Roll 6. | 1–4 turns left. | 6 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_6::player --> <!-- observed 6, expected 4 --> |
+| Gen3. Opponent. Roll 6. | 1–4 turns left. | 6 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_6::opponent --> <!-- observed 6, expected 4 --> |
+| Gen3. Player. Roll 7. | 1–4 turns left. | 7 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_7::player --> <!-- observed 7, expected 4 --> |
+| Gen3. Opponent. Roll 7. | 1–4 turns left. | 7 turns left. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::disable::disable_duration_roll_7::opponent --> <!-- observed 7, expected 4 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
-| Use rolls 2 through 5. | The restriction lasts 2 through 5 turns. Tackle becomes available on expiry. |
+| Use rolls 1 through 4. | The remaining count falls within 1–4. Tackle becomes available on expiry. |
+| Use Disable after the target moves with roll 3. | Four turns remain. |
 | Run all seven rolls on Core. | Each fits the 1–7 turn range. |
 
 ## Disable during Encore on Gen3
