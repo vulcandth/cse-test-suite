@@ -251,33 +251,54 @@ impl Choices {
     }
 
     pub fn finish(&self) -> Result<()> {
+        // List only inputs still required, keeping each side's queues distinct.
+        let mut unused = Vec::new();
+        macro_rules! check {
+            ($($field:ident),+ $(,)?) => {$(
+                if !self.$field.is_empty() {
+                    unused.push(format!("{} {:?}", stringify!($field), self.$field));
+                }
+            )+};
+        }
+        check!(
+            move_choices,
+            learning,
+            cancel_evolutions,
+            after_rolls,
+            refusals,
+            named,
+            offers,
+            use_next,
+            escape,
+            contest_choice,
+            catches,
+            shakes,
+            rolls,
+            ai_moves,
+            ai_switches,
+            ties,
+        );
+        if self.run_refusal {
+            unused.push("run_refusal".to_owned());
+        }
+        for side in crate::SIDES {
+            for (name, queues) in [
+                ("replacements", &self.replacements),
+                ("accuracy", &self.accuracy),
+                ("critical", &self.critical),
+                ("variation", &self.variation),
+                ("effects", &self.effects),
+            ] {
+                let values = &queues[side as usize];
+                if !values.is_empty() {
+                    unused.push(format!("{side:?} {name} {values:?}"));
+                }
+            }
+        }
         ensure!(
-            self.move_choices.is_empty()
-                && self.learning.is_empty()
-                && self.cancel_evolutions.is_empty()
-                && self.after_rolls.is_empty()
-                && self.refusals.is_empty()
-                && self.named.is_empty()
-                && !self.run_refusal
-                && self.offers.is_empty()
-                && self.use_next.is_empty()
-                && self.escape.is_empty()
-                && self.contest_choice.is_empty()
-                && self.catches.is_empty()
-                && self.shakes.is_empty()
-                && self.replacements.iter().all(VecDeque::is_empty)
-                && self.rolls.is_empty()
-                && self.ai_moves.is_empty()
-                && self.ai_switches.is_empty()
-                && self.ties.is_empty()
-                && self
-                    .accuracy
-                    .iter()
-                    .chain(&self.critical)
-                    .chain(&self.variation)
-                    .chain(&self.effects)
-                    .all(VecDeque::is_empty),
-            "unused required choices or rolls: {self:?}"
+            unused.is_empty(),
+            "unused required choices or rolls: {}",
+            unused.join(", ")
         );
         Ok(())
     }

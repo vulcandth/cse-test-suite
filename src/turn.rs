@@ -212,7 +212,7 @@ pub(crate) fn execute(
     before: State,
     player: Action,
     opponent: Action,
-    mut choices: Choices,
+    queued: &mut Choices,
 ) -> Result<Turn> {
     ensure!(
         before.outcome == Outcome::InProgress,
@@ -220,6 +220,7 @@ pub(crate) fn execute(
     );
     let p = actions::selection(emu, &before, Side::Player, player)?;
     let e = actions::selection(emu, &before, Side::Opponent, opponent)?;
+    let mut choices = std::mem::take(queued);
     if emu.byte("wBattleMode")? == 1 {
         choices.wild = e.map(|(slot, _)| slot);
     }

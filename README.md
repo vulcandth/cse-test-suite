@@ -55,6 +55,7 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo gen3 pc16::contest::` | Hidden reserves and catch delivery under storage and ID pressure |
 | `cargo core ai::` | Trainer choices, medicine, switches and wild move selection |
 | `cargo gen3 messages::` | Text callbacks and move announcements in turn order |
+| `cargo core diagnostics::` | Rejected actions, unused choices and turn records |
 | `cargo core exit::` | Held items, status, experience and party data after battle |
 | `cargo core rules::tower::` | Tower restrictions, prizes and switch offers |
 | `cargo gen3 faints::double::` | Last-member knockouts and faint messages |
@@ -142,6 +143,8 @@ Set `.storage(2, 20)` to fill Box 1 and start with Box 2 selected. After a captu
 Use `.contest(20)` for a Bug-Catching Contest and select `ParkBall` as the action. Supply an existing catch with `.previous_entry(mon(...))` and answer its replacement prompt with `b.keep_entry()` or `b.replace_entry()`. `.leave_with_officer(reserves)` puts the rest of the team through the officer’s party handling. After `b.finish()?`, `b.contest_results(&[0, 25, 100, 200, 225], &[0; 10])?` draws five opponents, scores the entries, returns the podium and awards the prize. To supply first place directly, use `b.contest_prize(1)?`. Then call `b.claim_entry()?` to receive the catch. See [contest scope and references](docs/sources.md#bug-catching-contest).
 
 Use `.wallet(100)`, `.trainer_reward(8)` or `.savings(500, 1)` to set the starting balances, trainer class reward and one-quarter deposit. [Pay Day tests](tests/battles/pay_day.rs) compare `b.pay_day_money()?` during battle with `end.money` and `end.savings` after `let end = b.finish()?`. For [party effects](tests/battles/post_battle.rs), use `.visited_goldenrod()` at setup and `b.after_roll(add, sub)` before finishing.
+
+If either action is invalid, `turn` rejects it before the game advances. Correct the action and retry with the same queued inputs. If the game ran but left a required choice unused, the [diagnostic](tests/battles/diagnostics/unused.rs) names the remaining values. Start that case again with corrected inputs.
 
 For [random choices](tests/battles/rng.rs), use `accuracy_roll`, `critical_roll`, `damage_roll` or `effect_roll` to target a side. Use `roll_for` with the caller label from `turn.random_checks` for another decision. For [Metronome](tests/battles/copying/metronome.rs), offer moves in order with `b.metronome([THIEF, SWORDS_DANCE])` and check the sampled indexes in `turn.metronome_draws`. The game decides whether to reroll. Required rolls must be consumed. The optional versions expire after one turn. `Battle::builder(...).seed(12345)` supplies repeatable bytes for otherwise unspecified rolls.
 

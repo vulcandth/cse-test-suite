@@ -730,4 +730,8 @@ The [contest helpers](../src/contest.rs) use the same script command dispatcher 
 
 ## Harness tests
 
+[Diagnostics](../tests/battles/diagnostics.rs) exercise the [action checks](../src/turn/actions.rs) on both sides. Compare `check_action` with a rejected `turn`. The emulator clock and turn state must stay unchanged. [Retries](../tests/battles/diagnostics/retry.rs) compare a corrected turn with a fresh run, including the seed, tie and hit rolls, a replacement selection and an evolution cancellation. Taking the inputs before validating the actions lost those choices on both branches.
+
+The [unused input checks](../tests/battles/diagnostics/unused.rs) verify that [required choices](../src/turn/choices.rs) are consumed only at their own decision. The error lists the remaining values and the applicable side. Unused optional inputs expire silently. [Turn records](../tests/battles/diagnostics/snapshots.rs) keep the original accuracy check, individual hits, HP before healing, failed escape and throw information after another turn. These are harness contracts. The game rules are the [accuracy](#accuracy-and-evasion), [strike](#individual-strikes), [escape](#escape-and-pursuit-in-wild-battles) and [capture](#catching-pokémon) cases above.
+
 The [symbol reader tests](../src/rom.rs) check the [RGBDS symbol format](https://rgbds.gbdev.io/docs/v1.0.4/rgblink.1#SYMBOL_FILE) and bank constraints in the [PC reader](https://github.com/vulcandth/pc-test-suite/tree/b8868103a19a81e454e585dee8c3972119ff79fe/src/rom.rs). They do not assert a game mechanic.

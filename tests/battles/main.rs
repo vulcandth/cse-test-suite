@@ -7,6 +7,7 @@ mod bench;
 mod berries;
 mod counterattacks;
 mod damage;
+mod diagnostics;
 mod faints;
 mod fixtures;
 mod freeze;

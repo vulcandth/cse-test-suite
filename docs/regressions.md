@@ -1,18 +1,14 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed 12,866 of 12,882 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,870 of 15,389 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed 12,933 of 12,949 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,937 of 15,456 checks.**
 
 The tables below list 16 Core and 1,519 Gen3 failures in 134 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/cf45e50a6d793dca5c17f63ee4c8872efb305229/docs/regressions.md) recorded 16 Core and 1,497 Gen3 failures. The [battle exit and Tower](sources.md#battle-exit-and-tower-rules) and [last-member tests](sources.md#last-members-and-faint-messages) add 123 checks on Core and 140 on Gen3. Ten Gen3 checks show reversed faint messages. Six others reproduce early status damage and six show the effect of Trick and Knock Off on the party after battle.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/9cfb984c490684ef2a86672f2548f4089ab3c953/docs/regressions.md) has the same game failures. The 67 new [diagnostic checks](sources.md#harness-tests) pass on both branches. Rejecting an action before the turn starts now preserves the random seed, scripted rolls and choices, including a pending evolution cancellation.
 
-The [report before the stone tests](https://github.com/vulcandth/cse-test-suite/blob/745f7d464783b1b4a655fa4d012e88cdf8a0a018/docs/regressions.md) recorded 16 Core and 1,479 Gen3 failures. The [evolution stone checks](sources.md#evolution-stones) add 120 checks on Core and 147 on Gen3. The 18 new failures cover 87 incorrect Gen3 party menu labels. Actual stone use passed on both branches.
+The [report before the battle exit tests](https://github.com/vulcandth/cse-test-suite/blob/cf45e50a6d793dca5c17f63ee4c8872efb305229/docs/regressions.md) recorded 16 Core and 1,497 Gen3 failures. The [battle exit and Tower](sources.md#battle-exit-and-tower-rules) and [last-member tests](sources.md#last-members-and-faint-messages) add 123 checks on Core and 140 on Gen3. Ten Gen3 checks show reversed faint messages. Six others reproduce early status damage and six show the effect of Trick and Knock Off on the party after battle.
 
-The [report before the trade tests](https://github.com/vulcandth/cse-test-suite/blob/5c16030af1caf7e80d0d84b31e9c748404026a7f/docs/regressions.md) recorded 1,463 Gen3 failures and none on Core. The [Trade Center and Mail tests](sources.md#trade-center-and-mail) add 213 checks on Core and 215 on Gen3. Each branch has 16 new failures. Eight involve Mail exchanged between games and eight involve Mail stored in the PC. PC16 reproduces all 16 Core results. Original Crystal passes the eight exchange cases.
-
-The [Cable Club tests](sources.md#cable-club-and-link-battles) also reproduce the known [opponent record shift](#link-and-battle-tower-opponent-data) after a real party exchange.
-
-The [merged battle tests](https://github.com/vulcandth/cse-test-suite/blob/77e717c8092ed6d35537d3b902e6c7b15349a3b8/docs/regressions.md) recorded 1,432 Gen3 failures after the review of battle expectations. The game revisions are unchanged. The [trainer](sources.md#trainer-decisions), [reserve, immunity and message checks](sources.md#reserves-immunities-and-messages) added 204 checks on Core and 220 on Gen3. Eight [Will-O-Wisp hits](#will-o-wisp-inflicts-poison) and four [trainer decisions](#trainer-choices-for-will-o-wisp) account for the increase.
+The current Core failures all concern [Mail](sources.md#trade-center-and-mail). Eight involve Mail exchanged between games and eight involve Mail stored in the PC. PC16 reproduces all 16. Original Crystal passes the eight exchange cases.
 
 The [last game refresh](https://github.com/vulcandth/cse-test-suite/blob/bc0b0147cdc1998ffd94a7b991ac262b9a05b902/docs/regressions.md) reactivated 243 Core and 222 Gen3 checks. The [Core comparison](sources.md#original-crystal-comparison) preserves the original Crystal and PC16 controls. The 24 [Magnitude failures](#magnitude-command-dispatch-on-gen3) are still CPU faults.
 

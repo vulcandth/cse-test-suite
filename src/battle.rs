@@ -252,13 +252,15 @@ impl<const GEN: u8> Battle<GEN> {
             self.emu.gen3,
         ))
     }
+    /// Validate both actions before consuming any queued choices. If either
+    /// selection is invalid, the caller can correct it and try again.
     pub fn turn(&mut self, player: impl Into<Action>, opponent: impl Into<Action>) -> Result<Turn> {
         let turn = turn::execute(
             &mut self.emu,
             self.state,
             player.into(),
             opponent.into(),
-            std::mem::take(&mut self.choices),
+            &mut self.choices,
         )?;
         self.choices.seed = turn.next_seed;
         self.state = turn.after;
