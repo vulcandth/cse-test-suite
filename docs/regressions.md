@@ -1,7 +1,7 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,935 of 14,369 checks.**
-The tables below list the 1,434 remaining Gen3 failures in 129 groups. Two [Double Kick checks](sources.md#hp-costs-and-recovery) now cover the final hit of a multistrike KO. Correcting the [escape thresholds](sources.md#escape-and-pursuit-in-wild-battles) adds one failure overall. Counting the [application turn of Disable](sources.md#move-restrictions-and-pp) exposes four additional failures. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,937 of 14,369 checks.**
+The tables below list the 1,432 remaining Gen3 failures in 128 groups. Both [Mirror Coat checks after Beat Up](sources.md#which-reply-works-against-beat-up) now pass. Two [Double Kick checks](sources.md#hp-costs-and-recovery) now cover the final hit of a multistrike KO. Correcting the [escape thresholds](sources.md#escape-and-pursuit-in-wild-battles) adds one failure overall. Counting the [application turn of Disable](sources.md#move-restrictions-and-pp) exposes four additional failures. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
 The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
@@ -85,7 +85,6 @@ The control tables show only tests that passed.
 | [Focus Band during Double Kick on Gen3](#focus-band-during-double-kick-on-gen3) | 2 | A later hit can knock out a holder already saved by Focus Band. |
 | [King’s Rock on Gen3 multi-hit moves](#kings-rock-on-gen3-multi-hit-moves) | 8 | Eligible moves have one chance to flinch and Twineedle still has a chance. |
 | [Twineedle poisoning on Gen3](#twineedle-poisoning-on-gen3) | 4 | Steel can be poisoned and a broken substitute still blocks the second strike’s poison. |
-| [Mirror Coat against Beat Up on Gen3](#mirror-coat-against-beat-up-on-gen3) | 2 | Mirror Coat returns the hit. The references disagree. |
 | [Protection behind a substitute on Gen3](#protection-behind-a-substitute-on-gen3) | 6 | Protect, Detect and Endure fail behind the user’s own substitute. |
 | [Trapping through protection on Gen3](#trapping-through-protection-on-gen3) | 12 | Mean Look, Spider Web and Block can trap a protected target. |
 | [Knock Off and Trick against Endure on Gen3](#knock-off-and-trick-against-endure-on-gen3) | 4 | Knock Off leaves the item active and Trick leaves the user empty-handed. |
@@ -1733,25 +1732,6 @@ Force a successful poison sample in [hits/ailments](../tests/battles/hits/ailmen
 | Keep the substitute and lower Mew to level 50. | Both strikes hit the substitute. Snorlax stayed healthy. |
 | Use Muk with the same successful sample. | Muk stayed healthy. |
 | Use Core or original Crystal. | Steelix was poisoned and Snorlax stayed healthy behind the initial substitute. |
-
-## Mirror Coat against Beat Up on Gen3
-
-**Cause.** The [move check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/move_effects/mirror_coat.asm#L1-L62) looks up the base type. Beat Up is listed as [Dark](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/data/moves/moves.asm#L283) so the command doubles the last hit.
-
-**Rule to confirm.** Confirm whether CSE intends to use the Gen III special damage record here. The Japanese move and reply articles agree on failure in Gen III. Preserve that assertion until direct evidence or a maintainer decision resolves the conflict.
-
-In [counterattacks/categories](../tests/battles/counterattacks/categories.rs), a single level 35 Mew uses Beat Up on Lapras. Count return hits separately from the one incoming hit. [The evidence and disagreement](sources.md#which-reply-works-against-beat-up) include the Emerald code and a simulator cross-check.
-
-| Failed check | Expected | Actual | Game commit |
-| --- | --- | --- | --- |
-| Gen3. Player. Mirror Coat after Beat Up. | No return hit. | One return hit for twice the incoming damage. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test counterattacks::categories::mirror_coat_handles_beat_up::player --> <!-- observed 1, expected 0 --> |
-| Gen3. Opponent. Mirror Coat after Beat Up. | No return hit. | One return hit for twice the incoming damage. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test counterattacks::categories::mirror_coat_handles_beat_up::opponent --> <!-- observed 1, expected 0 --> |
-
-| Control that passed | Expected and actual result |
-| --- | --- |
-| Replace Mirror Coat with Counter. | No return hit. |
-| Replace Beat Up with Water Gun. | Mirror Coat returned twice the damage. |
-| Repeat with Core and original Crystal. | Only Mirror Coat returned Beat Up, as expected for Gen II. |
 
 ## Protection behind a substitute on Gen3
 
