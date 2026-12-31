@@ -194,13 +194,7 @@ gen3_only! {
 
 both_sides!(
     a_transformed_target_using_growl,
-    transformed_target(
-        MIMIC,
-        TRANSFORM,
-        if crate::GEN == 2 { GROWL } else { MIMIC }
-    ),
-    ignore_gen3 =
-        "A transformed target allows copying. The references disagree. See docs/regressions.md."
+    transformed_target(MIMIC, TRANSFORM, GROWL)
 );
 both_sides!(
     an_untransformed_target_using_growl,
