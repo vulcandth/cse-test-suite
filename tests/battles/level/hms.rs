@@ -6,7 +6,7 @@ use vibe_emu_core::debug::Register::AF;
 fn forget(movement: Move, protected: bool, slot: usize) -> Result<()> {
     // The harness requires an exact input queue. Ask the game's menu
     // predicate whether it will prompt twice so we can back out on retry.
-    // The expected result comes from the generation's HM list below.
+    // The protected moves below set the expected result independently.
     let mut menu = Emulator::new(crate::PROFILE, Player)?;
     menu.load_move(movement.id())?;
     let id = menu.byte("wPlayerMoveStructAnimation")?;
@@ -73,15 +73,15 @@ movement!(surf, SURF, true);
 movement!(strength, STRENGTH, true);
 movement!(flash, FLASH, true);
 movement!(waterfall, WATERFALL, true);
+// Johto maps still require Whirlpool on both branches.
+movement!(whirlpool, WHIRLPOOL, true);
 movement!(headbutt, HEADBUTT, false);
 movement!(teleport, TELEPORT, false);
 movement!(dig, DIG, false);
 core_only! {
     movement!(rock_smash, ROCK_SMASH, false);
-    movement!(whirlpool, WHIRLPOOL, true);
 }
 gen3_only! {
     movement!(rock_smash, ROCK_SMASH, true, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
-    movement!(whirlpool, WHIRLPOOL, false, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
     movement!(dive, DIVE, true, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
 }

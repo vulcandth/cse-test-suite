@@ -1,10 +1,10 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed 13,360 of 13,385 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 14,439 of 16,032 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed 13,360 of 13,385 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 14,443 of 16,032 checks.**
 
-The tables below list 25 Core and 1,593 Gen3 failures in 140 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 25 Core and 1,589 Gen3 failures in 140 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/3dc1939b55da7b032b1c86a05d6c492ac4cde254/docs/regressions.md) recorded 16 Core and 1,554 Gen3 failures. The storage update added 339 Core checks and 371 Gen3 checks. [Shop listings](#shop-listings-during-item-collection) account for nine new failures on each branch. [HM protection](#hm-protection-when-learning-or-releasing) adds twelve on Gen3. Applying the [agreed Nest Ball rule](#nest-ball-and-fractional-multipliers) moves 18 existing Gen3 controls into the failure list without changing the test count.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/3dc1939b55da7b032b1c86a05d6c492ac4cde254/docs/regressions.md) recorded 16 Core and 1,554 Gen3 failures. The storage update added 339 Core checks and 371 Gen3 checks. [Shop listings](#shop-listings-during-item-collection) account for nine new failures on each branch. [HM protection](#hm-protection-when-learning-or-releasing) adds eight on Gen3. Applying the [agreed Nest Ball rule](#nest-ball-and-fractional-multipliers) moves 18 existing Gen3 controls into the failure list without changing the test count.
 
 PC16 reproduces all 25 current Core failures, including the 16 [Mail cases](sources.md#trade-center-and-mail). Original Crystal passes the eight comparable Mail exchanges and all 38 ordinary shop checks. It uses fixed item numbers, so it has no equivalent of collection during a shop lookup.
 
@@ -155,7 +155,7 @@ The control tables show only tests that passed.
 | [Capturing a transformed Pokémon](#capturing-a-transformed-pokémon) | 5 | Gen3 refills spent PP when a transformed target joins the party. |
 | [The contest prize changes the caught ball](#the-contest-prize-changes-the-caught-ball) | 8 | Gen3 uses the last prize item when recording a Park Ball catch. |
 | [Shop listings during item collection](#shop-listings-during-item-collection) | 18 | Both branches can drop the first item or replace it with another item from the same list. |
-| [HM protection when learning or releasing](#hm-protection-when-learning-or-releasing) | 12 | Gen3 protects Whirlpool and allows replacement or release with Rock Smash or Dive. |
+| [HM protection when learning or releasing](#hm-protection-when-learning-or-releasing) | 8 | Gen3 allows replacement or release with Rock Smash or Dive. |
 | [Traded Mail and recipient item IDs](#traded-mail-and-recipient-item-ids) | 12 | The recipient can see Flower Mail instead of Eon Mail or reattach a Berry instead of the letter. |
 | [Portrait Mail and recipient species IDs](#portrait-mail-and-recipient-species-ids) | 4 | A letter written for Eevee selects the recipient’s Pikachu for its portrait. |
 | [Mailbox item IDs after collection](#mailbox-item-ids-after-collection) | 16 | A stored letter loses its stationery when the item table clears or reuses the ID. |
@@ -200,9 +200,9 @@ The [tests](../tests/pc16/mart/collection.rs) fill the table with valid items ou
 
 ## HM protection when learning or releasing
 
-**Cause.** The [Gen3 machine update](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/472761cdbd0d254951b1ea0e03265be84f1a5190) changed HM06 to Rock Smash and added HM08 Dive. [`IsHMMove`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/hm_moves.asm#L13-L29) still lists Whirlpool and omits both additions. The [replacement menu](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pokemon/learn.asm#L157-L192) and [Bill’s PC](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pc/bills_pc_ui.asm#L2602-L2666) use this same list.
+**Cause.** The [Gen3 machine update](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/472761cdbd0d254951b1ea0e03265be84f1a5190) changed HM06 to Rock Smash and added HM08 Dive. [`IsHMMove`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/hm_moves.asm#L13-L29) omits both additions. The [replacement menu](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pokemon/learn.asm#L157-L192) and [Bill’s PC](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pc/bills_pc_ui.asm#L2602-L2666) use this same list.
 
-**Possible correction.** Replace Whirlpool with Rock Smash and Dive in the Gen3 HM move list. That change restored all 12 failing checks in an isolated Gen3 build. The Core list already matches its machines.
+**Possible correction.** Protect Rock Smash and Dive alongside the existing moves. [Keep Whirlpool protected](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/161#issuecomment-8266521159) because the Johto maps still require it. The Core list already matches its machines.
 
 [Squirtle reaches level 7](../tests/battles/level/hms.rs) in battle and tries to learn Bubble. When the menu refuses a move, cancel the lesson. Separately, [ask Bill’s PC](../tests/pc16/release.rs) whether a member with the move can be released. The [machine assignments and controls](sources.md#machines-and-hm-protection) establish the expected protection.
 
@@ -212,19 +212,16 @@ The [tests](../tests/pc16/mart/collection.rs) fill the table with valid items ou
 | Gen3. Try to replace Dive in the second slot. | HM warning. Keep Dive. | Bubble replaces it. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::dive::second_slot --> <!-- observed (false, BUBBLE), expected (true, DIVE) --> |
 | Gen3. Try to replace Rock Smash in the fourth slot. | HM warning. Keep Rock Smash. | Bubble replaces it. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::rock_smash::fourth_slot --> <!-- observed (false, BUBBLE), expected (true, ROCK_SMASH) --> |
 | Gen3. Try to replace Rock Smash in the second slot. | HM warning. Keep Rock Smash. | Bubble replaces it. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::rock_smash::second_slot --> <!-- observed (false, BUBBLE), expected (true, ROCK_SMASH) --> |
-| Gen3. Try to replace Whirlpool in the fourth slot. | Bubble replaces it. | HM warning. Keep Whirlpool. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::whirlpool::fourth_slot --> <!-- observed (true, WHIRLPOOL), expected (false, BUBBLE) --> |
-| Gen3. Try to replace Whirlpool in the second slot. | Bubble replaces it. | HM warning. Keep Whirlpool. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::whirlpool::second_slot --> <!-- observed (true, WHIRLPOOL), expected (false, BUBBLE) --> |
 | Gen3. Check a boxed member with Dive. | Block release (3). | Allow release (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::dive::boxed --> <!-- observed 0, expected 3 --> |
 | Gen3. Check a party member with Dive. | Block release (3). | Allow release (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::dive::party --> <!-- observed 0, expected 3 --> |
 | Gen3. Check a boxed member with Rock Smash. | Block release (3). | Allow release (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::rock_smash::boxed --> <!-- observed 0, expected 3 --> |
 | Gen3. Check a party member with Rock Smash. | Block release (3). | Allow release (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::rock_smash::party --> <!-- observed 0, expected 3 --> |
-| Gen3. Check a boxed member with Whirlpool. | Allow release (0). | Block release (3). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::whirlpool::boxed --> <!-- observed 3, expected 0 --> |
-| Gen3. Check a party member with Whirlpool. | Allow release (0). | Block release (3). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::whirlpool::party --> <!-- observed 3, expected 0 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
 | Select Cut, Fly, Surf, Strength, Flash or Waterfall. | The menu refuses the move. The PC blocks release. |
 | Select Headbutt or Teleport. | Bubble replaces the move. The PC allows release. |
+| Try to replace Whirlpool in slots two and four and release a party or boxed member with it on Gen3. | Both menus protect Whirlpool even though HM06 teaches Rock Smash. |
 | Repeat with Whirlpool and Rock Smash on Core and PC16. | Both protect Whirlpool and allow Rock Smash. Crystal agrees in the replacement menu. |
 | Resolve HM06 and HM08 through the Gen3 pocket. | Rock Smash and Dive. Mew can learn both and Magikarp can learn neither. |
 

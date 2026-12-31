@@ -53,15 +53,15 @@ movement!(surf, SURF, true);
 movement!(strength, STRENGTH, true);
 movement!(flash, FLASH, true);
 movement!(waterfall, WATERFALL, true);
+// Johto maps still require Whirlpool on both branches.
+movement!(whirlpool, WHIRLPOOL, true);
 movement!(headbutt, HEADBUTT, false);
 movement!(teleport, TELEPORT, false);
 core_only! {
     movement!(rock_smash, ROCK_SMASH, false);
-    movement!(whirlpool, WHIRLPOOL, true);
 }
 gen3_only! {
     movement!(rock_smash, ROCK_SMASH, true, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
-    movement!(whirlpool, WHIRLPOOL, false, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
     movement!(dive, DIVE, true, ignore = "Gen3 uses the Core HM list. See docs/regressions.md.");
 }
 
