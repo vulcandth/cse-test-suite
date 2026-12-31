@@ -21,7 +21,11 @@ fn history(side: Side, movement: Move, effect: Move, reserve: bool) -> Result<()
     let active = t.after.active(side);
     assert_eq!(active.slot, if reserve { 2 } else { 1 });
     // Gen III excludes Baton Pass from the last move even if the switch fails.
-    let expected = if reserve || crate::GEN == 3 { None } else { Some(movement) };
+    let expected = if reserve || crate::GEN == 3 {
+        None
+    } else {
+        Some(movement)
+    };
     assert_eq!(restriction(active, effect).0, expected);
     Ok(())
 }
@@ -132,10 +136,7 @@ both_sides!(
     ),
     ignore_gen3 = "Gen3 clears the copy target on Baton Pass. See docs/regressions.md."
 );
-both_sides!(
-    mimic_after_baton_pass,
-    copy(MIMIC, BATON_PASS, true, MIMIC)
-);
+both_sides!(mimic_after_baton_pass, copy(MIMIC, BATON_PASS, true, MIMIC));
 
 both_sides!(
     sketch_copies_baton_pass_without_a_reserve,
@@ -143,6 +144,11 @@ both_sides!(
 );
 both_sides!(
     mimic_after_baton_pass_without_a_reserve,
-    copy(MIMIC, BATON_PASS, false, if crate::GEN == 2 { BATON_PASS } else { MIMIC }),
+    copy(
+        MIMIC,
+        BATON_PASS,
+        false,
+        if crate::GEN == 2 { BATON_PASS } else { MIMIC }
+    ),
     ignore_gen3 = "Gen3 records a failed Baton Pass as the last move. See docs/regressions.md."
 );
