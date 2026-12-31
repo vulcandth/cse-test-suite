@@ -11,7 +11,8 @@ fn overlap(side: Side, first: Move, next: Move, expected: Action) -> Result<()> 
     }
     play(&mut b, side, TACKLE, first)?;
     if next == DISABLE {
-        b.roll_for(DISABLE_TIME, 3);
+        // Let Disable expire one turn before Encore in the Gen III overlap.
+        b.roll_for(DISABLE_TIME, if expected == STRUGGLE.into() { 1 } else { 3 });
     }
     play(&mut b, side, TACKLE, next)?;
     let user = b.state().active(side);
@@ -30,6 +31,20 @@ fn overlap(side: Side, first: Move, next: Move, expected: Action) -> Result<()> 
             t.after.active(side).remaining_pp,
             t.before.active(side).remaining_pp
         );
+    }
+    if hit == Some(STRUGGLE) {
+        assert_eq!(t.after.active(side).encored_move, Some(TACKLE));
+        assert_eq!(b.fight_menu(side)?.actions, [STRUGGLE.into()]);
+        let second = play(&mut b, side, STRUGGLE, SPLASH)?;
+        assert_eq!(second.hits[0].movement, STRUGGLE);
+        let user = second.after.active(side);
+        assert_eq!(user.remaining_pp, t.before.active(side).remaining_pp);
+        assert_eq!(user.disabled_move, None);
+        assert_eq!(user.encored_move, Some(TACKLE));
+        assert_eq!(b.fight_menu(side)?.actions, [TACKLE.into()]);
+        let last = play(&mut b, side, TACKLE, SPLASH)?;
+        assert_eq!(last.hits[0].movement, TACKLE);
+        assert_eq!(last.after.active(side).pp(TACKLE), user.pp(TACKLE) - 1);
     }
     Ok(())
 }
