@@ -102,6 +102,7 @@ mod mail;
 mod rewards;
 mod roots;
 mod save;
+mod stones;
 mod storage;
 mod tower;
 mod trade;

@@ -37,6 +37,8 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo test --locked` | Harness unit tests without a game build |
 | `cargo battle` | Harness, battles and PC16 on both targets |
 | `cargo core pc16::` | Core conversion tables and the systems that use them |
+| `cargo core evolution::stones::` | Stone compatibility, item use and Everstone |
+| `cargo gen3 pc16::stones::` | Reusing temporary IDs before a stone evolution |
 | `cargo core link::trade::` | Trade Center decisions, records, evolution and Mail |
 | `cargo gen3 pc16::trade::` | Trade saves under conversion table pressure |
 | `cargo core pc16::mail::` | Mailbox item IDs during collection and reuse |
@@ -139,6 +141,8 @@ Use `.wallet(100)`, `.trainer_reward(8)` or `.savings(500, 1)` to set the starti
 For [random choices](tests/battles/rng.rs), use `accuracy_roll`, `critical_roll`, `damage_roll` or `effect_roll` to target a side. Use `roll_for` with the caller label from `turn.random_checks` for another decision. For [Metronome](tests/battles/copying/metronome.rs), offer moves in order with `b.metronome([THIEF, SWORDS_DANCE])` and check the sampled indexes in `turn.metronome_draws`. The game decides whether to reroll. Required rolls must be consumed. The optional versions expire after one turn. `Battle::builder(...).seed(12345)` supplies repeatable bytes for otherwise unspecified rolls.
 
 Tests of a specific routine can also use the [emulator](src/emulator.rs) directly. [Link and Tower entry](tests/battles/link/party.rs) checks an existing party record. For a serial exchange, [CableClub](src/link.rs) takes two independent rosters. Call `.enter()`, `.exchange_parties()`, `.send_out()` and `.into_battle()` to run the [opening](tests/battles/link/entry.rs). For [turn tests](tests/battles/link/turns.rs), `.battle(Some(stream))` exchanges parties and initializes both leads directly to isolate the [Gen3 send-out discrepancy](docs/regressions.md#link-and-battle-tower-opponent-data). Only the first console is seeded.
+
+For [evolution stones](docs/sources.md#evolution-stones), supply the stack with `.bag(...)` and start from `.roster()?`. Use `emu.stone_labels(stone)?` for the party menu, `emu.use_stone(stone, slot)?` for the item effect and `emu.bag_quantity(stone)?` for the remaining count.
 
 For [trades](src/link/trade.rs), call `.trade_center()?` on a fresh `CableClub`. Use `.summary(...)` to inspect a party, `.trade(1, 2)?` to exchange the first player slot for the second opponent slot, or `.offer(...)` to answer the prompts separately. `.finish()?` stops at the exit to `ExitLinkCommunications`. Saves stay in emulator memory.
 

@@ -8,7 +8,7 @@ mod actions;
 mod after;
 pub(crate) use actions::{reserve, selection};
 pub use after::{AfterBattle, Evolution};
-pub(crate) use after::{finish, money};
+pub(crate) use after::{finish, money, stone_effect};
 mod capture;
 pub use capture::{Capture, ShakeCheck};
 mod choices;

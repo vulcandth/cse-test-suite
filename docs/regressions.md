@@ -1,10 +1,12 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed 12,623 of 12,639 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,623 of 15,102 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed 12,743 of 12,759 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,752 of 15,249 checks.**
 
-The tables below list 16 Core and 1,479 Gen3 failures in 132 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 16 Core and 1,497 Gen3 failures in 132 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/5c16030af1caf7e80d0d84b31e9c748404026a7f/docs/regressions.md) recorded 1,463 Gen3 failures and none on Core. The [Trade Center and Mail tests](sources.md#trade-center-and-mail) add 213 checks on Core and 215 on Gen3. Each branch has 16 new failures. Eight involve Mail exchanged between games and eight involve Mail stored in the PC. PC16 reproduces all 16 Core results. Original Crystal passes the eight exchange cases.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/745f7d464783b1b4a655fa4d012e88cdf8a0a018/docs/regressions.md) recorded 16 Core and 1,479 Gen3 failures. The [evolution stone checks](sources.md#evolution-stones) add 120 checks on Core and 147 on Gen3. The 18 new failures cover 87 incorrect Gen3 party menu labels. Actual stone use passed on both branches.
+
+The [report before the trade tests](https://github.com/vulcandth/cse-test-suite/blob/5c16030af1caf7e80d0d84b31e9c748404026a7f/docs/regressions.md) recorded 1,463 Gen3 failures and none on Core. The [Trade Center and Mail tests](sources.md#trade-center-and-mail) add 213 checks on Core and 215 on Gen3. Each branch has 16 new failures. Eight involve Mail exchanged between games and eight involve Mail stored in the PC. PC16 reproduces all 16 Core results. Original Crystal passes the eight exchange cases.
 
 The [Cable Club tests](sources.md#cable-club-and-link-battles) also reproduce the known [opponent record shift](#link-and-battle-tower-opponent-data) after a real party exchange.
 
@@ -141,7 +143,7 @@ The control tables show only tests that passed.
 | [Pokérus days after transmission](#pokérus-days-after-transmission) | 12 | Gen3 restarts the duration on the newly infected party member. |
 | [Dive Ball while surfing on Pikachu](#dive-ball-while-surfing-on-pikachu) | 5 | Only the usual surfing sprite gets the water bonus. |
 | [Heavy Ball and the weight adjustment](#heavy-ball-and-the-weight-adjustment) | 26 | The Gen3 rate stays at the ordinary Poké Ball value in all four nonzero weight bands. |
-| [Moon Ball and other evolution items](#moon-ball-and-other-evolution-items) | 11 | A rejected evolution item can give the fourfold Moon Stone bonus. |
+| [Moon Ball and other evolution items](#moon-ball-and-other-evolution-items) | 29 | A rejected item can trigger the Moon Ball bonus or mark an incompatible stone as usable. |
 | [Nest Ball and fractional multipliers](#nest-ball-and-fractional-multipliers) | 12 | Discarding part of the multiplier early reduces the final rate by one. |
 | [Timer Ball on the opening turns](#timer-ball-on-the-opening-turns) | 10 | The first throw gets a 1.3× multiplier and the maximum comes one turn early. |
 | [Timer Ball in long battles](#timer-ball-in-long-battles) | 30 | The bonus drops below its maximum in three ranges, including after the turn counter stops increasing. |
@@ -3673,7 +3675,9 @@ The [capture tests](../tests/battles/ownership/capture.rs) distinguish temporary
 
 **Cause.** [Moon Ball](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/items/poke_balls.asm#L439-L470) tests whether the result in DE is nonzero. [DetermineEvolutionItemResults](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pokemon/evolve.asm#L689-L727) starts with zero. [GetEvoItem](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pokemon/evolve.asm#L794-L804) reads an item into DE. After rejecting it the search skips the species and can return that item number as a species.
 
-**Possible correction.** Clear the result at the start of each search iteration or return zero explicitly on reaching the terminator.
+The [party menu](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pokemon/party_menu.asm#L342-L391) tests the same result. Every species that evolves with any stone shows ABLE for all six. The [menu checks](../tests/battles/evolution/stones.rs) compare the complete set for one species at a time. The 18 species have 21 compatible choices in total. This leaves 87 incorrect labels. The six stones are Moon Stone, Thunder Stone, Fire Stone, Water Stone, Leaf Stone and Sun Stone.
+
+**Possible correction.** Clear the result at the start of each search iteration or return zero explicitly on reaching the terminator. A separate build of [CSE PR #120](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/120) at [1b56d9f4](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/1b56d9f432dc06bd7ad6133c1a661d8fca8241ad) passed all 147 [stone checks](sources.md#evolution-stones). The table below uses the pinned Gen3 revision.
 
 **Evidence.** [ムーンボール](https://wiki.pokemonwiki.com/wiki/ムーンボール) 669514 describes the original Burn Heal error. [CSE fixed it](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/7239b7d8cece354025e96d10e14c60704187d741) and [adapted it to 16-bit items](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/f54acb152cb0318a2412bf3fafcc9cb9d27e456e). Use a direct Moon Stone evolution as the condition. [Compare](../tests/battles/bag/moon_ball.rs) a real match, a nonmatching stone and no item evolution. See the [capture rules](sources.md#catching-pokémon).
 
@@ -3690,12 +3694,33 @@ The [capture tests](../tests/battles/ownership/capture.rs) distinguish temporary
 | Gen3. Moon Ball against Sunkern. | Modified rate 78. | Modified rate 255. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::moon_ball::against_sunkern --> <!-- observed 255, expected 78 --> |
 | Gen3. Moon Ball against Vulpix. | Modified rate 63. | Modified rate 253. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::moon_ball::against_vulpix --> <!-- observed 253, expected 63 --> |
 | Gen3. Moon Ball against Weepinbell. | Modified rate 40. | Modified rate 160. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::moon_ball::against_weepinbell --> <!-- observed 160, expected 40 --> |
+| Gen3. Stones offered for Clefairy. | Moon Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::clefairy::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [MOON_STONE] --> |
+| Gen3. Stones offered for Eevee. | Thunder Stone, Fire Stone, Water Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::eevee::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [THUNDERSTONE, FIRE_STONE, WATER_STONE] --> |
+| Gen3. Stones offered for Exeggcute. | Leaf Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::exeggcute::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [LEAF_STONE] --> |
+| Gen3. Stones offered for Gloom. | Leaf Stone, Sun Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::gloom::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [LEAF_STONE, SUN_STONE] --> |
+| Gen3. Stones offered for Growlithe. | Fire Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::growlithe::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [FIRE_STONE] --> |
+| Gen3. Stones offered for Jigglypuff. | Moon Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::jigglypuff::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [MOON_STONE] --> |
+| Gen3. Stones offered for Lombre. | Water Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::lombre::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [WATER_STONE] --> |
+| Gen3. Stones offered for Nidorina. | Moon Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::nidorina::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [MOON_STONE] --> |
+| Gen3. Stones offered for Nidorino. | Moon Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::nidorino::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [MOON_STONE] --> |
+| Gen3. Stones offered for Nuzleaf. | Leaf Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::nuzleaf::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [LEAF_STONE] --> |
+| Gen3. Stones offered for Pikachu. | Thunder Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::pikachu::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [THUNDERSTONE] --> |
+| Gen3. Stones offered for Poliwhirl. | Water Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::poliwhirl::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [WATER_STONE] --> |
+| Gen3. Stones offered for Shellder. | Water Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::shellder::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [WATER_STONE] --> |
+| Gen3. Stones offered for Skitty. | Moon Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::skitty::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [MOON_STONE] --> |
+| Gen3. Stones offered for Staryu. | Water Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::staryu::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [WATER_STONE] --> |
+| Gen3. Stones offered for Sunkern. | Sun Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::sunkern::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [SUN_STONE] --> |
+| Gen3. Stones offered for Vulpix. | Fire Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::vulpix::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [FIRE_STONE] --> |
+| Gen3. Stones offered for Weepinbell. | Leaf Stone. | All six stones. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test evolution::stones::weepinbell::menu_choices --> <!-- observed [MOON_STONE, THUNDERSTONE, FIRE_STONE, WATER_STONE, LEAF_STONE, SUN_STONE], expected [LEAF_STONE] --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
 | Use a Poké Ball against the same eleven targets. | Each gives the unboosted rate. |
 | Use a Moon Ball against Clefairy or Jigglypuff. | 200 and 226 with the intended bonus. |
 | Use a Moon Ball against Squirtle. | 15 with no bonus. |
+| Select a stone the same party member cannot use. | The field effect rejects it. The member and the Bag are unchanged. |
+| Use a compatible stone on a member holding a Berry. | The member evolves, keeps the Berry and consumes one stone. |
+| Check each of the 368 Gen3 species with no stone evolution. | The menu shows NOT ABLE for all six stones. |
 
 ## Nest Ball and fractional multipliers
 

@@ -32,6 +32,7 @@ const EVENTS: &[&str] = &[
     "PrintText",
     "PrintTextboxText",
     "EvolutionAnimation.AnimationSequence",
+    "ChooseMonToUseItemOn",
     "JoyTextDelay",
     "StaticMenuJoypad",
     "PlaceYesNoBox",
@@ -39,6 +40,7 @@ const EVENTS: &[&str] = &[
     "BattleRandom",
 ];
 const VISUALS: &[&str] = &[
+    "RestartMapMusic",
     "PlayMusic",
     "PlayMonCry",
     "GetSGBLayout",
@@ -63,7 +65,26 @@ pub(crate) fn money(emu: &Emulator, label: &str) -> Result<u32> {
 pub(crate) fn finish(
     emu: &mut Emulator,
     outcome: Outcome,
+    choices: Choices,
+) -> Result<AfterBattle> {
+    let before = match outcome {
+        Outcome::Won if emu.byte("wBattleMode")? == 2 => Some("WinTrainerBattle"),
+        Outcome::Lost => Some("LostBattle"),
+        _ => None,
+    };
+    run(emu, before.into_iter().chain(["ExitBattle"]), choices, None)
+}
+
+pub(crate) fn stone_effect(emu: &mut Emulator, menu: &mut crate::bag::Menu) -> Result<()> {
+    run(emu, ["DoItemEffect"], Choices::default(), Some(menu))?;
+    Ok(())
+}
+
+fn run(
+    emu: &mut Emulator,
+    routines: impl IntoIterator<Item = &'static str>,
     mut choices: Choices,
+    mut menu: Option<&mut crate::bag::Menu>,
 ) -> Result<AfterBattle> {
     let mut result = AfterBattle::default();
     let labels = EVENTS
@@ -77,12 +98,7 @@ pub(crate) fn finish(
         .map(|k| emu.rom.symbol(k)?.breakpoint())
         .collect::<Result<Vec<Breakpoint>>>()?;
     stops.push(RETURN);
-    let before = match outcome {
-        Outcome::Won if emu.byte("wBattleMode")? == 2 => Some("WinTrainerBattle"),
-        Outcome::Lost => Some("LostBattle"),
-        _ => None,
-    };
-    for routine in before.into_iter().chain(["ExitBattle"]) {
+    for routine in routines {
         let sp = emu.begin(routine)?;
         let mut last = routine;
         for n in 0..10000 {
@@ -115,6 +131,10 @@ pub(crate) fn finish(
                     });
                     emu.gb.step();
                 }
+                "ChooseMonToUseItemOn" => menu
+                    .as_mut()
+                    .context("unexpected party item prompt")?
+                    .target(emu)?,
                 "JoyTextDelay" => {
                     let slot = emu.byte("wCurPartyMon")? + 1;
                     let cancel = choices.cancel_evolutions.front() == Some(&slot);

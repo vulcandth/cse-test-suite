@@ -1,4 +1,6 @@
 //! The game adds items to the Bag and applies each item effect.
+mod stone;
+
 use crate::{Action, Emulator, Item, Side, item};
 use anyhow::{Context, Result, ensure};
 use vibe_emu_core::debug::Register;
@@ -144,6 +146,17 @@ pub(crate) fn quantity(emu: &Emulator, item: Item) -> Result<u16> {
     Ok(stacks(emu, item)?.iter().map(|&(_, n)| u16::from(n)).sum())
 }
 
+fn select_stack(emu: &mut Emulator, item: Item, id: u8) -> Result<()> {
+    let (i, n) = stacks(emu, item)?
+        .into_iter()
+        .next()
+        .context("empty stack")?;
+    emu.set("wCurItem", id)?;
+    emu.set("wCurItemQuantity", i)?;
+    emu.set("wItemQuantity", n)?;
+    Ok(())
+}
+
 #[derive(Default)]
 pub(crate) struct Menu {
     selection: Option<ItemUse>,
@@ -172,13 +185,7 @@ impl Menu {
             .iter()
             .find(|s| s.item == item)
             .context("missing item")?;
-        let (i, n) = stacks(emu, item)?
-            .into_iter()
-            .next()
-            .context("empty stack")?;
-        emu.set("wCurItem", entry.id)?;
-        emu.set("wCurItemQuantity", i)?;
-        emu.set("wItemQuantity", n)?;
+        select_stack(emu, item, entry.id)?;
         // TMHMSubmenu.Use is the shared use entry for the battle pockets.
         emu.jump("TMHMSubmenu.Use")
     }

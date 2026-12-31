@@ -1,5 +1,4 @@
-//! Both branches defer evolution until battle exit. Use the KO to
-//! earn the level and let the game decide which party slots are eligible.
+//! Level gains trigger evolution on battle exit. Stone use starts outside battle.
 use crate::support::prelude::*;
 
 mod cancellation;
@@ -10,6 +9,7 @@ mod held;
 mod level;
 mod messages;
 mod party;
+mod stones;
 mod tyrogue;
 gen3_only! {
     mod shedinja;
