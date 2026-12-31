@@ -149,6 +149,17 @@ pub(crate) fn roster<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emul
     Ok(emu)
 }
 
+pub(crate) fn init_leads(emu: &mut Emulator) -> Result<()> {
+    emu.call("InitBattleMon")?;
+    // The lead skips SendOutPlayerMon, which normally makes this check.
+    emu.call("CheckAmuletCoin")?;
+    emu.call("ResetEnemyStatLevels")?;
+    emu.call("ResetPlayerStatLevels")?;
+    emu.call("NewEnemyMonStatus")?;
+    emu.call("NewBattleMonStatus")?;
+    Ok(())
+}
+
 pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emulator> {
     let mut emu = roster(options)?;
     opponent(&mut emu, 1)?;
@@ -176,13 +187,7 @@ pub(crate) fn start<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emula
         emu.write("wWildMonMoves", &emu.read::<4>("wEnemyMonMoves")?)?;
         emu.write("wWildMonPP", &emu.read::<4>("wEnemyMonPP")?)?;
     }
-    emu.call("InitBattleMon")?;
-    // The lead skips SendOutPlayerMon, which normally makes this check.
-    emu.call("CheckAmuletCoin")?;
-    emu.call("ResetEnemyStatLevels")?;
-    emu.call("ResetPlayerStatLevels")?;
-    emu.call("NewEnemyMonStatus")?;
-    emu.call("NewBattleMonStatus")?;
+    init_leads(&mut emu)?;
     for side in SIDES {
         let lead = &options.teams[side as usize].0[0];
         let active = crate::Member::read(&emu, side.names().0)?;

@@ -1,10 +1,10 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 12,215 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,230 of 14,674 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 12,426 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,424 of 14,887 checks.**
 
-The tables below list 1,444 Gen3 failures in 129 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 1,463 Gen3 failures in 129 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/9938b66b4c0b403d0bbb97be19abbc531a722424/docs/regressions.md) recorded the same 1,444 failures. The new [contest checks](sources.md#bug-catching-contest) added 81 cases on Core and 85 on Gen3, including scoring, the timer, judging, prizes and PC16 collection.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/808c2d0b1e0c982317a0921716ff0db853161e21/docs/regressions.md) recorded 1,444 failures. The [Cable Club tests](sources.md#cable-club-and-link-battles) add 211 checks on Core and 213 on Gen3. The 19 new failures reproduce the known [opponent record shift](#link-and-battle-tower-opponent-data) after a real party exchange.
 
 The [merged battle tests](https://github.com/vulcandth/cse-test-suite/blob/77e717c8092ed6d35537d3b902e6c7b15349a3b8/docs/regressions.md) recorded 1,432 Gen3 failures after the review of battle expectations. The game revisions are unchanged. The [trainer](sources.md#trainer-decisions), [reserve, immunity and message checks](sources.md#reserves-immunities-and-messages) added 204 checks on Core and 220 on Gen3. Eight [Will-O-Wisp hits](#will-o-wisp-inflicts-poison) and four [trainer decisions](#trainer-choices-for-will-o-wisp) account for the increase.
 
@@ -20,7 +20,7 @@ The control tables show only tests that passed.
 | Test group | Failed checks | Observed behavior on Gen3 |
 | --- | ---: | --- |
 | [Flail and Reversal with more than 255 HP](#flail-and-reversal-with-more-than-255-hp) | 12 | Gen3 changes to a lower power one HP early at three limits. |
-| [Link and Battle Tower opponent data](#link-and-battle-tower-opponent-data) | 26 | Gen3 reads the opponent's caught location as its level and shifts the following fields. |
+| [Link and Battle Tower opponent data](#link-and-battle-tower-opponent-data) | 45 | Gen3 reads the opponent's caught location as its level and shifts the following fields. |
 | [Stockpile PP and the power of Dive and Leaf Blade](#stockpile-pp-and-the-power-of-dive-and-leaf-blade) | 7 | Gen3 uses later values for all three moves. |
 | [Bounce attacks on the first turn](#bounce-attacks-on-the-first-turn) | 5 | Gen3 deals damage during the turn that should only charge Bounce. |
 | [Minimum roll at 67 damage](#minimum-roll-at-67-damage) | 2 | Two Gen3 attacks deal one more HP of damage at the lowest roll. |
@@ -233,6 +233,32 @@ The [room checks](../tests/battles/link/opening.rs) use the game’s sampler and
 | Gen3. Load the same record on the player side in each mode. | Level 43, healthy, 61 of 120 HP. |
 | Core. Repeat both modes on each side. | Level 43, healthy, 61 of 120 HP. |
 | All ten rooms and the two reserves in room 50. | The active species, item, moves and PP still match the selected record. Core preserves the health and all five stats too. |
+
+In the [two-console checks](sources.md#cable-club-and-link-battles), the receiving party matches the sender before the lead enters. [Both local leads](../tests/battles/link/entry.rs) keep their stats. The remote lead on each console then shows the same shift as the Tower. The [switch tests](../tests/battles/link/switches.rs) start with valid leads so they can reach a voluntary switch or a replacement after a faint. They inspect the remote record immediately after the copy, before status penalties or an attack can mask the source of the error.
+
+Eevee has 130 maximum HP. Slots 2 through 6 carry different caught locations and HP values. Slot 4 tests burn and slot 5 tests paralysis. The two simultaneous switches use location 8 and 80 HP on both sides. Without a switch, Tackle hits the current lead and both consoles agree. Core, original Crystal and PC16 pass all 19 checks. The same 19 pass in a separate Gen3 build with the symbolic skip above.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| External clock receives Pikachu as the lead. | Level 50, healthy, 61 of 110 HP. | Level 12, status byte 50, 0 of 15,616 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::entry::remote_lead_from_received_party::opponent --> <!-- observed (12, 50, 0, 15616), expected (50, 0, 61, 110) --> |
+| Internal clock receives Eevee as the lead. | Level 50, healthy, 72 of 130 HP. | Level 19, status byte 50, 0 of 18,432 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::entry::remote_lead_from_received_party::player --> <!-- observed (19, 50, 0, 18432), expected (50, 0, 72, 130) --> |
+| External clock sends slot 6 after a faint. | Level 50, healthy, 76 of 130 HP. | Level 6, status byte 50, 0 of 19,456 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::a_faint_can_send_the_last_slot::opponent --> <!-- observed (6, 50, 0, 19456), expected (50, 0, 76, 130) --> |
+| Internal clock sends slot 6 after a faint. | Level 50, healthy, 76 of 130 HP. | Level 6, status byte 50, 0 of 19,456 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::a_faint_can_send_the_last_slot::player --> <!-- observed (6, 50, 0, 19456), expected (50, 0, 76, 130) --> |
+| External clock sends slot 3 after a faint. | Level 50, healthy, 73 of 130 HP. | Level 3, status byte 50, 0 of 18,688 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::a_faint_sends_the_selected_third_slot::opponent --> <!-- observed (3, 50, 0, 18688), expected (50, 0, 73, 130) --> |
+| Internal clock sends slot 3 after a faint. | Level 50, healthy, 73 of 130 HP. | Level 3, status byte 50, 0 of 18,688 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::a_faint_sends_the_selected_third_slot::player --> <!-- observed (3, 50, 0, 18688), expected (50, 0, 73, 130) --> |
+| External clock switches to slot 2. | Level 50, healthy, 72 of 130 HP. | Level 2, status byte 50, 0 of 18,432 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_2_reaches_the_other_console::opponent --> <!-- observed (2, 50, 0, 18432), expected (50, 0, 72, 130) --> |
+| Internal clock switches to slot 2. | Level 50, healthy, 72 of 130 HP. | Level 2, status byte 50, 0 of 18,432 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_2_reaches_the_other_console::player --> <!-- observed (2, 50, 0, 18432), expected (50, 0, 72, 130) --> |
+| External clock switches to slot 3. | Level 50, healthy, 73 of 130 HP. | Level 3, status byte 50, 0 of 18,688 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_3_reaches_the_other_console::opponent --> <!-- observed (3, 50, 0, 18688), expected (50, 0, 73, 130) --> |
+| Internal clock switches to slot 3. | Level 50, healthy, 73 of 130 HP. | Level 3, status byte 50, 0 of 18,688 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_3_reaches_the_other_console::player --> <!-- observed (3, 50, 0, 18688), expected (50, 0, 73, 130) --> |
+| External clock switches to slot 4. | Level 50, burned, 74 of 130 HP. | Level 4, status byte 50, 0 of 18,944 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_4_reaches_the_other_console::opponent --> <!-- observed (4, 50, 0, 18944), expected (50, 16, 74, 130) --> |
+| Internal clock switches to slot 4. | Level 50, burned, 74 of 130 HP. | Level 4, status byte 50, 0 of 18,944 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_4_reaches_the_other_console::player --> <!-- observed (4, 50, 0, 18944), expected (50, 16, 74, 130) --> |
+| External clock switches to slot 5. | Level 50, paralyzed, 75 of 130 HP. | Level 5, status byte 50, 0 of 19,200 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_5_reaches_the_other_console::opponent --> <!-- observed (5, 50, 0, 19200), expected (50, 64, 75, 130) --> |
+| Internal clock switches to slot 5. | Level 50, paralyzed, 75 of 130 HP. | Level 5, status byte 50, 0 of 19,200 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_5_reaches_the_other_console::player --> <!-- observed (5, 50, 0, 19200), expected (50, 64, 75, 130) --> |
+| External clock switches to slot 6. | Level 50, healthy, 76 of 130 HP. | Level 6, status byte 50, 0 of 19,456 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_6_reaches_the_other_console::opponent --> <!-- observed (6, 50, 0, 19456), expected (50, 0, 76, 130) --> |
+| Internal clock switches to slot 6. | Level 50, healthy, 76 of 130 HP. | Level 6, status byte 50, 0 of 19,456 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::switch_to_slot_6_reaches_the_other_console::player --> <!-- observed (6, 50, 0, 19456), expected (50, 0, 76, 130) --> |
+| External clock switches to slot 2 against Tackle. | Level 50, healthy, 72 of 130 HP. | Level 2, status byte 50, 0 of 18,432 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::tackle_hits_the_new_member::opponent --> <!-- observed (2, 50, 0, 18432), expected (50, 0, 72, 130) --> |
+| Internal clock switches to slot 2 against Tackle. | Level 50, healthy, 72 of 130 HP. | Level 2, status byte 50, 0 of 18,432 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::tackle_hits_the_new_member::player --> <!-- observed (2, 50, 0, 18432), expected (50, 0, 72, 130) --> |
+| Both players switch. Eevee enters slots 2 and 3. | Level 50, healthy, 80 of 130 HP. | Level 8, status byte 50, 0 of 20,480 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test link::switches::two_switches_can_select_different_slots --> <!-- observed (8, 50, 0, 20480), expected (50, 0, 80, 130) --> |
 
 ## Stockpile PP and the power of Dive and Leaf Blade
 

@@ -97,6 +97,7 @@ mod conversion;
 mod database;
 mod deposits;
 mod hall_of_fame;
+mod link;
 mod rewards;
 mod roots;
 mod save;

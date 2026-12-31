@@ -10,6 +10,11 @@ mod crystal;
 pub use bag::{ItemUse, use_item};
 pub mod dex;
 mod emulator;
+mod link;
+pub use link::{
+    CableClub, LinkAction, LinkBattle, LinkByte, LinkExchange, LinkRandom, LinkRoom, LinkScore,
+    LinkTurn, LinkView,
+};
 mod messages;
 mod rom;
 mod setup;

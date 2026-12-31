@@ -6,13 +6,14 @@ use vibe_emu_core::{debug::Register, gameboy::Breakpoint};
 
 mod actions;
 mod after;
-pub(crate) use actions::selection;
+pub(crate) use actions::{reserve, selection};
 pub use after::{AfterBattle, Evolution};
 pub(crate) use after::{finish, money};
 mod capture;
 pub use capture::{Capture, ShakeCheck};
 mod choices;
 mod hits;
+pub(crate) use hits::Hits;
 
 pub use actions::{Action, switch};
 mod menu;
@@ -93,7 +94,7 @@ fn current_move(emu: &Emulator) -> Result<(Side, Move)> {
 
 // The first group consists only of presentation routines. None of these
 // hooks decide damage, effectiveness, order, status or side effects.
-const DISPLAY: &[&str] = &[
+pub(crate) const DISPLAY: &[&str] = &[
     "SafeLoadTempTilemapToTilemap",
     "UpdateHPBarBattleHuds",
     "ClearSprites",
@@ -680,7 +681,7 @@ pub(crate) fn execute(
     })
 }
 
-fn record_text(
+pub(crate) fn record_text(
     emu: &mut Emulator,
     name: &str,
     messages: &mut Messages,
