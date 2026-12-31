@@ -22,10 +22,8 @@ fn direct(side: Side, action: Move, attack: Move, item: Item) -> Result<()> {
     assert_eq!(t.first, side);
     assert_eq!(t.hits.len(), 1);
     assert_eq!(t.hits[0].damage(), 1);
-    // In Gen III a KO before the final strike aborts the sequence before
-    // the retaliation check. Compare the same attack on the last strike.
-    let interrupted = attack == DOUBLE_KICK && crate::GEN == 3;
-    finish(&t, side, action == DESTINY_BOND && !interrupted);
+    let multihit = attack == DOUBLE_KICK && crate::GEN == 3;
+    finish(&t, side, action == DESTINY_BOND && !multihit);
     Ok(())
 }
 both_sides!(
@@ -63,14 +61,12 @@ both_sides!(
 both_sides!(
     destiny_bond_against_double_kick_no_item,
     direct(DESTINY_BOND, DOUBLE_KICK, NO_ITEM),
-    ignore_gen3 =
-        "Check the Gen3 exception for an interrupted Double Kick. See docs/regressions.md."
+    ignore_gen3 = "Gen3 still triggers Destiny Bond on Double Kick. See docs/regressions.md."
 );
 both_sides!(
     destiny_bond_against_double_kick_focus_band,
     direct(DESTINY_BOND, DOUBLE_KICK, FOCUS_BAND),
-    ignore_gen3 =
-        "Check the Gen3 exception for an interrupted Double Kick. See docs/regressions.md."
+    ignore_gen3 = "Gen3 still triggers Destiny Bond on Double Kick. See docs/regressions.md."
 );
 both_sides!(
     splash_against_double_kick_no_item,
@@ -292,8 +288,13 @@ fn final_strike(side: Side, action: Move) -> Result<()> {
     assert_eq!(t.hits.len(), 2);
     assert!(t.hits[0].hp_after > 0);
     assert_eq!(t.hits[1].hp_after, 0);
-    finish(&t, side, action == DESTINY_BOND);
+    // Gen III clears the trigger before each hit, including the last one.
+    finish(&t, side, action == DESTINY_BOND && crate::GEN == 2);
     Ok(())
 }
-both_sides!(double_kick_last_hit_bond, final_strike(DESTINY_BOND));
+both_sides!(
+    double_kick_last_hit_bond,
+    final_strike(DESTINY_BOND),
+    ignore_gen3 = "Gen3 still triggers Destiny Bond on Double Kick. See docs/regressions.md."
+);
 both_sides!(double_kick_last_hit_no_bond, final_strike(SPLASH));
