@@ -12,7 +12,10 @@ fn overlap(side: Side, first: Move, next: Move, expected: Action) -> Result<()> 
     play(&mut b, side, TACKLE, first)?;
     if next == DISABLE {
         // Let Disable expire one turn before Encore in the Gen III overlap.
-        b.roll_for(DISABLE_TIME, if expected == STRUGGLE.into() { 1 } else { 3 });
+        b.roll_for(
+            DISABLE_TIME,
+            if expected == STRUGGLE.into() { 1 } else { 3 },
+        );
     }
     play(&mut b, side, TACKLE, next)?;
     let user = b.state().active(side);
