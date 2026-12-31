@@ -52,6 +52,7 @@ pub struct BattleBuilder<const GEN: u8> {
     pub(crate) kind: WildKind,
     pub(crate) style: BattleStyle,
     pub(crate) time: TimeOfDay,
+    pub(crate) trainer: Option<crate::Trainer>,
     pub(crate) reward: u8,
     pub(crate) money: u32,
     pub(crate) mom: (u32, u8),
@@ -95,6 +96,12 @@ impl<const GEN: u8> BattleBuilder<GEN> {
     }
     pub fn wild(mut self) -> Self {
         self.wild = true;
+        self
+    }
+    /// Use this class's move scoring, switching policy and two item slots.
+    /// Without a class the fixture keeps Falkner's AI and an empty inventory.
+    pub fn trainer(mut self, class: crate::Trainer) -> Self {
+        self.trainer = Some(class);
         self
     }
     /// The trainer's base reward byte, before level and payout multipliers.
@@ -160,6 +167,10 @@ impl<const GEN: u8> BattleBuilder<GEN> {
         self
     }
     fn validate(&self) -> Result<()> {
+        ensure!(
+            !self.wild || self.trainer.is_none(),
+            "wild opponents have no trainer class"
+        );
         ensure!(!self.wild || !self.tower, "Battle Tower requires a trainer");
         ensure!(
             !self.wild || self.teams[1].0.len() == 1,
@@ -206,6 +217,23 @@ pub struct Battle<const GEN: u8> {
 }
 
 impl<const GEN: u8> Battle<GEN> {
+    /// The opponent's two remaining class items, in their original slots.
+    pub fn trainer_items(&self) -> Result<[crate::Item; 2]> {
+        Ok([
+            self.emu.trainer_item("wEnemyTrainerItem1")?,
+            self.emu.trainer_item("wEnemyTrainerItem2")?,
+        ])
+    }
+    /// Supply the slot draws used to break trainer ties or pick a wild move.
+    pub fn ai_move_rolls(&mut self, bytes: impl IntoIterator<Item = u8>) -> &mut Self {
+        self.choices.ai_moves.extend(bytes);
+        self
+    }
+    /// Supply the decision bytes for an optional trainer switch.
+    pub fn ai_switch_rolls(&mut self, bytes: impl IntoIterator<Item = u8>) -> &mut Self {
+        self.choices.ai_switches.extend(bytes);
+        self
+    }
     pub fn check_action(&self, side: Side, action: impl Into<Action>) -> Result<()> {
         ensure!(
             self.state.outcome == Outcome::InProgress,
@@ -363,6 +391,7 @@ impl<const GEN: u8> Battle<GEN> {
             kind: WildKind::Normal,
             style: BattleStyle::Set,
             time: TimeOfDay::default(),
+            trainer: None,
             reward: 0,
             money: 0,
             mom: (0, 0),

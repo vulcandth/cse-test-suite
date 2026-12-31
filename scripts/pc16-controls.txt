@@ -719,3 +719,120 @@ contest::gates::route_36_party_of_6_with_0_free = true, expected false
 pc16::contest::party_moves_after_prize_0_with_300_boxed = [109, 116, 120, 118], expected [1, 2, 0, 0]
 pc16::contest::party_moves_after_prize_1_with_300_boxed = [109, 116, 120, 118], expected [1, 2, 0, 0]
 pc16::contest::party_moves_after_prize_4_with_300_boxed = [109, 116, 120, 118], expected [1, 2, 0, 0]
+
+# Trainer choices, medicine and reserves. The older engines differ on
+# switching, Nightmare and Attack or Speed after a Full Restore.
+ai::a_move_draw_cannot_be_used_for_a_scripted_action
+ai::a_selected_move_still_overrides_a_trainer_decision
+ai::a_trainer_can_use_auto
+ai::a_wild_battle_rejects_a_trainer_class
+ai::an_early_escape_has_no_combat_decision
+ai::choices::a_charge_turn_needs_no_second_choice
+ai::choices::a_normal_move_needs_a_fresh_choice
+ai::choices::a_single_empty_move_forces_struggle
+ai::choices::a_trainer_retries_the_disabled_move_slot
+ai::choices::a_wild_member_retries_the_disabled_move_slot
+ai::choices::a_wild_member_with_no_usable_move_uses_struggle
+ai::choices::all_four_empty_slots_force_struggle
+ai::choices::an_auto_move_spends_one_pp
+ai::choices::an_empty_slot_requires_another_roll
+ai::choices::an_occupied_slot_accepts_the_first_roll
+ai::choices::one_more_pp_still_allows_the_attack
+ai::choices::roll_one_selects_the_second_wild_move
+ai::choices::roll_three_selects_the_fourth_wild_move
+ai::choices::roll_two_selects_the_third_wild_move
+ai::choices::roll_zero_selects_the_first_wild_move
+ai::choices::struggle_starts_after_the_last_pp
+ai::choices::the_first_slot_is_unusable_at_zero_pp
+ai::choices::the_last_usable_move_can_be_in_slot_four
+ai::choices::the_only_move_is_used
+ai::choices::the_second_slot_is_unusable_at_zero_pp
+ai::choices::the_unused_move_keeps_its_pp
+ai::choices::trainer_retries_a_spent_move_with_three_pp_ups
+ai::choices::wild_can_spend_the_last_pp_with_three_pp_ups
+ai::choices::wild_retries_a_spent_move
+ai::choices::wild_retries_a_spent_move_with_three_pp_ups
+ai::medicine::a_full_heal_cures_sleep
+ai::medicine::a_full_restore_also_cures_burn
+ai::medicine::a_max_potion_does_not_cure_burn
+ai::medicine::a_max_potion_fills_the_hp_bar
+ai::medicine::a_scripted_attack_skips_the_heal
+ai::medicine::a_scripted_move_preserves_the_hyper_potion
+ai::medicine::healing_preserves_the_pp_of_the_selected_move
+ai::medicine::an_item_takes_the_place_of_the_attack
+ai::medicine::at_the_potion_threshold_at_intermediate_hp
+ai::medicine::below_the_potion_threshold_at_intermediate_hp
+ai::medicine::chuck_keeps_full_heal_at_full_health
+ai::medicine::full_restore_keeps_a_speed_boost = 25, expected 100
+ai::medicine::full_restore_keeps_a_speed_drop = 8, expected 33
+ai::medicine::full_restore_keeps_an_attack_boost = 130, expected 260
+ai::medicine::full_restore_keeps_an_attack_drop = 42, expected 85
+ai::medicine::full_restore_recovers_attack_from_burn = 65, expected 130
+ai::medicine::full_restore_recovers_speed_from_paralysis = 12, expected 50
+ai::medicine::healing_announces_item_use
+ai::medicine::healing_precedes_the_players_attack
+ai::medicine::jasmine_saves_the_hyper_potion_at_full_hp
+ai::medicine::jasmine_uses_a_hyper_potion_at_one_hp
+ai::medicine::no_item_message_without_a_heal
+ai::medicine::one_use_leaves_a_second_full_restore
+ai::medicine::pryce_attacks_at_full_hp
+ai::medicine::pryce_has_one_hyper_potion
+ai::medicine::pryce_heals_a_weak_member
+ai::medicine::the_default_trainer_has_no_medicine
+ai::medicine::the_hyper_potion_leaves_the_inventory
+ai::medicine::the_hyper_potion_restores_200_hp
+ai::medicine::the_hyper_potion_stays_after_an_attack
+ai::medicine::the_hyper_potion_stops_at_max_hp
+ai::medicine::the_second_slot_can_supply_a_hyper_potion
+ai::medicine::tower_trainers_cannot_use_medicine
+ai::medicine::without_an_item_the_attack_takes_place
+ai::only_the_opponent_can_use_auto
+ai::reserves::a_different_roll_lets_parasect_stay_in = None, expected Some(50)
+ai::reserves::an_equally_weak_reserve_stays_on_the_bench
+ai::reserves::exactly_one_quarter_permits_the_switch = Some(Move(TACKLE)), expected Some(Switch(2))
+ai::reserves::fire_selects_resistant_golem_in_slot_three
+ai::reserves::fire_selects_resistant_golem_in_slot_two
+ai::reserves::no_reserve_ends_the_battle
+ai::reserves::one_hp_above_one_quarter_permits_the_switch = Some(Move(TACKLE)), expected Some(Switch(2))
+ai::reserves::one_hp_below_one_quarter_prevents_the_switch
+ai::reserves::switches_out_of_a_double_weakness_for_a_resistant_target = Some(Move(TACKLE)), expected Some(Switch(2))
+ai::reserves::the_high_hp_byte_counts_toward_the_switch = Some(Move(TACKLE)), expected Some(Switch(2))
+ai::reserves::the_incoming_member_takes_the_attack_after_a_switch = Some(Move(TACKLE)), expected Some(Switch(2))
+ai::reserves::a_roll_of_49_keeps_the_lead_in_at_perish_count_one
+ai::reserves::a_roll_of_50_switches_at_perish_count_one
+ai::reserves::the_trainer_can_accept_a_better_matchup = Some(Move(EARTHQUAKE)), expected Some(Switch(2))
+ai::reserves::the_trainer_can_decline_the_same_switch = None, expected Some(50)
+ai::reserves::the_trainer_uses_a_live_reserve_after_a_knockout
+ai::reserves::water_selects_resistant_parasect_in_slot_three
+ai::reserves::water_selects_resistant_parasect_in_slot_two
+ai::status::avoids_a_second_status
+ai::status::avoids_nightmare_against_an_awake_target
+ai::status::avoids_nightmare_against_burn = Some(Move(NIGHTMARE)), expected Some(Move(TACKLE))
+ai::status::avoids_nightmare_against_paralysis = Some(Move(NIGHTMARE)), expected Some(Move(TACKLE))
+ai::status::avoids_thunder_wave_against_ground
+ai::status::avoids_toxic_against_poison
+ai::status::avoids_toxic_against_steel
+ai::status::avoids_toxic_under_safeguard
+ai::status::can_choose_hypnosis_against_hoothoot
+ai::status::can_choose_toxic_without_safeguard
+ai::status::can_paralyze_a_normal_type
+ai::status::can_paralyze_an_electric_type_in_these_generations
+ai::status::can_poison_a_healthy_target
+ai::status::can_poison_a_normal_type
+ai::status::can_use_nightmare_against_sleep
+ai::the_default_class_is_falkner
+ai::the_selected_class_replaces_falkner
+bench::a_fainted_holder_gets_no_experience
+
+# Bench
+bench::a_fainted_opponent_does_not_prevent_victory
+bench::a_fainted_reserve_cannot_switch_in
+bench::a_fainted_reserve_keeps_its_slot
+bench::a_live_holder_gets_experience
+bench::a_live_opponent_prevents_victory
+bench::a_replacement_can_have_one_hp
+bench::a_replacement_skips_the_fainted_reserve
+bench::a_reserve_with_one_hp_can_switch_in
+bench::one_hp_is_enough_to_battle
+bench::revive_leaves_a_conscious_reserve_alone
+bench::revive_makes_the_second_slot_available

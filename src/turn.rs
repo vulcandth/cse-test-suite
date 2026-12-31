@@ -40,7 +40,7 @@ pub struct Turn {
     pub number: u32,
     /// The next opposing species at the moment CSE offers a free switch.
     pub switch_offer: Option<crate::Species>,
-    /// The opponent decision at the start of combat. An early exit can prevent this decision.
+    /// The action the opponent chose, including a switch or item that replaced a move. An early exit can prevent this decision.
     pub opponent_action: Option<Action>,
     pub escape_checks: Vec<EscapeCheck>,
     /// The ball effect, if the player tried to capture a Pokémon.
@@ -172,6 +172,8 @@ const EVENTS: &[&str] = &[
     "MoveSelectionScreen",
     "AIChooseMove",
     "AI_SwitchOrTryItem",
+    "AI_Switch",
+    "PrintText_UsedItemOn",
     "StdBattleTextbox",
     "BattleTextbox",
     "BattleRandom",
@@ -196,6 +198,13 @@ const EVENTS: &[&str] = &[
     "WinTrainerBattle",
     "LostBattle",
 ];
+
+impl Emulator {
+    pub(crate) fn trainer_item(&self, label: &str) -> Result<crate::Item> {
+        let index = self.index("Item", self.byte(label)?)?;
+        crate::Item::from_index(index, self.gen3).context("unknown trainer item")
+    }
+}
 
 pub(crate) fn execute(
     emu: &mut Emulator,
@@ -482,7 +491,25 @@ pub(crate) fn execute(
                     emu.gb.step();
                 }
             }
-            "BattleRandom" => {
+            "AI_Switch" if opponent == Action::Auto => {
+                opponent_action = Some(Action::Switch(emu.byte("wEnemySwitchMonIndex")?));
+                if !matches!(player, Action::Switch(_)) {
+                    first = Some(Side::Opponent);
+                }
+                emu.gb.step();
+            }
+            "PrintText_UsedItemOn" if opponent == Action::Auto => {
+                let item = emu.trainer_item("wCurEnemyItem")?;
+                opponent_action = Some(crate::use_item(item).into());
+                if !matches!(player, Action::Switch(_)) {
+                    first = Some(Side::Opponent);
+                }
+                emu.gb.step();
+            }
+            "BattleRandom" | "Random"
+                if name == "BattleRandom"
+                    || (opponent == Action::Auto && choices::ai_random(emu)?) =>
+            {
                 let roll = choices.random(emu)?;
                 emu.reg(Register::AF, (u16::from(roll) << 8) | u16::from(cpu.f));
                 emu.skip_display_call();
@@ -504,9 +531,11 @@ pub(crate) fn execute(
                 emu.gb.step();
             }
             "DoPlayerTurn" | "DoEnemyTurn" => {
-                if (actions == 1 || matches!(opponent, Action::Switch(_)) && first.is_some())
-                    && after_first.is_none()
-                {
+                // Trainer items and switches replace the attack, so there
+                // is no DoEnemyTurn before the player's turn in these cases.
+                let acted = matches!(opponent, Action::Switch(_))
+                    || matches!(opponent_action, Some(Action::Item(_) | Action::Switch(_)));
+                if (actions == 1 || acted && first.is_some()) && after_first.is_none() {
                     after_first = Some(State::read(emu, Outcome::InProgress, number)?);
                 }
                 actions += 1;
@@ -531,7 +560,10 @@ pub(crate) fn execute(
                 emu.gb.step();
             }
             "CheckWhetherSwitchmonIsPredetermined" => {
-                if emu.byte("wEnemySwitchMonIndex")? == 0 {
+                if emu.byte("wEnemySwitchMonIndex")? == 0
+                    && (opponent != Action::Auto
+                        || !choices.replacements[Side::Opponent as usize].is_empty())
+                {
                     emu.set(
                         "wEnemySwitchMonIndex",
                         choices.replacement(emu, Side::Opponent)?,
@@ -614,7 +646,15 @@ pub(crate) fn execute(
         before,
         number,
         switch_offer,
-        opponent_action: opponent_action.or_else(|| first.map(|_| opponent)),
+        opponent_action: opponent_action.or_else(|| {
+            first.map(|_| {
+                if opponent == Action::Auto && before.opponent.locked_in() {
+                    Action::Continue
+                } else {
+                    opponent
+                }
+            })
+        }),
         after,
         escape_checks: choices.escapes,
         capture: ball.record,
@@ -663,6 +703,7 @@ fn record_text(
     messages.record(text.to_string());
     let used = emu.rom.symbol("UsedMoveText")?;
     if name == "BattleTextbox" && used.bank == bank && used.address == address {
+        messages.announce(current_move(emu)?);
         emu.used_move_text()?;
     } else {
         emu.skip_display_call();

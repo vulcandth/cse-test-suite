@@ -1,21 +1,12 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,937 of 14,369 checks.**
-The tables below list the 1,432 remaining Gen3 failures in 128 groups. Both [Mirror Coat checks after Beat Up](sources.md#which-reply-works-against-beat-up) now pass. Two [Double Kick checks](sources.md#hp-costs-and-recovery) now cover the final hit of a multistrike KO. Correcting the [escape thresholds](sources.md#escape-and-pursuit-in-wild-battles) adds one failure overall. Counting the [application turn of Disable](sources.md#move-restrictions-and-pp) exposes four additional failures. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
-A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 12,134 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,145 of 14,589 checks.**
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
-The default suite now runs all 465 newly passing checks with their original expectations. The [Core comparison](sources.md#original-crystal-comparison) retains the resolved Core cases as Crystal and PC16 controls.
+The tables below list 1,444 Gen3 failures in 129 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-| Previously failing checks that now pass | [Core changes](https://github.com/fellowship-of-the-roms/CrystalShireEngine/compare/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7...fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb) | [Gen3 changes](https://github.com/fellowship-of-the-roms/CrystalShireEngine/compare/a7d64730b8a0059f9d2730f31c9bee747aa19de4...ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820) |
-| --- | ---: | ---: |
-| Held items, critical hits, hidden targets, Disable, Spikes and Pursuit | 130 | 140 |
-| PC16 collection, saves, Battle Tower teams and box withdrawal | 59 | 59 |
-| EV awards, Exp. Share and Pokérus | 39 | 8 |
-| Pokédex registration and contest storage | 15 | 15 |
-| **Total** | **243** | **222** |
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/77e717c8092ed6d35537d3b902e6c7b15349a3b8/docs/regressions.md) recorded 1,432 Gen3 failures after the review of battle expectations. The game revisions are unchanged. The new [trainer](sources.md#trainer-decisions), [reserve, immunity and message checks](sources.md#reserves-immunities-and-messages) added 204 checks on Core and 220 on Gen3. Eight [Will-O-Wisp hits](#will-o-wisp-inflicts-poison) and four [trainer decisions](#trainer-choices-for-will-o-wisp) account for the increase.
 
-The merge introduced no new failures. The 24 [Magnitude failures](#magnitude-command-dispatch-on-gen3) changed from incorrect turn results to CPU faults. The other 1,401 failures reproduced their previous values with the original checks. A later review corrected two Endure expectations on this same build. Opposing Thief replaces opposing Trick in the failure list, leaving the total unchanged.
+The [last game refresh](https://github.com/vulcandth/cse-test-suite/blob/bc0b0147cdc1998ffd94a7b991ac262b9a05b902/docs/regressions.md) reactivated 243 Core and 222 Gen3 checks. The [Core comparison](sources.md#original-crystal-comparison) preserves the original Crystal and PC16 controls. The 24 [Magnitude failures](#magnitude-command-dispatch-on-gen3) are still CPU faults.
 
 Each **Cause** explains the operation behind the result.
 A **Possible correction** describes a change to test. A **Rule to confirm** identifies an open design decision.
@@ -67,7 +58,8 @@ The control tables show only tests that passed.
 | [Fire moves against a frozen target](#fire-moves-against-a-frozen-target) | 6 | Fire Spin, Overheat and Eruption leave the Gen3 target frozen. |
 | [Thawing on a miss or into Protect](#thawing-on-a-miss-or-into-protect) | 8 | Gen3 requires Flame Wheel and Sacred Fire to hit before the user thaws. |
 | [Status damage before a slower attack](#status-damage-before-a-slower-attack) | 6 | Burn and poison already lowered Gen3 HP when the slower hit arrived. |
-| [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 6 | A healthy Gen3 target becomes poisoned. |
+| [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 14 | The move poisons Fire types and fails against Poison types. |
+| [Trainer choices for Will-O-Wisp](#trainer-choices-for-will-o-wisp) | 4 | A Youngster chooses Will-O-Wisp against Fire and avoids it against Poison. |
 | [Fake Out on the first turn](#fake-out-on-the-first-turn) | 4 | The Gen3 target can act after a successful Fake Out. |
 | [Paralysis before attraction on Gen3](#paralysis-before-attraction-on-gen3) | 6 | A paralyzed attacker checks attraction first. |
 | [Move flinches during sleep on Gen3](#move-flinches-during-sleep-on-gen3) | 6 | Headbutt cannot interrupt waking, Snore or Sleep Talk. |
@@ -1220,6 +1212,8 @@ The [protection checks](../tests/battles/protection/direct.rs) repeat this inter
 
 The unprotected control in [screens/safeguard](../tests/battles/screens/safeguard.rs) repeats this result. Setting Safeguard before the same Will-O-Wisp keeps Mew healthy. See [screens](sources.md#screens).
 
+In [immunities](../tests/battles/immunities.rs), a level 10 Machop uses Will-O-Wisp after a level 70 target uses Splash. Each test name ends with the attacker’s side. Test both type slots. Ember can burn Squirtle and leaves Charmander healthy.
+
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
 | Gen3. Player. Healthy Eevee. | Burn. | Poison. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::existing::will_o_wisp_on_a_healthy_target::player --> <!-- observed Poison, expected Burn --> |
@@ -1228,12 +1222,41 @@ The unprotected control in [screens/safeguard](../tests/battles/screens/safeguar
 | Gen3. Opponent. Will-O-Wisp against Endure. | Burned. | Poisoned. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test protection::direct::endure_against_will_o_wisp::opponent --> <!-- observed Poison, expected Burn --> |
 | Gen3. Player. No Safeguard. | Burned. | Poisoned. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test screens::safeguard::will_o_wisp_works_without_safeguard::player --> <!-- observed Poison, expected Burn --> |
 | Gen3. Opponent. No Safeguard. | Burned. | Poisoned. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test screens::safeguard::will_o_wisp_works_without_safeguard::opponent --> <!-- observed Poison, expected Burn --> |
+| Player attacks Charmander. | Healthy. | Poisoned. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test immunities::will_o_wisp_against_fire::player --> <!-- observed Poison, expected Healthy --> |
+| Opponent attacks Charmander. | Healthy. | Poisoned. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test immunities::will_o_wisp_against_fire::opponent --> <!-- observed Poison, expected Healthy --> |
+| Player attacks Houndoom. | Healthy. | Poisoned. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test immunities::will_o_wisp_against_secondary_fire::player --> <!-- observed Poison, expected Healthy --> |
+| Opponent attacks Houndoom. | Healthy. | Poisoned. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test immunities::will_o_wisp_against_secondary_fire::opponent --> <!-- observed Poison, expected Healthy --> |
+| Player attacks Koffing. | Burned. | Healthy. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test immunities::will_o_wisp_against_poison::player --> <!-- observed Healthy, expected Burn --> |
+| Opponent attacks Koffing. | Burned. | Healthy. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test immunities::will_o_wisp_against_poison::opponent --> <!-- observed Healthy, expected Burn --> |
+| Player attacks Bulbasaur. | Burned. | Healthy. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test immunities::will_o_wisp_against_secondary_poison::player --> <!-- observed Healthy, expected Burn --> |
+| Opponent attacks Bulbasaur. | Burned. | Healthy. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test immunities::will_o_wisp_against_secondary_poison::opponent --> <!-- observed Healthy, expected Burn --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
 | Use Ember with the secondary effect forced. | Eevee was burned. |
 | Use PoisonPowder. | Eevee was poisoned. |
 | Keep Will-O-Wisp but start burned. | The existing burn stayed. |
+
+## Trainer choices for Will-O-Wisp
+
+**Cause.** The [move record](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/data/moves/moves.asm#L299) selects the poison effect. [AI_Status](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/ai/scoring.asm#L3138-L3197) discourages that effect against Poison types. It has no corresponding check for Fire types.
+
+**Possible correction.** Score the direct burn effect against both types of the target. Include it in the [status-only list](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/data/battle/ai/status_only_effects.asm) so that an existing status or Safeguard still discourages it.
+
+In [ai/status](../tests/battles/ai/status.rs), a Youngster’s Eevee knows Will-O-Wisp and Tackle. Offer slot one first. Check the trainer’s choice before considering the effect of the move. [Evidence and separate build comparison](sources.md#trainer-decisions).
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Youngster faces Charmander. | Tackle. | Will-O-Wisp. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ai::status::avoids_a_burn_against_fire --> <!-- observed Some(Move(WILL_O_WISP)), expected Some(Move(TACKLE)) --> |
+| Youngster faces Houndoom. | Tackle. | Will-O-Wisp. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ai::status::avoids_a_burn_against_a_secondary_fire_type --> <!-- observed Some(Move(WILL_O_WISP)), expected Some(Move(TACKLE)) --> |
+| Youngster faces Koffing. | Will-O-Wisp. | Tackle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ai::status::can_target_a_poison_type_with_will_o_wisp --> <!-- observed Some(Move(TACKLE)), expected Some(Move(WILL_O_WISP)) --> |
+| Youngster faces Bulbasaur. | Will-O-Wisp. | Tackle. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test ai::status::can_target_a_secondary_poison_type_with_will_o_wisp --> <!-- observed Some(Move(TACKLE)), expected Some(Move(WILL_O_WISP)) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Face a healthy Squirtle. | Choose Will-O-Wisp. |
+| Face a paralyzed Mew or a Mew behind Safeguard. | Choose Tackle. |
+| Replace Will-O-Wisp with Toxic against Koffing. | Choose Tackle. |
 
 ## Fake Out on the first turn
 

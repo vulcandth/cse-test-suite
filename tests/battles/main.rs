@@ -1,7 +1,9 @@
 // Both test targets use the same module tree and Cargo filters.
 mod accuracy;
 mod actions;
+mod ai;
 mod bag;
+mod bench;
 mod berries;
 mod counterattacks;
 mod damage;
@@ -11,10 +13,12 @@ mod freeze;
 mod hazards;
 mod health;
 mod hits;
+mod immunities;
 mod inventory;
 mod items;
 mod link;
 mod locks;
+mod messages;
 mod moves;
 gen3_only! { mod natures; }
 mod capture;

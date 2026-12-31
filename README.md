@@ -44,6 +44,8 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo core items::stat_cap` | Light Ball and Thick Club around each cap boundary |
 | `cargo gen3 copying::` | Transform, copied moves and species-specific items |
 | `cargo gen3 ownership::` | Thief, Covet, Trick, Knock Off and Recycle |
+| `cargo core ai::` | Trainer choices, medicine, switches and wild move selection |
+| `cargo gen3 messages::` | Text callbacks and move announcements in turn order |
 | `cargo core pay_day::` | Coin amounts, Tower wins, trainer prizes and Mom’s savings |
 | `cargo gen3 post_battle::` | Eggs, Shuckle and Pokérus after battle |
 | `cargo core evolution::` | Evolution after a knockout and cancellation |
@@ -108,6 +110,10 @@ See [actions](tests/battles/actions.rs), [multi-turn fixtures](tests/battles/fix
 The [Rust harness](src/battle.rs) runs each CSE build with [vibe-emu-core 1.0.0](https://crates.io/crates/vibe-emu-core/1.0.0). It initializes independent parties and RAM, resolves game IDs through CSE's conversion tables, and calls the game's stat and move routines.
 
 [Turn tests](src/turn.rs) drive the compiled battle loop with scripted choices and random bytes. They record the move order, hit damage, accuracy checks, message labels and battle state. They bypass graphics and sound. The move-history callback inside the text script still runs. Script a voluntary change with `switch(2)`, queue a replacement with `b.send_in(Player, 3)`, or check a choice with `b.check_action(Player, TACKLE)`. Slot numbers start at one. Supply items with `.bag([(item::POTION, 2)])` on the builder. Select `use_item(item::POTION).on(2)` for the second party member or omit `.on(2)` to heal the active member. [Bag tests](tests/battles/bag.rs) also cover a refused item, a move choice for Ether and item consumption.
+
+Use `.trainer(trainer::PRYCE)` on the builder to load a trainer’s class and items. In `b.turn(SPLASH, Auto)?`, the game chooses the opponent’s action. Read `turn.opponent_action` and `b.trainer_items()?` to check the result. `ai_move_rolls` targets slot draws and `ai_switch_rolls` targets trainer switch decisions. An explicit move still overrides the trainer. See [trainer tests](tests/battles/ai.rs).
+
+`turn.messages.moves()` gives the side and move at each announcement. The [message tests](tests/battles/messages.rs) check their order alongside the effect labels. The [bench](tests/battles/bench.rs) and [immunity](tests/battles/immunities.rs) cases compare complete turns.
 
 For [level-up moves](tests/battles/level/learn.rs), set `.xp_to_next(1)` and queue `b.replace_move(TACKLE, BUBBLE)` or `b.decline_move(BUBBLE)` before the knockout. Check `turn.learned_moves` for the party slot and move. [Award tests](tests/battles/level/awards.rs) compare experience and training separately. `b.training(Player, 1)` reads six EVs in CSE and five stat experience values in original Crystal.
 

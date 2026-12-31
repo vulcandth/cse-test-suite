@@ -19,7 +19,9 @@ mod team;
 mod turn;
 
 pub use battle::{Battle, BattleBuilder, BattleStyle, TimeOfDay, WildKind};
-pub use dex::{Item, Move, Nature, Species, Type, item, moves, nature, species, types};
+pub use dex::{
+    Item, Move, Nature, Species, Trainer, Type, item, moves, nature, species, trainer, types,
+};
 pub use emulator::Emulator;
 pub use messages::Messages;
 pub use rom::{Rom, Symbol};
@@ -41,10 +43,11 @@ pub mod prelude {
         Side::{Opponent, Player},
         Species, Stat,
         Stat::*,
-        State, Status, Survival, Team, TimeOfDay, Turn, Type, Weather, WildKind, egg, item, mon,
+        State, Status, Survival, Team, TimeOfDay, Trainer, Turn, Type, Weather, WildKind, egg,
+        item, mon,
         moves::*,
         nature,
         species::*,
-        switch, types, use_item,
+        switch, trainer, types, use_item,
     };
 }

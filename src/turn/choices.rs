@@ -55,10 +55,29 @@ pub(crate) struct Choices {
     pub ties: VecDeque<u8>,
     pub rolls: VecDeque<u8>,
     pub optional: VecDeque<u8>,
+    pub ai_moves: VecDeque<u8>,
+    pub ai_switches: VecDeque<u8>,
     pub wild: Option<u8>,
     pub checks: Vec<AccuracyCheck>,
     pub random: Vec<RandomCheck>,
     pub tie: Option<u8>,
+}
+
+fn ai_switch(caller: &str) -> bool {
+    matches!(
+        caller.split('.').next(),
+        Some("SwitchRarely" | "SwitchSometimes" | "SwitchOften")
+    )
+}
+
+// Trainer decisions call Random directly. Limit the hook to these callers
+// so capture and other hardware RNG users keep their own behavior.
+pub(super) fn ai_random(emu: &Emulator) -> Result<bool> {
+    let caller = emu.rom.nearest(
+        emu.byte("hROMBank")?.into(),
+        emu.return_address().saturating_sub(1),
+    );
+    Ok(caller.starts_with("AI_") || caller == "AIChooseMove.ChooseMove" || ai_switch(caller))
 }
 
 impl Choices {
@@ -128,8 +147,13 @@ impl Choices {
             (self.effects[i].pop_front(), 255)
         } else if caller == "TryToRunAwayFromBattle.cant_escape_2" {
             (self.escape.pop_front(), 128)
-        } else if caller == "ParseEnemyAction.loop2" {
-            (self.wild, self.random.len() as u8)
+        } else if matches!(caller, "ParseEnemyAction.loop2" | "AIChooseMove.ChooseMove") {
+            (
+                self.wild.or_else(|| self.ai_moves.pop_front()),
+                self.random.len() as u8,
+            )
+        } else if ai_switch(caller) {
+            (self.ai_switches.pop_front(), 128)
         } else {
             // Vary subsequent unrequested bytes to allow rejection sampling.
             (
@@ -243,6 +267,8 @@ impl Choices {
                 && self.shakes.is_empty()
                 && self.replacements.iter().all(VecDeque::is_empty)
                 && self.rolls.is_empty()
+                && self.ai_moves.is_empty()
+                && self.ai_switches.is_empty()
                 && self.ties.is_empty()
                 && self
                     .accuracy

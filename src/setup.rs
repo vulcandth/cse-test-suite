@@ -90,17 +90,23 @@ pub(crate) fn roster<const GEN: u8>(options: &BattleBuilder<GEN>) -> Result<Emul
     }
     emu.set("wBattleType", options.kind as u8)?;
     if !options.wild {
+        let class = options.trainer.unwrap_or(crate::trainer::FALKNER);
+        emu.set("wOtherTrainerID", 1)?;
+        emu.set("wOtherTrainerClass", class.id())?;
+        emu.set("wTrainerClass", class.id())?;
+        if options.trainer.is_some() {
+            emu.call("GetTrainerAttributes")?;
+        }
         if options.reward != 0 {
             emu.set("wEnemyTrainerBaseReward", options.reward)?;
+        }
+        if options.reward != 0 || options.trainer.is_some() {
             emu.set(
                 "wCurPartyLevel",
                 options.teams[1].0.last().context("empty team")?.level,
             )?;
             emu.call("ComputeTrainerReward")?;
         }
-        emu.set("wOtherTrainerID", 1)?;
-        emu.set("wOtherTrainerClass", 1)?;
-        emu.set("wTrainerClass", 1)?;
     }
     emu.set("wBattleMode", if options.wild { 1 } else { 2 })?;
     emu.set("wBattleParticipantsNotFainted", 1)?;
