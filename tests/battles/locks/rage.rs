@@ -83,10 +83,10 @@ fn order(side: Side, first: Move, next: Move, attack: Move, stages: i8) -> Resul
     Ok(())
 }
 
+// The Gen III games clear Rage when the next move is selected.
 both_sides!(
     quick_attack_before_splash,
-    order(RAGE, SPLASH, QUICK_ATTACK, 1),
-    ignore_gen3 = "Rage does not raise the Attack stage. See docs/regressions.md."
+    order(RAGE, SPLASH, QUICK_ATTACK, 0)
 );
 both_sides!(
     tackle_after_splash_gives_no_boost,

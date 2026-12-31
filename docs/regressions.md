@@ -1,7 +1,7 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,946 of 14,369 checks.**
-The tables below list the 1,423 remaining Gen3 failures in 128 groups. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,942 of 14,369 checks.**
+The tables below list the 1,427 remaining Gen3 failures in 129 groups. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
 The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
@@ -69,6 +69,7 @@ The control tables show only tests that passed.
 | [Status damage before a slower attack](#status-damage-before-a-slower-attack) | 6 | Burn and poison already lowered Gen3 HP when the slower hit arrived. |
 | [Will-O-Wisp inflicts poison](#will-o-wisp-inflicts-poison) | 6 | A healthy Gen3 target becomes poisoned. |
 | [Fake Out on the first turn](#fake-out-on-the-first-turn) | 4 | The Gen3 target can act after a successful Fake Out. |
+| [Paralysis before attraction on Gen3](#paralysis-before-attraction-on-gen3) | 6 | A paralyzed attacker checks attraction first. |
 | [Move flinches during sleep on Gen3](#move-flinches-during-sleep-on-gen3) | 6 | Headbutt cannot interrupt waking, Snore or Sleep Talk. |
 | [Gen3 confusion damage reads the wrong Attack](#gen3-confusion-damage-reads-the-wrong-attack) | 82 | Most self-hits deal 2 HP. A +6 boost gives different results on each side. |
 | [Focus Band and confusion on Gen3](#focus-band-and-confusion-on-gen3) | 2 | A lethal self-hit bypasses Focus Band. |
@@ -78,7 +79,7 @@ The control tables show only tests that passed.
 | [Protect during a Gen3 rampage](#protect-during-a-gen3-rampage) | 18 | The user remains locked or becomes confused after hitting Protect. |
 | [Safeguard and Gen3 rampage confusion](#safeguard-and-gen3-rampage-confusion) | 6 | Safeguard prevents the user’s own confusion after a rampage. |
 | [Rollout and Ice Ball damage on Gen3](#rollout-and-ice-ball-damage-on-gen3) | 24 | The multiplier also scales the two fixed damage points. |
-| [Rage and Attack stages on Gen3](#rage-and-attack-stages-on-gen3) | 14 | Incoming hits leave the Attack stage unchanged. |
+| [Rage and Attack stages on Gen3](#rage-and-attack-stages-on-gen3) | 12 | Incoming hits leave the Attack stage unchanged. |
 | [Fury Cutter damage on Gen3](#fury-cutter-damage-on-gen3) | 12 | Consecutive moves multiply damage and Splash resets the count. |
 | [Triple Kick on Gen3](#triple-kick-on-gen3) | 14 | One accuracy roll sets up a random sequence with the Gen II damage multiplier. |
 | [Focus Band during Double Kick on Gen3](#focus-band-during-double-kick-on-gen3) | 2 | A later hit can knock out a holder already saved by Focus Band. |
@@ -1261,6 +1262,23 @@ Have [Mew attack Slowbro](../tests/battles/status/flinch.rs) before Swords Dance
 | Use Tackle on roll 0. | Slowbro acted and reached +2. |
 | Use Headbutt below its flinch threshold. | Slowbro stayed at 0 and kept its PP. |
 
+## Paralysis before attraction on Gen3
+
+**Cause.** The [player](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/effect_commands_1.asm#L273-L324) and [opponent](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/effect_commands_1.asm#L523-L576) both check attraction before paralysis.
+
+**Possible correction.** On Gen3, [check paralysis first](sources.md#action-order-in-gen-iii) and stop on full paralysis. Keep the Core order.
+
+In [status/order](../tests/battles/status/order.rs), a paralyzed Dodrio chooses Swords Dance after Snorlax uses Attract. Follow the two random bytes in order and check the messages, number of rolls and Attack stage.
+
+| Check | Expected | Observed | Build |
+| --- | --- | --- | --- |
+| Gen3. Player. 0 then 128. | Fully paralyzed. One roll. | Moves. Two rolls. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::order::paralysis_skips_attraction::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. 0 then 128. | Fully paralyzed. One roll. | Moves. Two rolls. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::order::paralysis_skips_attraction::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. 64 then 128. | Immobilized by attraction. | Moves. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::order::attraction_after_a_successful_paralysis_check::player --> <!-- observed false, expected true --> |
+| Gen3. Opponent. 64 then 128. | Immobilized by attraction. | Moves. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::order::attraction_after_a_successful_paralysis_check::opponent --> <!-- observed false, expected true --> |
+| Gen3. Player. 64 then 0. | Uses Swords Dance. | Fully paralyzed. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::order::both_paralysis_and_attraction_permit_a_move::player --> <!-- observed true, expected false --> |
+| Gen3. Opponent. 64 then 0. | Uses Swords Dance. | Fully paralyzed. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test status::order::both_paralysis_and_attraction_permit_a_move::opponent --> <!-- observed true, expected false --> |
+
 ## Move flinches during sleep on Gen3
 
 **Cause.** [The move flinch check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/effect_commands_1.asm#L5239-L5256) rejects a sleeping target before it has a chance to wake or to use a sleep-only move. [King’s Rock](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/effect_commands_1.asm#L5274-L5301) has no such restriction.
@@ -1578,8 +1596,6 @@ In [the Rage cases](../tests/battles/locks/rage.rs), Mew acts before Snorlax. Fo
 | Gen3. Opponent. Two Bonemerang hits. | Attack +2. | Attack stage 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::rage::bonemerang_after_rage::opponent --> <!-- observed 0, expected 2 --> |
 | Gen3. Player. Five Fury Swipes hits. | Attack +5. | Attack stage 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::rage::fury_swipes_after_rage::player --> <!-- observed 0, expected 5 --> |
 | Gen3. Opponent. Five Fury Swipes hits. | Attack +5. | Attack stage 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::rage::fury_swipes_after_rage::opponent --> <!-- observed 0, expected 5 --> |
-| Gen3. Player. Quick Attack after Rage, before Splash. | Attack +1. | Attack stage 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::rage::quick_attack_before_splash::player --> <!-- observed 0, expected 1 --> |
-| Gen3. Opponent. Quick Attack after Rage, before Splash. | Attack +1. | Attack stage 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::rage::quick_attack_before_splash::opponent --> <!-- observed 0, expected 1 --> |
 | Gen3. Player. Quick Attack before a second Rage. | Attack +1. | Attack stage 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::rage::quick_attack_before_second_rage::player --> <!-- observed 0, expected 1 --> |
 | Gen3. Opponent. Quick Attack before a second Rage. | Attack +1. | Attack stage 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::rage::quick_attack_before_second_rage::opponent --> <!-- observed 0, expected 1 --> |
 | Gen3. Player. Tackle after Splash, then Rage. | Attack +1. | Attack stage 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test locks::rage::tackle_after_first_rage::player --> <!-- observed 0, expected 1 --> |

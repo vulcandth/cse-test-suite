@@ -48,30 +48,50 @@ both_sides!(
 
 fn attraction(side: Side, love: u8, paralysis: u8, stage: i8) -> Result<()> {
     let mut b = slowed(side, ATTRACT)?;
-    let t = play(
-        b.optional_rolls([love, paralysis]),
-        side,
-        SWORDS_DANCE,
-        SPLASH,
-    )?;
-    assert_eq!(t.messages.has("InfatuationText"), love >= 128);
-    assert_eq!(
-        t.messages.has("FullyParalyzedText"),
-        love < 128 && paralysis < 64
-    );
-    assert_eq!(t.optional_rolls.len(), if love >= 128 { 1 } else { 2 });
+    let gen3 = crate::GEN == 3;
+    let rolls = if gen3 {
+        [paralysis, love]
+    } else {
+        [love, paralysis]
+    };
+    let t = play(b.optional_rolls(rolls), side, SWORDS_DANCE, SPLASH)?;
+    let infatuated = love >= 128 && (!gen3 || paralysis >= 64);
+    let paralyzed = paralysis < 64 && (gen3 || love < 128);
+    assert_eq!(t.messages.has("InfatuationText"), infatuated);
+    assert_eq!(t.messages.has("FullyParalyzedText"), paralyzed);
+    let stopped_early = if gen3 { paralyzed } else { infatuated };
+    assert_eq!(t.optional_rolls.len(), if stopped_early { 1 } else { 2 });
     assert_eq!(t.after.active(side).stage(Attack), stage);
     Ok(())
 }
-both_sides!(attraction_skips_paralysis, attraction(128, 0, 0));
-both_sides!(
-    paralysis_after_a_successful_attraction_check,
-    attraction(127, 0, 0)
-);
-both_sides!(
-    both_attraction_and_paralysis_permit_a_move,
-    attraction(127, 64, 2)
-);
+core_only! {
+    both_sides!(attraction_skips_paralysis, attraction(128, 0, 0));
+    both_sides!(
+        paralysis_after_a_successful_attraction_check,
+        attraction(0, 0, 0)
+    );
+    both_sides!(
+        both_attraction_and_paralysis_permit_a_move,
+        attraction(0, 64, 2)
+    );
+}
+gen3_only! {
+    both_sides!(
+        paralysis_skips_attraction,
+        attraction(128, 0, 0),
+        ignore_gen3 = "Gen3 checks attraction before paralysis. See docs/regressions.md."
+    );
+    both_sides!(
+        attraction_after_a_successful_paralysis_check,
+        attraction(128, 64, 0),
+        ignore_gen3 = "Gen3 checks attraction before paralysis. See docs/regressions.md."
+    );
+    both_sides!(
+        both_paralysis_and_attraction_permit_a_move,
+        attraction(0, 64, 2),
+        ignore_gen3 = "Gen3 checks attraction before paralysis. See docs/regressions.md."
+    );
+}
 
 fn both(side: Side, confusion: u8, love: u8, stage: i8) -> Result<()> {
     let user = gender(mon(DODRIO, [SPLASH, SWORDS_DANCE]), side == Player);
