@@ -1,10 +1,10 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed 13,360 of 13,385 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 14,457 of 16,032 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed 13,360 of 13,385 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 14,439 of 16,032 checks.**
 
-The tables below list 25 Core and 1,575 Gen3 failures in 140 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 25 Core and 1,593 Gen3 failures in 140 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/3dc1939b55da7b032b1c86a05d6c492ac4cde254/docs/regressions.md) recorded 16 Core and 1,554 Gen3 failures. This run adds 339 Core checks and 371 Gen3 checks. [Shop listings](#shop-listings-during-item-collection) account for nine new failures on each branch. [HM protection](#hm-protection-when-learning-or-releasing) adds twelve on Gen3.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/3dc1939b55da7b032b1c86a05d6c492ac4cde254/docs/regressions.md) recorded 16 Core and 1,554 Gen3 failures. The storage update added 339 Core checks and 371 Gen3 checks. [Shop listings](#shop-listings-during-item-collection) account for nine new failures on each branch. [HM protection](#hm-protection-when-learning-or-releasing) adds twelve on Gen3. Applying the [agreed Nest Ball rule](#nest-ball-and-fractional-multipliers) moves 18 existing Gen3 controls into the failure list without changing the test count.
 
 PC16 reproduces all 25 current Core failures, including the 16 [Mail cases](sources.md#trade-center-and-mail). Original Crystal passes the eight comparable Mail exchanges and all 38 ordinary shop checks. It uses fixed item numbers, so it has no equivalent of collection during a shop lookup.
 
@@ -146,7 +146,7 @@ The control tables show only tests that passed.
 | [Dive Ball while surfing on Pikachu](#dive-ball-while-surfing-on-pikachu) | 5 | Only the usual surfing sprite gets the water bonus. |
 | [Heavy Ball and the weight adjustment](#heavy-ball-and-the-weight-adjustment) | 26 | The Gen3 rate stays at the ordinary Poké Ball value in all four nonzero weight bands. |
 | [Moon Ball and other evolution items](#moon-ball-and-other-evolution-items) | 29 | A rejected item can trigger the Moon Ball bonus or mark an incompatible stone as usable. |
-| [Nest Ball and fractional multipliers](#nest-ball-and-fractional-multipliers) | 12 | Discarding part of the multiplier early reduces the final rate by one. |
+| [Nest Ball and fractional multipliers](#nest-ball-and-fractional-multipliers) | 30 | The pinned game doubles the level bonus and keeps it through level 35. |
 | [Timer Ball on the opening turns](#timer-ball-on-the-opening-turns) | 10 | The first throw gets a 1.3× multiplier and the maximum comes one turn early. |
 | [Timer Ball in long battles](#timer-ball-in-long-battles) | 30 | The bonus drops below its maximum in three ranges, including after the turn counter stops increasing. |
 | [One HP left with a large maximum](#one-hp-left-with-a-large-maximum) | 4 | The Gen3 rate can reach the full species rate and let a borderline roll catch. |
@@ -3963,32 +3963,50 @@ The [party menu](https://github.com/fellowship-of-the-roms/CrystalShireEngine/bl
 
 ## Nest Ball and fractional multipliers
 
-**Cause.** [Nest Ball](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/items/poke_balls.asm#L239-L250) divides by five before [multiplying by the species rate](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/items/poke_balls.asm#L82-L99). At level 10 and full HP, Eevee has 34 HP. Taking the integer part of 34 × 31 / 5 gives 210, then 210 × 45 / 102 gives 92. Keeping the fraction until the final division gives 93.
+**Cause.** The pinned [Nest Ball routine](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/items/poke_balls.asm#L239-L250) divides by five before multiplying by the species rate and stops giving a bonus at level 36. At level 10, a healthy Eevee with 34/34 HP gets a modified rate of 92.
 
-**Rule to confirm.** The tests keep the full product through division. Confirm whether the intermediate truncation is intentional. Delaying division by five until after the multiplication restores the expected rates.
+**Possible correction.** Follow the [Gen VI/VII rule selected for CSE](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/118#issuecomment-8265733128). At levels 1 through 29 take the integer part of (41 − level) × 4096 / 10, then use that many units of 1/4096. At level 30 and above use 1×. Keep the full numerator until the ball, species and status factors have been applied.
 
-**Evidence.** Use [the Nest Ball rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/49ce106a094f97cc0bf42a40a4585d49f8779785) with [CSE’s capture formula](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/1b6c691030cabe58b239a2cc96655a0be978ebef). For a full-health Eevee, 45 × (41 − level) / 15 is an integer. The game’s documented expression gives no intermediate rounding step. [ネストボール](https://wiki.pokemonwiki.com/wiki/ネストボール) 733171 gives a different retail multiplier. Use CSE’s expression and record the rounding choice here.
+**Evidence.** The [maintainer requested a later rule](https://github.com/fellowship-of-the-roms/CrystalShireEngine/pull/118#issuecomment-8265689565) consistent with Net Ball and Repeat Ball. [ネストボール](https://wiki.pokemonwiki.com/wiki/ネストボール) revision 733171 documents the cutoff and fixed-point precision. [Emerald](https://github.com/pret/pokeemerald/blob/d2e25d26edb99e4341377c8c42af1c41e452a635/src/battle_script_commands.c#L9953-L9965) uses a different level bonus. In [CSE’s capture formula](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/1b6c691030cabe58b239a2cc96655a0be978ebef) a healthy, full-HP Eevee contributes 45 / 3 before the bonus. At level 10 the result is 46. At level 29 the factor is 4915/4096, which produces 17. Treating it as exactly 1.2 would give 18. At level 30 the result is 15. The second set of HP IVs keeps the old division by five exact and isolates the multiplier difference.
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Gen3. Full HP Eevee at level 2. | Modified rate 117. | Modified rate 116. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_2 --> <!-- observed 116, expected 117 --> |
-| Gen3. Full HP Eevee at level 5. | Modified rate 108. | Modified rate 107. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_5 --> <!-- observed 107, expected 108 --> |
-| Gen3. Full HP Eevee at level 10. | Modified rate 93. | Modified rate 92. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_10 --> <!-- observed 92, expected 93 --> |
-| Gen3. Full HP Eevee at level 13. | Modified rate 84. | Modified rate 83. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_13 --> <!-- observed 83, expected 84 --> |
-| Gen3. Full HP Eevee at level 15. | Modified rate 78. | Modified rate 77. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_15 --> <!-- observed 77, expected 78 --> |
-| Gen3. Full HP Eevee at level 20. | Modified rate 63. | Modified rate 62. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_20 --> <!-- observed 62, expected 63 --> |
-| Gen3. Full HP Eevee at level 29. | Modified rate 36. | Modified rate 35. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_29 --> <!-- observed 35, expected 36 --> |
-| Gen3. Full HP Eevee at level 30. | Modified rate 33. | Modified rate 32. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_30 --> <!-- observed 32, expected 33 --> |
-| Gen3. Full HP Eevee at level 32. | Modified rate 27. | Modified rate 26. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_32 --> <!-- observed 26, expected 27 --> |
-| Gen3. Full HP Eevee at level 33. | Modified rate 24. | Modified rate 23. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_33 --> <!-- observed 23, expected 24 --> |
-| Gen3. Full HP Eevee at level 34. | Modified rate 21. | Modified rate 20. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_34 --> <!-- observed 20, expected 21 --> |
-| Gen3. Full HP Eevee at level 35. | Modified rate 18. | Modified rate 17. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_35 --> <!-- observed 17, expected 18 --> |
+| Gen3. Full HP Eevee at level 1. | Modified rate 60. | Modified rate 120. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_1 --> <!-- observed 120, expected 60 --> |
+| Gen3. Full HP Eevee at level 2. | Modified rate 58. | Modified rate 116. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_2 --> <!-- observed 116, expected 58 --> |
+| Gen3. Full HP Eevee at level 5. | Modified rate 53. | Modified rate 107. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_5 --> <!-- observed 107, expected 53 --> |
+| Gen3. Full HP Eevee at level 5, HP IV 9. | Modified rate 53. | Modified rate 108. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_5_different_hp_iv --> <!-- observed 108, expected 53 --> |
+| Gen3. Full HP Eevee at level 6. | Modified rate 52. | Modified rate 105. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_6 --> <!-- observed 105, expected 52 --> |
+| Gen3. Full HP Eevee at level 10. | Modified rate 46. | Modified rate 92. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_10 --> <!-- observed 92, expected 46 --> |
+| Gen3. Full HP Eevee at level 11. | Modified rate 45. | Modified rate 90. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_11 --> <!-- observed 90, expected 45 --> |
+| Gen3. Full HP Eevee at level 13. | Modified rate 41. | Modified rate 83. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_13 --> <!-- observed 83, expected 41 --> |
+| Gen3. Full HP Eevee at level 13, HP IV 28. | Modified rate 41. | Modified rate 84. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_13_different_hp_iv --> <!-- observed 84, expected 41 --> |
+| Gen3. Full HP Eevee at level 15. | Modified rate 38. | Modified rate 77. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_15 --> <!-- observed 77, expected 38 --> |
+| Gen3. Full HP Eevee at level 15, HP IV 29. | Modified rate 38. | Modified rate 78. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_15_different_hp_iv --> <!-- observed 78, expected 38 --> |
+| Gen3. Full HP Eevee at level 16. | Modified rate 37. | Modified rate 75. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_16 --> <!-- observed 75, expected 37 --> |
+| Gen3. Full HP Eevee at level 20. | Modified rate 31. | Modified rate 62. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_20 --> <!-- observed 62, expected 31 --> |
+| Gen3. Full HP Eevee at level 20, HP IV 19. | Modified rate 31. | Modified rate 63. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_20_different_hp_iv --> <!-- observed 63, expected 31 --> |
+| Gen3. Full HP Eevee at level 21. | Modified rate 30. | Modified rate 60. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_21 --> <!-- observed 60, expected 30 --> |
+| Gen3. Full HP Eevee at level 25. | Modified rate 23. | Modified rate 48. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_25 --> <!-- observed 48, expected 23 --> |
+| Gen3. Full HP Eevee at level 26. | Modified rate 22. | Modified rate 45. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_26 --> <!-- observed 45, expected 22 --> |
+| Gen3. Full HP Eevee at level 29. | Modified rate 17. | Modified rate 35. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_29 --> <!-- observed 35, expected 17 --> |
+| Gen3. Full HP Eevee at level 29, HP IV 17. | Modified rate 17. | Modified rate 36. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_29_different_hp_iv --> <!-- observed 36, expected 17 --> |
+| Gen3. Full HP Eevee at level 30. | Modified rate 15. | Modified rate 32. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_30 --> <!-- observed 32, expected 15 --> |
+| Gen3. Full HP Eevee at level 30, HP IV 26. | Modified rate 15. | Modified rate 33. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_30_different_hp_iv --> <!-- observed 33, expected 15 --> |
+| Gen3. Full HP Eevee at level 31. | Modified rate 15. | Modified rate 30. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_31 --> <!-- observed 30, expected 15 --> |
+| Gen3. Full HP Eevee at level 32. | Modified rate 15. | Modified rate 26. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_32 --> <!-- observed 26, expected 15 --> |
+| Gen3. Full HP Eevee at level 32, HP IV 27. | Modified rate 15. | Modified rate 27. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_32_different_hp_iv --> <!-- observed 27, expected 15 --> |
+| Gen3. Full HP Eevee at level 33. | Modified rate 15. | Modified rate 23. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_33 --> <!-- observed 23, expected 15 --> |
+| Gen3. Full HP Eevee at level 33, HP IV 20. | Modified rate 15. | Modified rate 24. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_33_different_hp_iv --> <!-- observed 24, expected 15 --> |
+| Gen3. Full HP Eevee at level 34. | Modified rate 15. | Modified rate 20. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_34 --> <!-- observed 20, expected 15 --> |
+| Gen3. Full HP Eevee at level 34, HP IV 28. | Modified rate 15. | Modified rate 21. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_34_different_hp_iv --> <!-- observed 21, expected 15 --> |
+| Gen3. Full HP Eevee at level 35. | Modified rate 15. | Modified rate 17. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_35 --> <!-- observed 17, expected 15 --> |
+| Gen3. Full HP Eevee at level 35, HP IV 21. | Modified rate 15. | Modified rate 18. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test bag::nest_ball::level_35_different_hp_iv --> <!-- observed 18, expected 15 --> |
 
 | Control that passed | Expected and actual result |
 | --- | --- |
-| Keep the same level and make the intermediate result divisible by five by changing only the HP IV. | All ten applicable cases give the exact rate. |
 | Use a Poké Ball at levels 2 and 10. | 15 for both levels. |
-| Use a Nest Ball at levels 36 and 37. | 15 on both sides of the minimum multiplier. |
+| Use a Nest Ball at levels 36, 37, 40, 41, 42, 50 and 100. | 15 at each level. |
+| Try a trainer battle and record a successful wild capture. | The trainer blocks the throw and the wild catch retains its Nest Ball. |
 
 ## Timer Ball on the opening turns
 
