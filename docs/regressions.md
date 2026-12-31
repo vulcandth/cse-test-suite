@@ -1,7 +1,7 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,944 of 14,369 checks.**
-The tables below list the 1,425 remaining Gen3 failures in 129 groups.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,946 of 14,369 checks.**
+The tables below list the 1,423 remaining Gen3 failures in 128 groups. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
 The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
@@ -120,7 +120,6 @@ The control tables show only tests that passed.
 | [Sketch during a charge on Gen3](#sketch-during-a-charge-on-gen3) | 8 | Sketch copies Fly and Dig before their release. |
 | [Copying a failed Mirror Move or Sleep Talk on Gen3](#copying-a-failed-mirror-move-or-sleep-talk-on-gen3) | 8 | Mimic and Sketch both lose the action. |
 | [Mimic through Substitute and after Transform on Gen3](#mimic-through-substitute-and-after-transform-on-gen3) | 4 | Mimic succeeds despite a blocked target or transformed user. |
-| [Mimic against a transformed target on Gen3](#mimic-against-a-transformed-target-on-gen3) | 2 | The target can supply Growl after Transform. The references disagree. |
 | [Mimic and PP Ups on Gen3](#mimic-and-pp-ups-on-gen3) | 2 | The copied move loses the PP Up count on Mimic. |
 | [Metronome selection on Gen3](#metronome-selection-on-gen3) | 16 | The game rerolls known moves and accepts four forbidden moves. |
 | [Mirror Move on Gen3](#mirror-move-on-gen3) | 34 | The game copies the last opposing action and refuses known moves. |
@@ -2876,23 +2875,6 @@ The [capture tests](../tests/battles/ownership/capture.rs) distinguish temporary
 | --- | --- |
 | Replace Substitute with Splash. | Mimic copies Growl. |
 | Use the same model without Transform. | Mimic copies Growl and the party retains Mimic. |
-
-## Mimic against a transformed target on Gen3
-
-**Cause.** [Mimic](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/move_effects/mimic.asm#L1-L51) reads the last action without checking whether its source has transformed.
-
-**Rule to confirm.** Confirm whether a target that used Transform, then Splash and Growl, can supply Growl. The Japanese article rules it out. The Emerald routine tests only the user. Keep the article’s assertion until the exact interaction is confirmed.
-
-[Copying and calling moves](sources.md#copying-and-calling-moves). The target copied a different Pokémon before the learner came in. The learner does not already know Growl. This check does not ask Mimic to copy Transform itself.
-
-| Failed check | Expected | Actual | Game commit |
-| --- | --- | --- | --- |
-| Gen3. Player. Target transforms, then uses Splash and Growl. | MIMIC. | GROWL. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test copying::mimic::a_transformed_target_using_growl::player --> <!-- observed GROWL, expected MIMIC --> |
-| Gen3. Opponent. Target transforms, then uses Splash and Growl. | MIMIC. | GROWL. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test copying::mimic::a_transformed_target_using_growl::opponent --> <!-- observed GROWL, expected MIMIC --> |
-
-| Control that passed | Expected and actual result |
-| --- | --- |
-| Use Splash on turn one in place of Transform. | The same learner copies Growl. |
 
 ## Mimic and PP Ups on Gen3
 
