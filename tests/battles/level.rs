@@ -2,6 +2,7 @@ mod awards;
 mod effort;
 mod experience;
 mod friendship;
+mod hms;
 mod learn;
 mod learnsets;
 mod pokerus;

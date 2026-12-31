@@ -44,6 +44,12 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo core pc16::mail::` | Mailbox item IDs during collection and reuse |
 | `cargo core link::` | Cable Club, linked turns, records, Tower entry and PC16 transfers |
 | `cargo gen3 pc16::tower` | Tower opponents, retries and locked IDs |
+| `cargo core pc16::mart::` | Shop stock, sale prices and ID collection while loading a list |
+| `cargo gen3 pc16::inventory::` | Bag stacks, full pockets and items in the PC |
+| `cargo core pc16::scripts::` | Map locks, script operands and item names |
+| `cargo gen3 pc16::machines::` | TM and HM numbers, names, moves and compatibility |
+| `cargo gen3 level::hms::` | HM protection in a level-up prompt |
+| `cargo gen3 pc16::release::` | Release decisions for party and boxed Pokémon |
 | `cargo core pc16::hall_of_fame` | Hall of Fame records before and after saving |
 | `cargo core moves::tackle` | One move |
 | `cargo core locks::disable` | Disable, PP Ups and forced Struggle |
@@ -134,6 +140,8 @@ Use `.trainer(trainer::PRYCE)` on the builder to load a trainer’s class and it
 `turn.messages.moves()` gives the side and move at each announcement. The [message tests](tests/battles/messages.rs) check their order alongside the effect labels. The [bench](tests/battles/bench.rs) and [immunity](tests/battles/immunities.rs) cases compare complete turns.
 
 For [level-up moves](tests/battles/level/learn.rs), set `.xp_to_next(1)` and queue `b.replace_move(TACKLE, BUBBLE)` or `b.decline_move(BUBBLE)` before the knockout. Check `turn.learned_moves` for the party slot and move. [Award tests](tests/battles/level/awards.rs) compare experience and training separately. `b.training(Player, 1)` reads six EVs in CSE and five stat experience values in original Crystal.
+
+The [shop checks](docs/sources.md#shop-listings-and-item-collection) compare the ordered items and prices before a purchase. [Map commands](docs/sources.md#bag-pc-and-map-commands) read their normal operands from test memory. `item_from_id` resolves a live item ID without allocating another entry. Use the [machine tests](docs/sources.md#machines-and-hm-protection) for numbered TMs and HMs.
 
 Use `.tower()` on the builder for [Battle Tower rules](docs/sources.md#battle-exit-and-tower-rules). The game sets the battle style before the harness supplies the teams. The tests stop before the Tower’s post-battle healing.
 

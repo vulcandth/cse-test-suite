@@ -1,12 +1,12 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed 13,030 of 13,046 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 14,107 of 15,661 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed 13,360 of 13,385 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 14,457 of 16,032 checks.**
 
-The tables below list 16 Core and 1,554 Gen3 failures in 138 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 25 Core and 1,575 Gen3 failures in 140 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/0b436b3b33b861e29d77a210187c44f840b1b07b/docs/regressions.md) recorded 16 Core and 1,519 Gen3 failures. The [wild encounter tests](sources.md#wild-selection-and-field-abilities) add 97 checks on Core and 205 on Gen3. All 35 new failures are on Gen3. They concern Cleanse Tag, Eggs and the effect of a lead ability on encounter rates and levels.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/3dc1939b55da7b032b1c86a05d6c492ac4cde254/docs/regressions.md) recorded 16 Core and 1,554 Gen3 failures. This run adds 339 Core checks and 371 Gen3 checks. [Shop listings](#shop-listings-during-item-collection) account for nine new failures on each branch. [HM protection](#hm-protection-when-learning-or-releasing) adds twelve on Gen3.
 
-The current Core failures all concern [Mail](sources.md#trade-center-and-mail). Eight involve Mail exchanged between games and eight involve Mail stored in the PC. PC16 reproduces all 16. Original Crystal passes the eight exchange cases.
+PC16 reproduces all 25 current Core failures, including the 16 [Mail cases](sources.md#trade-center-and-mail). Original Crystal passes the eight comparable Mail exchanges and all 38 ordinary shop checks. It uses fixed item numbers, so it has no equivalent of collection during a shop lookup.
 
 The [last game refresh](https://github.com/vulcandth/cse-test-suite/blob/bc0b0147cdc1998ffd94a7b991ac262b9a05b902/docs/regressions.md) reactivated 243 Core and 222 Gen3 checks. The [Core comparison](sources.md#original-crystal-comparison) preserves the original Crystal and PC16 controls. The 24 [Magnitude failures](#magnitude-command-dispatch-on-gen3) are still CPU faults.
 
@@ -154,9 +154,79 @@ The control tables show only tests that passed.
 | [Pay Day after a capture](#pay-day-after-a-capture) | 20 | Gen3 collects scattered coins when the player catches the opponent. |
 | [Capturing a transformed Pokémon](#capturing-a-transformed-pokémon) | 5 | Gen3 refills spent PP when a transformed target joins the party. |
 | [The contest prize changes the caught ball](#the-contest-prize-changes-the-caught-ball) | 8 | Gen3 uses the last prize item when recording a Park Ball catch. |
+| [Shop listings during item collection](#shop-listings-during-item-collection) | 18 | Both branches can drop the first item or replace it with another item from the same list. |
+| [HM protection when learning or releasing](#hm-protection-when-learning-or-releasing) | 12 | Gen3 protects Whirlpool and allows replacement or release with Rock Smash or Dive. |
 | [Traded Mail and recipient item IDs](#traded-mail-and-recipient-item-ids) | 12 | The recipient can see Flower Mail instead of Eon Mail or reattach a Berry instead of the letter. |
 | [Portrait Mail and recipient species IDs](#portrait-mail-and-recipient-species-ids) | 4 | A letter written for Eevee selects the recipient’s Pikachu for its portrait. |
 | [Mailbox item IDs after collection](#mailbox-item-ids-after-collection) | 16 | A stored letter loses its stationery when the item table clears or reuses the ID. |
+
+## Shop listings during item collection
+
+**Cause.** [Core](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/items/mart.asm#L235-L284) and [Gen3](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/items/mart.asm#L235-L284) turn each shop index into a temporary item ID before looking up prices. A later allocation can fill the table and trigger collection. Neither the [Core collector](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/16/table_functions.asm#L107-L158) nor the [Gen3 collector](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/16/table_functions.asm#L107-L158) marks `wCurMartItems`. [Only new allocations](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/engine/16/macros.asm#L143-L204) enter the [eight recent slots](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/constants/16_bit_translation_constants.asm#L28-L32). An existing ID may already be outside that window.
+
+**Possible correction.** Keep the IDs in the active shop list live while constructing and using it. In isolated builds, marking the 15 bytes of `wCurMartItems` during collection made all 65 shop checks pass on each branch. The [elevator and mailbox](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/ram/wram.asm#L2155-L2172) share that space. Limit retention to the active shop to avoid protecting unrelated bytes.
+
+**PC16.** The [item collector](https://github.com/fellowship-of-the-roms/pokecrystal16/blob/356283992119605718e8cd8a31e82579408a9a86/engine/16/table_functions.asm#L106-L153) reproduces all nine Core outcomes. Original Crystal [copies fixed item numbers](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/engine/items/mart.asm#L221-L248) and has no runtime ID table. <!-- pc16 matches -->
+
+The [tests](../tests/pc16/mart/collection.rs) fill the table with valid items outside the [chosen shop](sources.md#shop-listings-and-item-collection). A new ID is first allocated inside the shop. An old one is already present when the shop opens. With eight or nine free slots, the tenth listing triggers collection. With a full table and an old first ID, the second listing triggers it. The table shows the first entry and its price, or the index when the ID was freed. The tests do not attempt to buy an item with a freed ID.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Core. Celadon 2F, second counter. New ID, nine slots free. | Poké Ball, index 515. | Unassigned ID, index 0. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::celadon::collect_on_the_tenth_entry --> <!-- observed 0, expected 515 --> |
+| Core. Celadon 2F, second counter. Old ID, eight slots free. | Poké Ball, 200. | Parlyz Heal, 200. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::celadon::reuse_the_first_id_then_collect_on_the_tenth_entry --> <!-- observed (PARLYZ_HEAL, 200), expected (POKE_BALL, 200) --> |
+| Core. Cherrygrove before the Pokédex. Old ID, full table. | Potion, 300. | Antidote, 100. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::cherrygrove::reuse_the_first_id --> <!-- observed (ANTIDOTE, 100), expected (POTION, 300) --> |
+| Core. Cherrygrove with the Pokédex. Old ID, full table. | Poké Ball, 200. | Potion, 300. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::cherrygrove_dex::reuse_the_first_id --> <!-- observed (POTION, 300), expected (POKE_BALL, 200) --> |
+| Core. Fallback shop. Old ID, full table. | Poké Ball, 200. | Potion, 300. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::default_mart::reuse_the_first_id --> <!-- observed (POTION, 300), expected (POKE_BALL, 200) --> |
+| Core. Ecruteak. New ID, nine slots free. | Poké Ball, index 515. | Unassigned ID, index 0. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::ecruteak::collect_on_the_tenth_entry --> <!-- observed 0, expected 515 --> |
+| Core. Ecruteak. Old ID, eight slots free. | Poké Ball, 200. | Revive, 1,500. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::ecruteak::reuse_the_first_id_then_collect_on_the_tenth_entry --> <!-- observed (REVIVE, 1500), expected (POKE_BALL, 200) --> |
+| Core. Violet. New ID, nine slots free. | Poké Ball, index 515. | Unassigned ID, index 0. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::violet::collect_on_the_tenth_entry --> <!-- observed 0, expected 515 --> |
+| Core. Violet. Old ID, eight slots free. | Poké Ball, 200. | Flower Mail, 50. | [Core fa9c7c0a][game-fa9c7c0a] <!-- test pc16::mart::collection::violet::reuse_the_first_id_then_collect_on_the_tenth_entry --> <!-- observed (FLOWER_MAIL, 50), expected (POKE_BALL, 200) --> |
+| Gen3. Celadon 2F, second counter. New ID, nine slots free. | Poké Ball, index 515. | Unassigned ID, index 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::celadon::collect_on_the_tenth_entry --> <!-- observed 0, expected 515 --> |
+| Gen3. Celadon 2F, second counter. Old ID, eight slots free. | Poké Ball, 200. | Parlyz Heal, 200. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::celadon::reuse_the_first_id_then_collect_on_the_tenth_entry --> <!-- observed (PARLYZ_HEAL, 200), expected (POKE_BALL, 200) --> |
+| Gen3. Cherrygrove before the Pokédex. Old ID, full table. | Potion, 300. | Antidote, 100. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::cherrygrove::reuse_the_first_id --> <!-- observed (ANTIDOTE, 100), expected (POTION, 300) --> |
+| Gen3. Cherrygrove with the Pokédex. Old ID, full table. | Poké Ball, 200. | Potion, 300. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::cherrygrove_dex::reuse_the_first_id --> <!-- observed (POTION, 300), expected (POKE_BALL, 200) --> |
+| Gen3. Fallback shop. Old ID, full table. | Poké Ball, 200. | Potion, 300. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::default_mart::reuse_the_first_id --> <!-- observed (POTION, 300), expected (POKE_BALL, 200) --> |
+| Gen3. Ecruteak. New ID, nine slots free. | Poké Ball, index 515. | Unassigned ID, index 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::ecruteak::collect_on_the_tenth_entry --> <!-- observed 0, expected 515 --> |
+| Gen3. Ecruteak. Old ID, eight slots free. | Poké Ball, 200. | Revive, 1,500. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::ecruteak::reuse_the_first_id_then_collect_on_the_tenth_entry --> <!-- observed (REVIVE, 1500), expected (POKE_BALL, 200) --> |
+| Gen3. Violet. New ID, nine slots free. | Poké Ball, index 515. | Unassigned ID, index 0. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::violet::collect_on_the_tenth_entry --> <!-- observed 0, expected 515 --> |
+| Gen3. Violet. Old ID, eight slots free. | Poké Ball, 200. | Flower Mail, 50. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::mart::collection::violet::reuse_the_first_id_then_collect_on_the_tenth_entry --> <!-- observed (FLOWER_MAIL, 50), expected (POKE_BALL, 200) --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Give a ten-item list ten free slots, or collect on the ninth entry. | Poké Ball at 200, followed by all nine other listings. |
+| Give the old first ID a separate reference in `wCurItem`. | The entire list and all prices stay intact. |
+| Start the short lists with a full table and allocate the first ID in the shop. | Collection happens before the first listing is written. Every item and price is correct. |
+| Read all ordinary and sale lists without pressure on Crystal, PC16, Core and Gen3. | All 38 checks pass on each build. |
+
+## HM protection when learning or releasing
+
+**Cause.** The [Gen3 machine update](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/472761cdbd0d254951b1ea0e03265be84f1a5190) changed HM06 to Rock Smash and added HM08 Dive. [`IsHMMove`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/home/hm_moves.asm#L13-L29) still lists Whirlpool and omits both additions. The [replacement menu](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pokemon/learn.asm#L157-L192) and [Bill’s PC](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/pc/bills_pc_ui.asm#L2602-L2666) use this same list.
+
+**Possible correction.** Replace Whirlpool with Rock Smash and Dive in the Gen3 HM move list. That change restored all 12 failing checks in an isolated Gen3 build. The Core list already matches its machines.
+
+[Squirtle reaches level 7](../tests/battles/level/hms.rs) in battle and tries to learn Bubble. When the menu refuses a move, cancel the lesson. Separately, [ask Bill’s PC](../tests/pc16/release.rs) whether a member with the move can be released. The [machine assignments and controls](sources.md#machines-and-hm-protection) establish the expected protection.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Try to replace Dive in the fourth slot. | HM warning. Keep Dive. | Bubble replaces it. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::dive::fourth_slot --> <!-- observed (false, BUBBLE), expected (true, DIVE) --> |
+| Gen3. Try to replace Dive in the second slot. | HM warning. Keep Dive. | Bubble replaces it. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::dive::second_slot --> <!-- observed (false, BUBBLE), expected (true, DIVE) --> |
+| Gen3. Try to replace Rock Smash in the fourth slot. | HM warning. Keep Rock Smash. | Bubble replaces it. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::rock_smash::fourth_slot --> <!-- observed (false, BUBBLE), expected (true, ROCK_SMASH) --> |
+| Gen3. Try to replace Rock Smash in the second slot. | HM warning. Keep Rock Smash. | Bubble replaces it. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::rock_smash::second_slot --> <!-- observed (false, BUBBLE), expected (true, ROCK_SMASH) --> |
+| Gen3. Try to replace Whirlpool in the fourth slot. | Bubble replaces it. | HM warning. Keep Whirlpool. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::whirlpool::fourth_slot --> <!-- observed (true, WHIRLPOOL), expected (false, BUBBLE) --> |
+| Gen3. Try to replace Whirlpool in the second slot. | Bubble replaces it. | HM warning. Keep Whirlpool. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test level::hms::whirlpool::second_slot --> <!-- observed (true, WHIRLPOOL), expected (false, BUBBLE) --> |
+| Gen3. Check a boxed member with Dive. | Block release (3). | Allow release (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::dive::boxed --> <!-- observed 0, expected 3 --> |
+| Gen3. Check a party member with Dive. | Block release (3). | Allow release (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::dive::party --> <!-- observed 0, expected 3 --> |
+| Gen3. Check a boxed member with Rock Smash. | Block release (3). | Allow release (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::rock_smash::boxed --> <!-- observed 0, expected 3 --> |
+| Gen3. Check a party member with Rock Smash. | Block release (3). | Allow release (0). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::rock_smash::party --> <!-- observed 0, expected 3 --> |
+| Gen3. Check a boxed member with Whirlpool. | Allow release (0). | Block release (3). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::whirlpool::boxed --> <!-- observed 3, expected 0 --> |
+| Gen3. Check a party member with Whirlpool. | Allow release (0). | Block release (3). | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test pc16::release::whirlpool::party --> <!-- observed 3, expected 0 --> |
+
+| Control that passed | Expected and actual result |
+| --- | --- |
+| Select Cut, Fly, Surf, Strength, Flash or Waterfall. | The menu refuses the move. The PC blocks release. |
+| Select Headbutt or Teleport. | Bubble replaces the move. The PC allows release. |
+| Repeat with Whirlpool and Rock Smash on Core and PC16. | Both protect Whirlpool and allow Rock Smash. Crystal agrees in the replacement menu. |
+| Resolve HM06 and HM08 through the Gen3 pocket. | Rock Smash and Dive. Mew can learn both and Magikarp can learn neither. |
 
 ## Traded Mail and recipient item IDs
 

@@ -202,8 +202,8 @@ const EVENTS: &[&str] = &[
 
 impl Emulator {
     pub(crate) fn trainer_item(&self, label: &str) -> Result<crate::Item> {
-        let index = self.index("Item", self.byte(label)?)?;
-        crate::Item::from_index(index, self.gen3).context("unknown trainer item")
+        self.item_from_id(self.byte(label)?)
+            .context("unknown trainer item")
     }
 }
 

@@ -137,6 +137,14 @@ impl Emulator {
         crate::Move::from_id(index).with_context(|| format!("unknown move index {index}"))
     }
 
+    /// Decode an ordinary item, a Ball, a Berry or a key item.
+    /// TMs and HMs use numbered slots outside the item enum.
+    pub fn item_from_id(&self, id: u8) -> Result<crate::Item> {
+        let index = self.index("Item", id)?;
+        crate::Item::from_index(index, self.gen3)
+            .with_context(|| format!("unknown item index {index}"))
+    }
+
     pub(crate) fn index(&self, kind: &str, id: u8) -> Result<u16> {
         if id == 0 {
             return Ok(0);
