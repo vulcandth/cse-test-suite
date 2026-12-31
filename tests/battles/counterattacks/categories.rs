@@ -185,11 +185,8 @@ both_sides!(
     category(PSYWAVE, MIRROR_COAT, true)
 );
 both_sides!(counter_handles_beat_up, category(BEAT_UP, COUNTER, false));
-both_sides!(
-    mirror_coat_handles_beat_up,
-    category(BEAT_UP, MIRROR_COAT, crate::GEN == 2),
-    ignore_gen3 = "The Gen3 Beat Up ruling needs confirmation. See docs/regressions.md."
-);
+// The HP update stores Dark damage as special, even with Beat Up's custom formula.
+both_sides!(mirror_coat_handles_beat_up, category(BEAT_UP, MIRROR_COAT, true));
 
 fn false_swipe(side: Side, hp: u16) -> Result<()> {
     let mut b = battle(side, mon(LAPRAS, [COUNTER]).hp(hp), mon(MEW, [FALSE_SWIPE]))?;
