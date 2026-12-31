@@ -12,7 +12,7 @@ pub struct AccuracyCheck {
     pub roll: u8,
 }
 
-/// The byte compared by TryToRunAwayFromBattle. CSE accepts equality.
+/// The byte compared by TryToRunAwayFromBattle. Core accepts equality. Gen3 uses a strict comparison.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EscapeCheck {
     pub attempt: u8,

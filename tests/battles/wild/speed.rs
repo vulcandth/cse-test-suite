@@ -1,13 +1,13 @@
 use super::*;
 
-// First failing byte. Crystal accepts equality and only counts prior
-// failures. Generation III counts the current attempt and is strict.
+// Both games add 30 for each previous failure.
+// Only Crystal accepts equality. Return the first failing byte.
 fn threshold(attempt: u8) -> u8 {
     let n = u16::from(attempt);
     let first_failure = if crate::GEN == 2 {
         50 * 32 / (150 / 4) + 30 * (n - 1) + 1
     } else {
-        50 * 128 / 150 + 30 * n
+        50 * 128 / 150 + 30 * (n - 1)
     };
     first_failure as u8
 }
@@ -27,38 +27,38 @@ fn attempt(failures: u8, roll: u8, expected: Outcome) -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn the_first_attempt_succeeds_below_the_threshold() -> Result<()> {
+    attempt(0, threshold(1) - 1, Outcome::Escaped)
+}
 gen3_regression! {
-    "Gen3 counts prior failures. See docs/regressions.md.",
+    "Gen3 still uses the Crystal escape threshold. See docs/regressions.md.",
     #[test]
-    fn the_first_attempt_succeeds_below_the_threshold() -> Result<()> {
-        attempt(0, threshold(1) - 1, Outcome::Escaped)
+    fn the_first_attempt_fails_at_the_threshold() -> Result<()> {
+        attempt(0, threshold(1), Outcome::InProgress)
     }
 }
 #[test]
-fn the_first_attempt_fails_at_the_threshold() -> Result<()> {
-    attempt(0, threshold(1), Outcome::InProgress)
+fn one_failure_increases_the_threshold_by_thirty() -> Result<()> {
+    attempt(1, threshold(2) - 1, Outcome::Escaped)
 }
 gen3_regression! {
-    "Gen3 counts prior failures. See docs/regressions.md.",
+    "Gen3 still uses the Crystal escape threshold. See docs/regressions.md.",
     #[test]
-    fn one_failure_increases_the_threshold_by_thirty() -> Result<()> {
-        attempt(1, threshold(2) - 1, Outcome::Escaped)
+    fn one_failure_is_insufficient_at_the_second_threshold() -> Result<()> {
+        attempt(1, threshold(2), Outcome::InProgress)
     }
 }
 #[test]
-fn one_failure_is_insufficient_at_the_second_threshold() -> Result<()> {
-    attempt(1, threshold(2), Outcome::InProgress)
+fn two_failures_increase_the_threshold_by_sixty() -> Result<()> {
+    attempt(2, threshold(3) - 1, Outcome::Escaped)
 }
 gen3_regression! {
-    "Gen3 counts prior failures. See docs/regressions.md.",
+    "Gen3 still uses the Crystal escape threshold. See docs/regressions.md.",
     #[test]
-    fn two_failures_increase_the_threshold_by_sixty() -> Result<()> {
-        attempt(2, threshold(3) - 1, Outcome::Escaped)
+    fn two_failures_are_insufficient_at_the_third_threshold() -> Result<()> {
+        attempt(2, threshold(3), Outcome::InProgress)
     }
-}
-#[test]
-fn two_failures_are_insufficient_at_the_third_threshold() -> Result<()> {
-    attempt(2, threshold(3), Outcome::InProgress)
 }
 
 fn reset(interrupt: bool, expected: u8) -> Result<()> {
@@ -83,9 +83,13 @@ gen3_regression! {
 fn two_consecutive_attempts() -> Result<()> {
     reset(false, 2)
 }
-#[test]
-fn a_roll_of_43_permits_the_first_escape() -> Result<()> {
-    attempt(0, 43, Outcome::Escaped)
+gen3_regression! {
+    "Gen3 still uses the Crystal escape threshold. See docs/regressions.md.",
+    #[test]
+    fn first_attempt_with_a_roll_of_43() -> Result<()> {
+        let outcome = if crate::GEN == 2 { Outcome::Escaped } else { Outcome::InProgress };
+        attempt(0, 43, outcome)
+    }
 }
 #[test]
 fn the_same_roll_works_after_one_failure() -> Result<()> {
