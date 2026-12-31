@@ -1,7 +1,7 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,942 of 14,369 checks.**
-The tables below list the 1,427 remaining Gen3 failures in 129 groups. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,938 of 14,369 checks.**
+The tables below list the 1,431 remaining Gen3 failures in 129 groups. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
 The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
@@ -37,7 +37,7 @@ The control tables show only tests that passed.
 | [Pursuit against a voluntary switch](#pursuit-against-a-voluntary-switch) | 6 | Gen3 doubles final damage and can miss a switching target. |
 | [Bad poison on return](#bad-poison-on-return) | 3 | A normal switch downgrades bad poison in Gen3. |
 | [Temporary conditions after Baton Pass](#temporary-conditions-after-baton-pass) | 10 | Gen3 passes three additional Core conditions to the new member. |
-| [Copying Baton Pass](#copying-baton-pass) | 4 | Mimic and Sketch cannot copy a successful Baton Pass in Gen3. |
+| [Copying Baton Pass](#copying-baton-pass) | 8 | Sketch misses a successful pass. Mimic, Disable and Encore see a failed first-turn attempt. |
 | [Sand Tomb does not bind](#sand-tomb-does-not-bind) | 2 | Gen3 allows an ordinary switch immediately after Sand Tomb hits. |
 | [PP restoration on the active Pokémon](#pp-restoration-on-the-active-pokémon) | 25 | Gen3 copies PP over the active Pokémon’s IV and personality bytes. |
 | [Guard Spec. after switching and on turn six](#guard-spec-after-switching-and-on-turn-six) | 2 | Gen3 ties Guard Spec. to its user with no five-turn limit. |
@@ -452,24 +452,22 @@ The [Rollout and Ice Ball checks](../tests/battles/locks/rollout.rs) separately 
 
 ## Copying Baton Pass
 
-**Cause.** [Player entry](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L3992-L4054) and [trainer entry](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/core.asm#L3157-L3173) clear both last counter moves. That leaves [Mimic](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/move_effects/mimic.asm#L1-L51) and [Sketch](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/move_effects/sketch.asm#L1-L117) without a copy target.
+**Cause.** The [move announcement](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/used_move_text.asm#L441-L477) writes the same move to both histories. A successful pass clears both during entry. A failed pass leaves both set.
 
-**Possible correction.** Keep the move available to a same-turn copy attempt in Gen3. Test the history of the replacement separately for Encore and Disable.
+**Possible correction.** Give Sketch the printed move. Keep Baton Pass out of the selected history used by Mimic, Disable and Encore. An ordinary switch clears both.
 
-In [history](../tests/battles/switches/history.rs), Mew moves before Smeargle. Inspect Smeargle’s first slot immediately after it acts. [Sources](sources.md#switches-and-entry-hazards).
+In [history](../tests/battles/switches/history.rs), Mew attempts Baton Pass on turn one. Check Sketch after a switch and the other three moves without a reserve. See [the Gen III sources](sources.md#baton-pass-history-in-gen-iii).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Gen3. The player uses Baton Pass before Mimic. | Baton Pass. | Mimic. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::mimic_after_baton_pass::player --> <!-- observed MIMIC, expected BATON_PASS --> |
-| Gen3. The opponent uses Baton Pass before Mimic. | Baton Pass. | Mimic. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::mimic_after_baton_pass::opponent --> <!-- observed MIMIC, expected BATON_PASS --> |
 | Gen3. The player uses Baton Pass before Sketch. | Baton Pass. | Sketch. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::sketch_after_baton_pass::player --> <!-- observed SKETCH, expected BATON_PASS --> |
 | Gen3. The opponent uses Baton Pass before Sketch. | Baton Pass. | Sketch. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::sketch_after_baton_pass::opponent --> <!-- observed SKETCH, expected BATON_PASS --> |
-
-| Control that passed | Expected and actual result |
-| --- | --- |
-| Gen3. Remove the reserve. | Mimic and Sketch copy Baton Pass. |
-| Gen3. Mew uses Splash. | Both moves copy Splash. |
-| Core. Mew switches via Baton Pass. | Mimic and Sketch remain unchanged. |
+| Gen3. The player attempts Baton Pass without a reserve before Mimic. | Mimic. | Baton Pass. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::mimic_after_baton_pass_without_a_reserve::player --> <!-- observed BATON_PASS, expected MIMIC --> |
+| Gen3. The opponent attempts Baton Pass without a reserve before Mimic. | Mimic. | Baton Pass. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::mimic_after_baton_pass_without_a_reserve::opponent --> <!-- observed BATON_PASS, expected MIMIC --> |
+| Gen3. The player attempts Baton Pass without a reserve before Disable. | No restriction. | Baton Pass. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::disable_after_baton_pass_without_a_reserve::player --> <!-- observed Some(BATON_PASS), expected None --> |
+| Gen3. The opponent attempts Baton Pass without a reserve before Disable. | No restriction. | Baton Pass. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::disable_after_baton_pass_without_a_reserve::opponent --> <!-- observed Some(BATON_PASS), expected None --> |
+| Gen3. The player attempts Baton Pass without a reserve before Encore. | No restriction. | Baton Pass. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::encore_after_baton_pass_without_a_reserve::player --> <!-- observed Some(BATON_PASS), expected None --> |
+| Gen3. The opponent attempts Baton Pass without a reserve before Encore. | No restriction. | Baton Pass. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::history::encore_after_baton_pass_without_a_reserve::opponent --> <!-- observed Some(BATON_PASS), expected None --> |
 
 ## Sand Tomb does not bind
 
