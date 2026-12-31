@@ -61,14 +61,12 @@ both_sides!(
 both_sides!(
     destiny_bond_against_double_kick_no_item,
     direct(DESTINY_BOND, DOUBLE_KICK, NO_ITEM),
-    ignore_gen3 =
-        "Gen3 still triggers Destiny Bond on Double Kick. See docs/regressions.md."
+    ignore_gen3 = "Gen3 still triggers Destiny Bond on Double Kick. See docs/regressions.md."
 );
 both_sides!(
     destiny_bond_against_double_kick_focus_band,
     direct(DESTINY_BOND, DOUBLE_KICK, FOCUS_BAND),
-    ignore_gen3 =
-        "Gen3 still triggers Destiny Bond on Double Kick. See docs/regressions.md."
+    ignore_gen3 = "Gen3 still triggers Destiny Bond on Double Kick. See docs/regressions.md."
 );
 both_sides!(
     splash_against_double_kick_no_item,
