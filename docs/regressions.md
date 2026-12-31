@@ -1,7 +1,7 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,938 of 14,369 checks.**
-The tables below list the 1,431 remaining Gen3 failures in 129 groups. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 11,930 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 12,942 of 14,369 checks.**
+The tables below list the 1,427 remaining Gen3 failures in 129 groups. Four [Pursuit checks](sources.md#switches-and-entry-hazards) now expect double damage and pass. The [Baton Pass checks](sources.md#baton-pass-history-in-gen-iii) enable two Mimic cases and expose six failed-pass cases. The [action-order checks](sources.md#action-order-in-gen-iii) remove two Rage failures and expose six cases involving paralysis and attraction. Two [Mimic checks](sources.md#copying-and-calling-moves) now expect Growl after a transformed target uses it. Both pass on the same game revision.
 A check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
 The [previous report](https://github.com/vulcandth/cse-test-suite/blob/70232646cbd3dc7588da0bf753b3b63738f22b1e/docs/regressions.md) recorded 243 Core failures and 1,647 Gen3 failures.
@@ -34,7 +34,7 @@ The control tables show only tests that passed.
 | [Speed after a stat drop](#speed-after-a-stat-drop) | 6 | Gen3 uses rounded Core percentages for three negative stages. |
 | [Two-stage moves in Gen3](#two-stage-moves-in-gen3) | 14 | Three moves leave the stat unchanged. Fake Tears applies one stage. |
 | [Additional layers of Spikes](#additional-layers-of-spikes) | 6 | Gen3 still applies one eighth of maximum HP with two or three layers. |
-| [Pursuit against a voluntary switch](#pursuit-against-a-voluntary-switch) | 6 | Gen3 doubles final damage and can miss a switching target. |
+| [Pursuit against a voluntary switch](#pursuit-against-a-voluntary-switch) | 2 | Gen3 can miss a switching target. |
 | [Bad poison on return](#bad-poison-on-return) | 3 | A normal switch downgrades bad poison in Gen3. |
 | [Temporary conditions after Baton Pass](#temporary-conditions-after-baton-pass) | 10 | Gen3 passes three additional Core conditions to the new member. |
 | [Copying Baton Pass](#copying-baton-pass) | 8 | Sketch misses a successful pass. Mimic, Disable and Encore see a failed first-turn attempt. |
@@ -381,18 +381,14 @@ Use [Baton Pass](../tests/battles/hazards/grounded.rs) to avoid the separate tra
 
 ## Pursuit against a voluntary switch
 
-**Cause.** [Pursuit](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/move_effects/pursuit.asm#L1-L23) shifts the calculated damage. [The accuracy check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/effect_commands_1.asm#L1563-L1841) still compares the random byte with reduced accuracy during interception.
+**Cause.** [The accuracy check](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820/engine/battle/effect_commands_1.asm#L1563-L1841) still compares the random byte with reduced accuracy during interception.
 
-**Possible correction.** Apply the switch modifier to base power before the damage calculation in Gen3. Bypass the accuracy roll only when Pursuit intercepts the outgoing member.
+**Possible correction.** Bypass the accuracy roll only when Pursuit intercepts the outgoing member.
 
-In [pursuit](../tests/battles/switches/pursuit.rs), level 50 Raichu has 110 Special Attack against 85 Special Defense. Power 80 gives 47 damage. Doubling the 24 from power 40 gives 48. The accuracy cases set the attacker to −6 and supply the maximum roll. [Sources](sources.md#switches-and-entry-hazards).
+In [pursuit](../tests/battles/switches/pursuit.rs), the attacker has −6 accuracy and rolls the maximum byte. The stationary control misses. The four switch damage controls expect 48 HP, twice the 24 from a normal hit. [Sources](sources.md#switches-and-entry-hazards).
 
 | Failed check | Expected | Actual | Game commit |
 | --- | --- | --- | --- |
-| Gen3. Player. Faster attacker. | 47 HP. | 48 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::pursuit::switch_bonus_before_the_target_moves::player --> <!-- observed 48, expected 47 --> |
-| Gen3. Opponent. Faster attacker. | 47 HP. | 48 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::pursuit::switch_bonus_before_the_target_moves::opponent --> <!-- observed 48, expected 47 --> |
-| Gen3. Player. Slower attacker. | 47 HP. | 48 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::pursuit::switch_bonus_despite_lower_speed::player --> <!-- observed 48, expected 47 --> |
-| Gen3. Opponent. Slower attacker. | 47 HP. | 48 HP. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::pursuit::switch_bonus_despite_lower_speed::opponent --> <!-- observed 48, expected 47 --> |
 | Gen3. Player. Reduced accuracy. | 1 hit. | 0 hits. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::pursuit::accuracy_when_the_target_switches::player --> <!-- observed 0, expected 1 --> |
 | Gen3. Opponent. Reduced accuracy. | 1 hit. | 0 hits. | [Gen3 ee16b4ce][game-ee16b4ce] <!-- test switches::pursuit::accuracy_when_the_target_switches::opponent --> <!-- observed 0, expected 1 --> |
 

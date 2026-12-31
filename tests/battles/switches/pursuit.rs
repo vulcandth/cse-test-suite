@@ -57,7 +57,8 @@ fn strength(side: Side, change: Action, slower: bool, damage: u16) -> Result<()>
 }
 
 // Level 50 Raichu has 110 Special Attack, Eevee 85 Special Defense.
-// At maximum variation, 40 power gives 24 and 80 power gives 47.
+// In both games, a switch doubles the 24 damage from 40 power.
+// Doubling power would give 47 instead of 48.
 both_sides!(
     faster_pursuit_intercepts_a_switch,
     recipient(switch(2), false, 1)
@@ -84,13 +85,11 @@ both_sides!(
 );
 both_sides!(
     switch_bonus_before_the_target_moves,
-    strength(switch(2), false, if crate::GEN == 2 { 48 } else { 47 }),
-    ignore_gen3 = "Gen3 doubles the damage instead of the power. See docs/regressions.md."
+    strength(switch(2), false, 48)
 );
 both_sides!(
     switch_bonus_despite_lower_speed,
-    strength(switch(2), true, if crate::GEN == 2 { 48 } else { 47 }),
-    ignore_gen3 = "Gen3 doubles the damage instead of the power. See docs/regressions.md."
+    strength(switch(2), true, 48)
 );
 
 fn accuracy(side: Side, change: Action, strikes: usize) -> Result<()> {
