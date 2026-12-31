@@ -23,7 +23,10 @@ fn same_turn(side: Side, selected: Move, reply: Move, hits: u8) -> Result<()> {
     );
     // With the same roll as a slower Disable, Gen III has four turns left.
     let remaining = if crate::GEN == 3 { 4 } else { 3 };
-    assert_eq!(user.disable_turns, if reply == DISABLE { remaining } else { 0 });
+    assert_eq!(
+        user.disable_turns,
+        if reply == DISABLE { remaining } else { 0 }
+    );
     Ok(())
 }
 
