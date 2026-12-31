@@ -79,3 +79,41 @@ fn route_36_party_of_6_with_1_free() -> Result<()> {
 fn route_36_party_of_6_with_0_free() -> Result<()> {
     gate(36, 6, 0, false)
 }
+
+fn leave(hp: u16, accepted: bool) -> Result<()> {
+    let mut b = Battle::builder(
+        [mon(BLISSEY, [SPLASH]).level(100), mon(PIKACHU, [GROWL])],
+        target(),
+    )
+    .wild()
+    .roster()?;
+    b.put_word("wPartyMon1HP", hp)?;
+    let before = b.read::<3>("wPartySpecies")?;
+    b.call("ContestDropOffMons")?;
+    assert_eq!(b.byte("wScriptVar")?, u8::from(!accepted));
+    if accepted {
+        assert_eq!(b.byte("wPartyCount")?, 1);
+        assert_eq!(b.read::<2>("wPartySpecies")?, [before[0], 0xff]);
+        assert_eq!(b.byte("wBugContestSecondPartySpecies")?, before[1]);
+        b.call("ContestReturnMons")?;
+    }
+    assert_eq!(b.byte("wPartyCount")?, 2);
+    assert_eq!(b.read("wPartySpecies")?, before);
+    assert_eq!(b.word("wPartyMon1HP")?, hp);
+    Ok(())
+}
+
+#[test]
+fn a_fainted_lead_leaves_the_party_intact() -> Result<()> {
+    leave(0, false)
+}
+
+#[test]
+fn a_lead_with_one_hp_can_enter() -> Result<()> {
+    leave(1, true)
+}
+
+#[test]
+fn a_lead_with_256_hp_can_enter() -> Result<()> {
+    leave(256, true)
+}

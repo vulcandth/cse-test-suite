@@ -5,7 +5,7 @@ pub use anyhow::Result;
 mod bag;
 mod battle;
 mod contest;
-pub use contest::ContestResult;
+pub use contest::{ContestResult, Judging};
 mod crystal;
 pub use bag::{ItemUse, use_item};
 pub mod dex;
@@ -38,8 +38,8 @@ pub mod prelude {
         AccuracyCheck, Action,
         Action::{Auto, Continue, ParkBall, Run},
         Active, AfterBattle, BattleStyle, Capture, ContestResult, Entry, EscapeCheck, Evolution,
-        FightMenu, Hit, Item, ItemUse, Member, Messages, Mon, Move, MoveOrder, MoveRestriction,
-        Nature, Outcome, RandomCheck, Result, ShakeCheck, Side,
+        FightMenu, Hit, Item, ItemUse, Judging, Member, Messages, Mon, Move, MoveOrder,
+        MoveRestriction, Nature, Outcome, RandomCheck, Result, ShakeCheck, Side,
         Side::{Opponent, Player},
         Species, Stat,
         Stat::*,

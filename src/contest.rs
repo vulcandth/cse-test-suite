@@ -6,6 +6,9 @@ use crate::{
 use anyhow::{Context, ensure};
 use vibe_emu_core::debug::Register;
 
+mod judging;
+pub use judging::Judging;
+
 #[derive(Debug, Clone)]
 pub(crate) struct Contest {
     pub balls: u8,
@@ -139,16 +142,18 @@ impl Emulator {
             ),
             _ => anyhow::bail!("unknown contest gate"),
         };
-        let outcome = self.run_script(start, &[enter, full], 4, None)?;
+        let outcome = self.run_script(start, &[enter, full], 4, |_| {
+            anyhow::bail!("unexpected judge at gate")
+        })?;
         Ok(outcome == 0)
     }
 
-    pub(crate) fn run_script(
+    fn run_script(
         &mut self,
         start: &str,
         destinations: &[&str],
         limit: usize,
-        rank: Option<u8>,
+        mut judge_contest: impl FnMut(&mut Self) -> Result<()>,
     ) -> Result<usize> {
         let first = self.rom.symbol(start)?;
         let end = destinations
@@ -182,7 +187,7 @@ impl Emulator {
                     break;
                 }
                 if bp == judge {
-                    self.set("wScriptVar", rank.context("missing contest result")?)?;
+                    judge_contest(self)?;
                 }
                 self.skip_display_call();
             }
@@ -213,7 +218,7 @@ impl<const GEN: u8> Battle<GEN> {
             "BugContestResultsScript",
             &["BugContestResults_FinishUp"],
             70,
-            Some(place),
+            |emu| emu.set("wScriptVar", place),
         )?;
         Ok(())
     }

@@ -1,10 +1,12 @@
 # Separate regression tests
 
-**[Core fa9c7c0a][game-fa9c7c0a] passed all 12,134 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,145 of 14,589 checks.**
+**[Core fa9c7c0a][game-fa9c7c0a] passed all 12,215 checks. [Gen3 ee16b4ce][game-ee16b4ce] passed 13,230 of 14,674 checks.**
 
 The tables below list 1,444 Gen3 failures in 129 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-The [previous report](https://github.com/vulcandth/cse-test-suite/blob/77e717c8092ed6d35537d3b902e6c7b15349a3b8/docs/regressions.md) recorded 1,432 Gen3 failures after the review of battle expectations. The game revisions are unchanged. The new [trainer](sources.md#trainer-decisions), [reserve, immunity and message checks](sources.md#reserves-immunities-and-messages) added 204 checks on Core and 220 on Gen3. Eight [Will-O-Wisp hits](#will-o-wisp-inflicts-poison) and four [trainer decisions](#trainer-choices-for-will-o-wisp) account for the increase.
+The [previous report](https://github.com/vulcandth/cse-test-suite/blob/9938b66b4c0b403d0bbb97be19abbc531a722424/docs/regressions.md) recorded the same 1,444 failures. The new [contest checks](sources.md#bug-catching-contest) added 81 cases on Core and 85 on Gen3, including scoring, the timer, judging, prizes and PC16 collection.
+
+The [merged battle tests](https://github.com/vulcandth/cse-test-suite/blob/77e717c8092ed6d35537d3b902e6c7b15349a3b8/docs/regressions.md) recorded 1,432 Gen3 failures after the review of battle expectations. The game revisions are unchanged. The [trainer](sources.md#trainer-decisions), [reserve, immunity and message checks](sources.md#reserves-immunities-and-messages) added 204 checks on Core and 220 on Gen3. Eight [Will-O-Wisp hits](#will-o-wisp-inflicts-poison) and four [trainer decisions](#trainer-choices-for-will-o-wisp) account for the increase.
 
 The [last game refresh](https://github.com/vulcandth/cse-test-suite/blob/bc0b0147cdc1998ffd94a7b991ac262b9a05b902/docs/regressions.md) reactivated 243 Core and 222 Gen3 checks. The [Core comparison](sources.md#original-crystal-comparison) preserves the original Crystal and PC16 controls. The 24 [Magnitude failures](#magnitude-command-dispatch-on-gen3) are still CPU faults.
 
@@ -3791,6 +3793,8 @@ The [copying tests](../tests/battles/capture/copying.rs) include the [Route 34 e
 **Possible correction.** Select Park Ball explicitly for the retained contest catch before writing its caught data. The prize must not supply the ball index.
 
 The [result tests](../tests/battles/contest/results.rs) supply a placing to the judge and run the actual prize commands. They verify the prize quantity, return the original reserves and hand over the retained level 14 Scyther. The expected bytes are `[84, 14, 19]`, containing morning plus Park Ball, level 14, and National Park. First prize produces `[124, 14, 19]`, second `[83, 14, 19]`, third `[81, 14, 19]` and consolation `[80, 14, 19]`. Time, level and location survive in these cases.
+
+A separate replay used the full [judging and prize path](../tests/battles/contest/judging.rs). The level 14 Scyther won first, the level 13 Scyther with 1 HP took second or third depending on the opponent scores, and a level 13 Butterfree received the consolation prize. The first bytes were again 124, 83, 81 and 80 respectively on both delivery routes. This confirms the same eight results with the game choosing the placing.
 
 [Park Ball](https://wiki.pokemonwiki.com/wiki/パークボール_(むしとりたいかい)) 609390 identifies the contest ball. [Trainer memo](https://wiki.pokemonwiki.com/wiki/トレーナーメモ) 632289 describes the record. CSE’s caught-data change establishes that Gen3 records the ball. Core does not store one.
 

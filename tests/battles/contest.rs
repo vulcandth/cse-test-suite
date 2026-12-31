@@ -300,5 +300,9 @@ fn a_regular_catch_joins_the_party() -> Result<()> {
     assert_eq!(b.party(Player, 2)?.species, SCYTHER);
     Ok(())
 }
+
 mod gates;
+mod judging;
 mod results;
+mod scoring;
+mod timer;

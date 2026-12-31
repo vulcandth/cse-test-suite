@@ -44,6 +44,8 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo core items::stat_cap` | Light Ball and Thick Club around each cap boundary |
 | `cargo gen3 copying::` | Transform, copied moves and species-specific items |
 | `cargo gen3 ownership::` | Thief, Covet, Trick, Knock Off and Recycle |
+| `cargo core contest::` | Park Balls, timer, scoring, judging, prizes and retained catches |
+| `cargo gen3 pc16::contest::` | Hidden reserves and catch delivery under storage and ID pressure |
 | `cargo core ai::` | Trainer choices, medicine, switches and wild move selection |
 | `cargo gen3 messages::` | Text callbacks and move announcements in turn order |
 | `cargo core pay_day::` | Coin amounts, Tower wins, trainer prizes and Mom’s savings |
@@ -125,7 +127,7 @@ Set `.storage(2, 20)` to fill Box 1 and start with Box 2 selected. After a captu
 
 `.start()?` supplies the active leads directly. To test the game's send-out code, use `let mut emu = builder.roster()?` and `emu.send_out(Entry::Lead)?`. The [Tower checks](tests/battles/link/opening.rs) sample a team from each room and compare the original party with the active opponent. [Colosseum checks](tests/battles/capture/tower.rs) begin with both teams in memory, after the exchange.
 
-Use `.contest(20)` for a Bug-Catching Contest and select `ParkBall` as the action. Supply an existing catch with `.previous_entry(mon(...))` and answer its replacement prompt with `b.keep_entry()` or `b.replace_entry()`. `.leave_with_officer(reserves)` puts the rest of the team through the officer’s party handling. After `b.finish()?`, call `b.contest_prize(1)?` for first place, then `b.claim_entry()?` to receive the catch. See [contest scope and references](docs/sources.md#bug-catching-contest).
+Use `.contest(20)` for a Bug-Catching Contest and select `ParkBall` as the action. Supply an existing catch with `.previous_entry(mon(...))` and answer its replacement prompt with `b.keep_entry()` or `b.replace_entry()`. `.leave_with_officer(reserves)` puts the rest of the team through the officer’s party handling. After `b.finish()?`, `b.contest_results(&[0, 25, 100, 200, 225], &[0; 10])?` draws five opponents, scores the entries, returns the podium and awards the prize. To supply first place directly, use `b.contest_prize(1)?`. Then call `b.claim_entry()?` to receive the catch. See [contest scope and references](docs/sources.md#bug-catching-contest).
 
 Use `.wallet(100)`, `.trainer_reward(8)` or `.savings(500, 1)` to set the starting balances, trainer class reward and one-quarter deposit. [Pay Day tests](tests/battles/pay_day.rs) compare `b.pay_day_money()?` during battle with `end.money` and `end.savings` after `let end = b.finish()?`. For [party effects](tests/battles/post_battle.rs), use `.visited_goldenrod()` at setup and `b.after_roll(add, sub)` before finishing.
 

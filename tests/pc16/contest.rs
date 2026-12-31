@@ -76,3 +76,5 @@ fn party_moves_after_prize_4_with_299_boxed() -> Result<()> {
 fn party_moves_after_prize_4_with_300_boxed() -> Result<()> {
     preserves_lead(300, 4)
 }
+
+mod collection;
