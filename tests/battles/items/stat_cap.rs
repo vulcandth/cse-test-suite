@@ -73,20 +73,17 @@ both_sides!(
 both_sides!(pikachu_at_116_no_item, check(PIKACHU, 86, NO_ITEM, 116));
 both_sides!(
     pikachu_at_116_light_ball,
-    check(PIKACHU, 86, LIGHT_BALL, 116),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    check(PIKACHU, 86, LIGHT_BALL, 116)
 );
 both_sides!(pikachu_at_120_no_item, check(PIKACHU, 89, NO_ITEM, 120));
 both_sides!(
     pikachu_at_120_light_ball,
-    check(PIKACHU, 89, LIGHT_BALL, 120),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    check(PIKACHU, 89, LIGHT_BALL, 120)
 );
 both_sides!(pikachu_at_127_no_item, check(PIKACHU, 94, NO_ITEM, 127));
 both_sides!(
     pikachu_at_127_light_ball,
-    check(PIKACHU, 94, LIGHT_BALL, 127),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    check(PIKACHU, 94, LIGHT_BALL, 127)
 );
 both_sides!(pikachu_at_128_no_item, check(PIKACHU, 95, NO_ITEM, 128));
 both_sides!(
@@ -96,23 +93,11 @@ both_sides!(
 both_sides!(cubone_at_115_no_item, check(CUBONE, 85, NO_ITEM, 115));
 both_sides!(cubone_at_115_thick_club, check(CUBONE, 85, THICK_CLUB, 115));
 both_sides!(cubone_at_116_no_item, check(CUBONE, 86, NO_ITEM, 116));
-both_sides!(
-    cubone_at_116_thick_club,
-    check(CUBONE, 86, THICK_CLUB, 116),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
-);
+both_sides!(cubone_at_116_thick_club, check(CUBONE, 86, THICK_CLUB, 116));
 both_sides!(cubone_at_120_no_item, check(CUBONE, 89, NO_ITEM, 120));
-both_sides!(
-    cubone_at_120_thick_club,
-    check(CUBONE, 89, THICK_CLUB, 120),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
-);
+both_sides!(cubone_at_120_thick_club, check(CUBONE, 89, THICK_CLUB, 120));
 both_sides!(cubone_at_127_no_item, check(CUBONE, 94, NO_ITEM, 127));
-both_sides!(
-    cubone_at_127_thick_club,
-    check(CUBONE, 94, THICK_CLUB, 127),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
-);
+both_sides!(cubone_at_127_thick_club, check(CUBONE, 94, THICK_CLUB, 127));
 both_sides!(cubone_at_128_no_item, check(CUBONE, 95, NO_ITEM, 128));
 both_sides!(cubone_at_128_thick_club, check(CUBONE, 95, THICK_CLUB, 128));
 both_sides!(marowak_at_115_no_item, check(MAROWAK, 58, NO_ITEM, 115));
@@ -123,20 +108,17 @@ both_sides!(
 both_sides!(marowak_at_117_no_item, check(MAROWAK, 59, NO_ITEM, 117));
 both_sides!(
     marowak_at_117_thick_club,
-    check(MAROWAK, 59, THICK_CLUB, 117),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    check(MAROWAK, 59, THICK_CLUB, 117)
 );
 both_sides!(marowak_at_120_no_item, check(MAROWAK, 61, NO_ITEM, 120));
 both_sides!(
     marowak_at_120_thick_club,
-    check(MAROWAK, 61, THICK_CLUB, 120),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    check(MAROWAK, 61, THICK_CLUB, 120)
 );
 both_sides!(marowak_at_126_no_item, check(MAROWAK, 64, NO_ITEM, 126));
 both_sides!(
     marowak_at_126_thick_club,
-    check(MAROWAK, 64, THICK_CLUB, 126),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    check(MAROWAK, 64, THICK_CLUB, 126)
 );
 both_sides!(marowak_at_128_no_item, check(MAROWAK, 65, NO_ITEM, 128));
 both_sides!(
@@ -154,14 +136,12 @@ both_sides!(
 both_sides!(pikachu_at_244_no_item, staged(PIKACHU, 90, NO_ITEM, 244, 2));
 both_sides!(
     pikachu_at_244_light_ball,
-    staged(PIKACHU, 90, LIGHT_BALL, 244, 2),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    staged(PIKACHU, 90, LIGHT_BALL, 244, 2)
 );
 both_sides!(pikachu_at_254_no_item, staged(PIKACHU, 94, NO_ITEM, 254, 2));
 both_sides!(
     pikachu_at_254_light_ball,
-    staged(PIKACHU, 94, LIGHT_BALL, 254, 2),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    staged(PIKACHU, 94, LIGHT_BALL, 254, 2)
 );
 both_sides!(pikachu_at_256_no_item, staged(PIKACHU, 95, NO_ITEM, 256, 2));
 both_sides!(
@@ -176,14 +156,12 @@ both_sides!(
 both_sides!(pikachu_at_372_no_item, staged(PIKACHU, 92, NO_ITEM, 372, 4));
 both_sides!(
     pikachu_at_372_light_ball,
-    staged(PIKACHU, 92, LIGHT_BALL, 372, 4),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    staged(PIKACHU, 92, LIGHT_BALL, 372, 4)
 );
 both_sides!(pikachu_at_381_no_item, staged(PIKACHU, 94, NO_ITEM, 381, 4));
 both_sides!(
     pikachu_at_381_light_ball,
-    staged(PIKACHU, 94, LIGHT_BALL, 381, 4),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    staged(PIKACHU, 94, LIGHT_BALL, 381, 4)
 );
 both_sides!(pikachu_at_384_no_item, staged(PIKACHU, 95, NO_ITEM, 384, 4));
 both_sides!(
@@ -213,14 +191,12 @@ both_sides!(
 both_sides!(cubone_at_244_no_item, staged(CUBONE, 90, NO_ITEM, 244, 2));
 both_sides!(
     cubone_at_244_thick_club,
-    staged(CUBONE, 90, THICK_CLUB, 244, 2),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    staged(CUBONE, 90, THICK_CLUB, 244, 2)
 );
 both_sides!(cubone_at_254_no_item, staged(CUBONE, 94, NO_ITEM, 254, 2));
 both_sides!(
     cubone_at_254_thick_club,
-    staged(CUBONE, 94, THICK_CLUB, 254, 2),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    staged(CUBONE, 94, THICK_CLUB, 254, 2)
 );
 both_sides!(cubone_at_256_no_item, staged(CUBONE, 95, NO_ITEM, 256, 2));
 both_sides!(
@@ -235,14 +211,12 @@ both_sides!(
 both_sides!(cubone_at_372_no_item, staged(CUBONE, 92, NO_ITEM, 372, 4));
 both_sides!(
     cubone_at_372_thick_club,
-    staged(CUBONE, 92, THICK_CLUB, 372, 4),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    staged(CUBONE, 92, THICK_CLUB, 372, 4)
 );
 both_sides!(cubone_at_381_no_item, staged(CUBONE, 94, NO_ITEM, 381, 4));
 both_sides!(
     cubone_at_381_thick_club,
-    staged(CUBONE, 94, THICK_CLUB, 381, 4),
-    ignore_both = "The stat cap compares the low byte too early. See docs/regressions.md."
+    staged(CUBONE, 94, THICK_CLUB, 381, 4)
 );
 both_sides!(cubone_at_384_no_item, staged(CUBONE, 95, NO_ITEM, 384, 4));
 both_sides!(

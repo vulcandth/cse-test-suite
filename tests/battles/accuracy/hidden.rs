@@ -47,55 +47,23 @@ both_sides!(
 );
 both_sides!(fly_avoids_vital_throw, reach(FLY, VITAL_THROW, 0, 0, false));
 both_sides!(dig_avoids_vital_throw, reach(DIG, VITAL_THROW, 0, 0, false));
-both_sides!(
-    fly_allows_gust,
-    reach(FLY, GUST, 0, 0, true),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
+both_sides!(fly_allows_gust, reach(FLY, GUST, 0, 0, true));
 both_sides!(gust_can_miss_during_fly, reach(FLY, GUST, -1, 255, false));
-both_sides!(
-    dig_avoids_gust,
-    reach(DIG, GUST, 0, 0, false),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
-both_sides!(
-    fly_allows_thunder,
-    reach(FLY, THUNDER, 0, 0, true),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
+both_sides!(dig_avoids_gust, reach(DIG, GUST, 0, 0, false));
+both_sides!(fly_allows_thunder, reach(FLY, THUNDER, 0, 0, true));
 both_sides!(
     thunder_can_miss_during_fly,
     reach(FLY, THUNDER, -1, 255, false)
 );
-both_sides!(
-    dig_avoids_thunder,
-    reach(DIG, THUNDER, 0, 0, false),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
-both_sides!(
-    fly_allows_twister,
-    reach(FLY, TWISTER, 0, 0, true),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
+both_sides!(dig_avoids_thunder, reach(DIG, THUNDER, 0, 0, false));
+both_sides!(fly_allows_twister, reach(FLY, TWISTER, 0, 0, true));
 both_sides!(
     twister_can_miss_during_fly,
     reach(FLY, TWISTER, -1, 255, false)
 );
-both_sides!(
-    dig_avoids_twister,
-    reach(DIG, TWISTER, 0, 0, false),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
-both_sides!(
-    fly_avoids_earthquake,
-    reach(FLY, EARTHQUAKE, 0, 0, false),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
-both_sides!(
-    dig_allows_earthquake,
-    reach(DIG, EARTHQUAKE, 0, 0, true),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
+both_sides!(dig_avoids_twister, reach(DIG, TWISTER, 0, 0, false));
+both_sides!(fly_avoids_earthquake, reach(FLY, EARTHQUAKE, 0, 0, false));
+both_sides!(dig_allows_earthquake, reach(DIG, EARTHQUAKE, 0, 0, true));
 both_sides!(
     earthquake_can_miss_during_dig,
     reach(DIG, EARTHQUAKE, -1, 255, false)
@@ -103,14 +71,12 @@ both_sides!(
 both_sides!(
     fly_avoids_magnitude,
     reach(FLY, MAGNITUDE, 0, 0, false),
-    ignore_both =
-        "Core reverses Fly and Dig. Gen3 skips the Magnitude command. See docs/regressions.md."
+    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
 );
 both_sides!(
     dig_allows_magnitude,
     reach(DIG, MAGNITUDE, 0, 0, true),
-    ignore_both =
-        "Core reverses Fly and Dig. Gen3 skips the Magnitude command. See docs/regressions.md."
+    ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
 );
 both_sides!(
     magnitude_can_miss_during_dig,
@@ -130,8 +96,7 @@ gen3_only! {
     );
     both_sides!(
         fly_allows_sky_uppercut,
-        reach(FLY, SKY_UPPERCUT, 0, 0, true),
-        ignore_both = "The Gen3 airborne list omits Sky Uppercut. See docs/regressions.md."
+        reach(FLY, SKY_UPPERCUT, 0, 0, true)
     );
     both_sides!(dig_avoids_aerial_ace, reach(DIG, AERIAL_ACE, 0, 0, false));
     both_sides!(
@@ -205,16 +170,8 @@ fn rain(side: Side, setup: Move, hit: bool) -> Result<()> {
     assert_eq!(t.hits_by(side).count(), usize::from(hit));
     Ok(())
 }
-both_sides!(
-    rain_lets_thunder_hit_during_fly,
-    rain(FLY, true),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
-both_sides!(
-    rain_does_not_reach_a_digging_target,
-    rain(DIG, false),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
+both_sides!(rain_lets_thunder_hit_during_fly, rain(FLY, true));
+both_sides!(rain_does_not_reach_a_digging_target, rain(DIG, false));
 
 fn lock(side: Side, aim: Move, hidden: Move, movement: Move, expected: bool) -> Result<()> {
     let user = mon(SNORLAX, [aim, movement]);
@@ -264,15 +221,10 @@ fn whirlwind(side: Side, setup: Move, slot: u8) -> Result<()> {
 }
 both_sides!(
     whirlwind_can_reach_fly_only_on_core,
-    whirlwind(FLY, if crate::GEN == 2 { 2 } else { 1 }),
-    ignore_core = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
+    whirlwind(FLY, if crate::GEN == 2 { 2 } else { 1 })
 );
 both_sides!(whirlwind_reaches_a_visible_target, whirlwind(SPLASH, 2));
-both_sides!(
-    whirlwind_misses_a_digging_target,
-    whirlwind(DIG, 1),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
+both_sides!(whirlwind_misses_a_digging_target, whirlwind(DIG, 1));
 
 both_sides!(visible_target_takes_gust, reach(SPLASH, GUST, 0, 0, true));
 
@@ -335,16 +287,11 @@ both_sides!(
     ignore_gen3 = "Magnitude fails to run its power command on Gen3. See docs/regressions.md."
 );
 
-both_sides!(
-    fissure_during_fly,
-    reach(FLY, FISSURE, 0, 0, false),
-    ignore_both = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
-);
+both_sides!(fissure_during_fly, reach(FLY, FISSURE, 0, 0, false));
 
 both_sides!(
     fissure_during_dig,
-    reach(DIG, FISSURE, 0, 0, crate::GEN == 2),
-    ignore_core = "Fly and Dig use the opposite reach lists. See docs/regressions.md."
+    reach(DIG, FISSURE, 0, 0, crate::GEN == 2)
 );
 
 gen3_only! {

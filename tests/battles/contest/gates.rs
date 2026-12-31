@@ -41,7 +41,6 @@ fn route_35_party_of_6_with_1_free() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The contest admits a full party with no box slots. See docs/regressions.md."]
 fn route_35_party_of_6_with_0_free() -> Result<()> {
     gate(35, 6, 0, false)
 }
@@ -77,7 +76,6 @@ fn route_36_party_of_6_with_1_free() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The contest admits a full party with no box slots. See docs/regressions.md."]
 fn route_36_party_of_6_with_0_free() -> Result<()> {
     gate(36, 6, 0, false)
 }

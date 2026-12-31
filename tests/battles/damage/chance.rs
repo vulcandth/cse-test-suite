@@ -61,8 +61,7 @@ both_sides!(
 );
 both_sides!(
     focus_energy_last_critical,
-    hit(TACKLE, true, false, FOCUS - 1, true),
-    ignore_gen3 = "Focus Energy adds one critical rank. See docs/regressions.md."
+    hit(TACKLE, true, false, FOCUS - 1, true)
 );
 both_sides!(
     focus_energy_first_ordinary,
@@ -76,8 +75,7 @@ both_sides!(
         true,
         if crate::GEN == 2 { 63 } else { 83 },
         true
-    ),
-    ignore_gen3 = "Focus Energy adds one critical rank. See docs/regressions.md."
+    )
 );
 both_sides!(
     focus_and_lens_above_rank_three,
@@ -91,8 +89,7 @@ both_sides!(
 );
 both_sides!(
     focus_and_slash_below_rank_three,
-    hit(SLASH, true, false, 83, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    hit(SLASH, true, false, 83, true)
 );
 both_sides!(
     focus_and_slash_above_rank_three,
@@ -100,8 +97,7 @@ both_sides!(
 );
 both_sides!(
     focus_lens_and_slash_last_critical,
-    hit(SLASH, true, true, 128 - 1, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    hit(SLASH, true, true, 128 - 1, true)
 );
 both_sides!(
     focus_lens_and_slash_first_ordinary,
@@ -114,8 +110,7 @@ both_sides!(
 );
 both_sides!(
     karate_chop_last_critical,
-    hit(KARATE_CHOP, false, false, HIGH - 1, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    hit(KARATE_CHOP, false, false, HIGH - 1, true)
 );
 both_sides!(
     karate_chop_first_ordinary,
@@ -128,8 +123,7 @@ both_sides!(
 );
 both_sides!(
     razor_leaf_last_critical,
-    hit(RAZOR_LEAF, false, false, HIGH - 1, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    hit(RAZOR_LEAF, false, false, HIGH - 1, true)
 );
 both_sides!(
     razor_leaf_first_ordinary,
@@ -142,8 +136,7 @@ both_sides!(
 );
 both_sides!(
     crabhammer_last_critical,
-    hit(CRABHAMMER, false, false, HIGH - 1, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    hit(CRABHAMMER, false, false, HIGH - 1, true)
 );
 both_sides!(
     crabhammer_first_ordinary,
@@ -153,16 +146,14 @@ both_sides!(
 both_sides!(slash_at_low_roll, hit(SLASH, false, false, 0, true));
 both_sides!(
     slash_last_critical,
-    hit(SLASH, false, false, HIGH - 1, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    hit(SLASH, false, false, HIGH - 1, true)
 );
 both_sides!(slash_first_ordinary, hit(SLASH, false, false, HIGH, false));
 
 both_sides!(aeroblast_at_low_roll, hit(AEROBLAST, false, false, 0, true));
 both_sides!(
     aeroblast_last_critical,
-    hit(AEROBLAST, false, false, HIGH - 1, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    hit(AEROBLAST, false, false, HIGH - 1, true)
 );
 both_sides!(
     aeroblast_first_ordinary,
@@ -175,8 +166,7 @@ both_sides!(
 );
 both_sides!(
     cross_chop_last_critical,
-    hit(CROSS_CHOP, false, false, HIGH - 1, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    hit(CROSS_CHOP, false, false, HIGH - 1, true)
 );
 both_sides!(
     cross_chop_first_ordinary,
@@ -195,8 +185,7 @@ both_sides!(
         false,
         (if crate::GEN == 2 { HIGH } else { BASE }) - 1,
         true
-    ),
-    ignore_core = "High-critical moves lose their move index. See docs/regressions.md."
+    )
 );
 both_sides!(
     razor_wind_first_ordinary,
@@ -223,8 +212,7 @@ both_sides!(
         false,
         (if crate::GEN == 3 { HIGH } else { BASE }) - 1,
         true
-    ),
-    ignore_gen3 = "High-critical moves lose their move index. See docs/regressions.md."
+    )
 );
 both_sides!(
     sky_attack_first_ordinary,
@@ -238,27 +226,21 @@ both_sides!(
 );
 
 gen3_only! {
-    both_sides!(blaze_kick_at_low_roll, hit(BLAZE_KICK,false,false,0,true));
-    both_sides!(blaze_kick_last_critical, hit(BLAZE_KICK,false,false,HIGH-1,true), ignore_both = "High-critical moves lose their move index. See docs/regressions.md.");
-    both_sides!(blaze_kick_first_ordinary, hit(BLAZE_KICK,false,false,HIGH,false));
-}
+    both_sides!(blaze_kick_at_low_roll, hit(BLAZE_KICK, false, false, 0, true));
+    both_sides!(blaze_kick_last_critical, hit(BLAZE_KICK, false, false, HIGH - 1, true));
+    both_sides!(blaze_kick_first_ordinary, hit(BLAZE_KICK, false, false, HIGH, false));
 
-gen3_only! {
-    both_sides!(air_cutter_at_low_roll, hit(AIR_CUTTER,false,false,0,true));
-    both_sides!(air_cutter_last_critical, hit(AIR_CUTTER,false,false,HIGH-1,true), ignore_both = "High-critical moves lose their move index. See docs/regressions.md.");
-    both_sides!(air_cutter_first_ordinary, hit(AIR_CUTTER,false,false,HIGH,false));
-}
+    both_sides!(air_cutter_at_low_roll, hit(AIR_CUTTER, false, false, 0, true));
+    both_sides!(air_cutter_last_critical, hit(AIR_CUTTER, false, false, HIGH - 1, true));
+    both_sides!(air_cutter_first_ordinary, hit(AIR_CUTTER, false, false, HIGH, false));
 
-gen3_only! {
-    both_sides!(poison_tail_at_low_roll, hit(POISON_TAIL,false,false,0,true));
-    both_sides!(poison_tail_last_critical, hit(POISON_TAIL,false,false,HIGH-1,true), ignore_both = "High-critical moves lose their move index. See docs/regressions.md.");
-    both_sides!(poison_tail_first_ordinary, hit(POISON_TAIL,false,false,HIGH,false));
-}
+    both_sides!(poison_tail_at_low_roll, hit(POISON_TAIL, false, false, 0, true));
+    both_sides!(poison_tail_last_critical, hit(POISON_TAIL, false, false, HIGH - 1, true));
+    both_sides!(poison_tail_first_ordinary, hit(POISON_TAIL, false, false, HIGH, false));
 
-gen3_only! {
-    both_sides!(leaf_blade_at_low_roll, hit(LEAF_BLADE,false,false,0,true));
-    both_sides!(leaf_blade_last_critical, hit(LEAF_BLADE,false,false,HIGH-1,true), ignore_both = "High-critical moves lose their move index. See docs/regressions.md.");
-    both_sides!(leaf_blade_first_ordinary, hit(LEAF_BLADE,false,false,HIGH,false));
+    both_sides!(leaf_blade_at_low_roll, hit(LEAF_BLADE, false, false, 0, true));
+    both_sides!(leaf_blade_last_critical, hit(LEAF_BLADE, false, false, HIGH - 1, true));
+    both_sides!(leaf_blade_first_ordinary, hit(LEAF_BLADE, false, false, HIGH, false));
 }
 
 // Keep the attack and other bonuses fixed while changing only the roll.

@@ -15,6 +15,13 @@ ROW = re.compile(
     r"\[game-([0-9a-f]+)\] <!-- test ([\w:]+) --> <!-- observed (.*?) -->"
 )
 TOTAL = re.compile(r"test result: (\w+)\. (\d+) passed; (\d+) failed; (\d+) ignored;")
+# A bad game command can stop the CPU before the test reaches its assertion.
+# Match the complete turn and fault so a different stop or harness error fails CI.
+TURN_FAULT = re.compile(
+    r"Error: (turn \d+, after [\w.]+, rolls \[.*\])\n\nCaused by:\n"
+    r"    execution stopped: (Fault at [0-9a-f]+:[0-9a-f]{4} in \S+ "
+    r"with SP=[0-9a-f]{4}, return=[0-9a-f]{4})"
+)
 
 
 def read_report(profile):
@@ -67,9 +74,14 @@ def observed(log, status, passing=0):
         r"^---- ([\w:]+) stdout ----\n(.*?)(?=^---- |\nfailures:|\Z)", log, re.M | re.S
     ):
         assertion = re.search(r"^  left: (.+)\n right: (.+)$", body, re.M)
-        if not assertion or name in results:
+        if name in results:
+            raise ValueError(f"duplicate failure in {name}")
+        if assertion:
+            results[name] = f"{assertion[1]}, expected {assertion[2]}"
+        elif fault := TURN_FAULT.fullmatch(body.strip()):
+            results[name] = f"{fault[2]} on {fault[1]}"
+        else:
             raise ValueError(f"unexpected failure in {name}:\n{body}")
-        results[name] = f"{assertion[1]}, expected {assertion[2]}"
     if len(results) != int(failed):
         raise ValueError(f"read {len(results)} failures from {failed} failing tests")
     return results
@@ -133,8 +145,10 @@ def compare_reference(expected, reference):
             extra.update({name[:-1] + side: None for side in ("player", "opponent")})
         else:
             extra[name] = observation or None
-    if not results or not extra or extra.keys() & expected.keys():
-        sys.exit(f"expected separate Core discrepancies and controls for {title}")
+    # Resolved Core cases move to the controls. Keep replaying them even
+    # when the report has no open discrepancies for this comparison game.
+    if not extra or extra.keys() & expected.keys():
+        sys.exit(f"expected nonempty controls separate from Core discrepancies for {title}")
     combined = results | extra
     cases = sorted(combined)
     env = dict(os.environ)
@@ -164,9 +178,11 @@ def compare_reference(expected, reference):
     passed = sum(value is None for value in results.values())
     same = sum(value == expected[name] for name, value in results.items())
     controls = sum(value is None for value in extra.values())
-    print(f"{title} passed {passed} Core discrepancies, reproduced {same} exactly "
-          f"and differed on {len(results) - passed - same}. "
-          f"{controls} controls passed and {len(extra) - controls} upstream-only failures matched.")
+    if results:
+        print(f"{title} passed {passed} Core discrepancies, reproduced {same} exactly "
+              f"and differed on {len(results) - passed - same}.")
+    print(f"{title} passed {controls} controls and matched "
+          f"{len(extra) - controls} upstream-only failures.")
 
 
 def main():
@@ -192,6 +208,8 @@ def main():
                 print(f"{key}: expected report {expected.get(key)!r}, got {actual.get(key)!r}")
         sys.exit("Regression report mismatch")
     message = f"{profile} reproduced {len(actual)} documented failures with unchanged values."
+    if not actual:
+        message = f"{profile} has no documented failures or ignored tests."
     print(message)
     if args.crystal:
         compare_reference(expected, "crystal")

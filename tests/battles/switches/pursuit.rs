@@ -80,8 +80,7 @@ both_sides!(
 );
 both_sides!(
     baton_pass_does_not_double_damage,
-    strength(BATON_PASS.into(), true, 24),
-    ignore_player = "Pursuit doubles damage after the trainer passes. See docs/regressions.md."
+    strength(BATON_PASS.into(), true, 24)
 );
 both_sides!(
     switch_bonus_before_the_target_moves,

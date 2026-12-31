@@ -68,8 +68,7 @@ both_sides!(
 );
 both_sides!(
     ditto_as_machop_against_pound_metal_powder,
-    defense(DITTO, METAL_POWDER, POUND),
-    ignore_both = "Metal Powder combines both damage stats. See docs/regressions.md."
+    defense(DITTO, METAL_POWDER, POUND)
 );
 both_sides!(
     mew_as_machop_against_water_gun_no_item,
@@ -85,6 +84,5 @@ both_sides!(
 );
 both_sides!(
     ditto_as_machop_against_water_gun_metal_powder,
-    defense(DITTO, METAL_POWDER, WATER_GUN),
-    ignore_both = "Metal Powder combines both damage stats. See docs/regressions.md."
+    defense(DITTO, METAL_POWDER, WATER_GUN)
 );

@@ -98,19 +98,16 @@ fn trainer_replacement_owned() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn tower_lead_unseen() -> Result<()> {
     entry(Tower, EEVEE, Entry::Lead, false)
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn tower_switch_unseen() -> Result<()> {
     entry(Tower, EEVEE, Entry::Switch(2), false)
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn tower_replacement_unseen() -> Result<()> {
     entry(Tower, EEVEE, Entry::Replacement(2), false)
 }
@@ -140,7 +137,6 @@ fn trainer_forced_owned() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn tower_forced_unseen() -> Result<()> {
     entry(Tower, EEVEE, Entry::Forced(2), false)
 }
@@ -150,19 +146,16 @@ fn tower_forced_owned() -> Result<()> {
     entry(Tower, EEVEE, Entry::Forced(2), true)
 }
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn link_external_lead_unseen() -> Result<()> {
     entry(LinkExternal, EEVEE, Entry::Lead, false)
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn link_external_switch_unseen() -> Result<()> {
     entry(LinkExternal, EEVEE, Entry::Switch(2), false)
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn link_external_replacement_unseen() -> Result<()> {
     entry(LinkExternal, EEVEE, Entry::Replacement(2), false)
 }
@@ -183,19 +176,16 @@ fn link_external_replacement_owned() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn link_internal_lead_unseen() -> Result<()> {
     entry(LinkInternal, EEVEE, Entry::Lead, false)
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn link_internal_switch_unseen() -> Result<()> {
     entry(LinkInternal, EEVEE, Entry::Switch(2), false)
 }
 
 #[test]
-#[ignore = "Tower and Colosseum opponents set the seen flag during send-out. See docs/regressions.md."]
 fn link_internal_replacement_unseen() -> Result<()> {
     entry(LinkInternal, EEVEE, Entry::Replacement(2), false)
 }

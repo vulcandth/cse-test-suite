@@ -1,4 +1,4 @@
-# Passing Core controls. Three differences are specific to upstream PC16.
+# Passing Core controls. Values after = give the expected failures on upstream PC16.
 # Move locks, recency boundaries, independent tables and stale marks.
 pc16::collection::items::cache_does_not_keep_a_dead_entry
 pc16::collection::items::forced_first_lock
@@ -621,3 +621,101 @@ contest::yes_keeps_the_new_entry_after_exit
 pc16::contest::party_moves_after_prize_0_with_299_boxed
 pc16::contest::party_moves_after_prize_1_with_299_boxed
 pc16::contest::party_moves_after_prize_4_with_299_boxed
+
+# Locked and recently allocated moves.
+pc16::collection::moves::forced_first_lock = 0, expected 4353
+pc16::collection::moves::forced_last_lock = 0, expected 4353
+pc16::collection::moves::forced_newest = 0, expected 4369
+pc16::collection::moves::forced_oldest_recent = 0, expected 4354
+pc16::collection::moves::forced_recounts_occupied_slots = 0, expected 16
+pc16::collection::moves::full_first_lock = 8705, expected 4353
+pc16::collection::moves::full_last_lock = 8705, expected 4353
+pc16::collection::moves::full_newest = 0, expected 4582
+pc16::collection::moves::full_oldest_recent = 0, expected 4567
+pc16::collection::moves::full_recounts_occupied_slots = 1, expected 17
+pc16::collection::tackle_in_tower_lock = 231, expected 33
+pc16::tower::retain_moves_after_aging = 0, expected 46
+pc16::tower::retain_moves_immediately = 0, expected 46
+
+# Old marks in the move collector.
+pc16::collection::moves::release_the_last_slot_once_unused = 4582, expected 0
+pc16::collection::moves::same_id_in_species_does_not_keep_an_entry = 4353, expected 0
+
+# Held items in the Day Care and PC buffer.
+pc16::deposits::day_care_lady_when_full = 100, expected 122
+pc16::deposits::day_care_man_when_full = 100, expected 122
+pc16::deposits::pc_buffer_when_full = 100, expected 122
+pc16::roots::items::day_care_lady = 0, expected 122
+pc16::roots::items::day_care_man = 0, expected 122
+pc16::roots::items::pc_buffer = 0, expected 122
+
+# Battle Tower rewards and unclaimed Mystery Gifts.
+pc16::rewards::gift_after_restore_after_aging = 0, expected 142
+pc16::rewards::gift_before_restore_after_aging = 0, expected 142
+pc16::rewards::tower_prize_after_aging = 0, expected 22
+
+# Primary item table and Hall of Fame records.
+pc16::hall_of_fame::previous_team_after_a_link_save
+pc16::hall_of_fame::previous_team_after_saving
+pc16::save::primary_item_survives_a_cleared_hall_of_fame
+pc16::save::primary_loads_items_table = 255, expected 1
+pc16::save::primary_preserves_hall_of_fame_team_1 = 47, expected 0
+pc16::save::primary_preserves_hall_of_fame_team_2
+pc16::save::primary_preserves_hall_of_fame_team_3
+pc16::save::primary_preserves_hall_of_fame_team_4
+pc16::save::primary_writes_items_table = 165, expected 1
+
+# Save validation for the item table.
+pc16::save::backup_detects_changed_items_count = true, expected false
+pc16::save::primary_detects_changed_items_count = true, expected false
+
+# Battle Tower held item locks.
+pc16::tower::lock_items_1 = 3, expected 1
+pc16::tower::lock_items_2 = 0, expected 2
+pc16::tower::lock_items_3 = 0, expected 3
+pc16::tower::retain_items_after_aging = 0, expected 93
+
+# Battle Tower duplicate species and held items.
+pc16::tower::accept_porygon2_with_brightpowder = WOBBUFFET, expected PORYGON2
+pc16::tower::reject_aerodactyl_with_leftovers = AERODACTYL, expected WOBBUFFET
+pc16::tower::reject_espeon_again = ESPEON, expected WOBBUFFET
+pc16::tower::reject_kangaskhan_with_miracleberry = KANGASKHAN, expected WOBBUFFET
+
+# Withdrawing a Pokémon with PP Ups on all four moves.
+pc16::buffer::friendship_173_with_four_boosted_moves = 128, expected 173
+pc16::buffer::friendship_1_with_four_boosted_moves = 0, expected 1
+pc16::buffer::friendship_255_with_four_boosted_moves = 192, expected 255
+pc16::buffer::friendship_63_with_four_boosted_moves = 0, expected 63
+pc16::buffer::friendship_70_with_four_boosted_moves = 64, expected 70
+pc16::buffer::pokerus_after_friendship_255_with_four_boosted_moves = 0, expected 18
+pc16::buffer::pokerus_after_friendship_64_with_four_boosted_moves = 0, expected 18
+pc16::buffer::pokerus_after_friendship_70_with_four_boosted_moves = 0, expected 18
+pc16::withdrawal::friendship_with_four_boosted_moves = 192, expected 220
+pc16::withdrawal::infection_with_four_boosted_moves = 64, expected 65
+pc16::withdrawal::level_100_with_four_boosted_moves = 64, expected 100
+pc16::withdrawal::level_50_with_four_boosted_moves = 0, expected 50
+pc16::withdrawal::level_with_four_boosted_moves = 64, expected 65
+pc16::withdrawal::location_with_four_boosted_moves = 192, expected 195
+pc16::withdrawal::pokerus_with_four_boosted_moves = 0, expected 18
+pc16::withdrawal::time_with_four_boosted_moves = 64, expected 79
+
+# Seeing opponents in the Tower and Colosseum.
+capture::tower::link_external_lead_unseen = true, expected false
+capture::tower::link_external_replacement_unseen = true, expected false
+capture::tower::link_external_switch_unseen = true, expected false
+capture::tower::link_internal_lead_unseen = true, expected false
+capture::tower::link_internal_replacement_unseen = true, expected false
+capture::tower::link_internal_switch_unseen = true, expected false
+capture::tower::tower_forced_unseen = true, expected false
+capture::tower::tower_lead_unseen = true, expected false
+capture::tower::tower_replacement_unseen = true, expected false
+capture::tower::tower_switch_unseen = true, expected false
+
+# Contest admission with full storage.
+contest::gates::route_35_party_of_6_with_0_free = true, expected false
+contest::gates::route_36_party_of_6_with_0_free = true, expected false
+
+# Contest handoff into full Newbox storage.
+pc16::contest::party_moves_after_prize_0_with_300_boxed = [109, 116, 120, 118], expected [1, 2, 0, 0]
+pc16::contest::party_moves_after_prize_1_with_300_boxed = [109, 116, 120, 118], expected [1, 2, 0, 0]
+pc16::contest::party_moves_after_prize_4_with_300_boxed = [109, 116, 120, 118], expected [1, 2, 0, 0]

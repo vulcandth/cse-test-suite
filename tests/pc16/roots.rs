@@ -352,19 +352,16 @@ mod items {
     }
 
     #[test]
-    #[ignore = "Item collection misses Day Care items. See docs/regressions.md."]
     fn day_care_man() -> Result<()> {
         reference(Item, "wBreedMon1Item", 0)
     }
 
     #[test]
-    #[ignore = "Item collection misses Day Care items. See docs/regressions.md."]
     fn day_care_lady() -> Result<()> {
         reference(Item, "wBreedMon2Item", 0)
     }
 
     #[test]
-    #[ignore = "Item collection misses the PC buffer. See docs/regressions.md."]
     fn pc_buffer() -> Result<()> {
         reference(Item, "wBufferMonItem", 0)
     }

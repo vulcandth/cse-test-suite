@@ -32,24 +32,20 @@ fn status(side: Side, setup: Move, aim: Move, movement: Move, expected: bool) ->
 
 both_sides!(
     lock_on_allows_growl_during_fly,
-    status(FLY, LOCK_ON, GROWL, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(FLY, LOCK_ON, GROWL, true)
 );
 both_sides!(
     mind_reader_allows_growl_during_fly,
-    status(FLY, MIND_READER, GROWL, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(FLY, MIND_READER, GROWL, true)
 );
 both_sides!(no_growl_during_fly, status(FLY, SPLASH, GROWL, false));
 both_sides!(
     lock_on_allows_string_shot_during_fly,
-    status(FLY, LOCK_ON, STRING_SHOT, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(FLY, LOCK_ON, STRING_SHOT, true)
 );
 both_sides!(
     mind_reader_allows_string_shot_during_fly,
-    status(FLY, MIND_READER, STRING_SHOT, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(FLY, MIND_READER, STRING_SHOT, true)
 );
 both_sides!(
     no_string_shot_during_fly,
@@ -57,13 +53,11 @@ both_sides!(
 );
 both_sides!(
     lock_on_allows_foresight_during_fly,
-    status(FLY, LOCK_ON, FORESIGHT, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(FLY, LOCK_ON, FORESIGHT, true)
 );
 both_sides!(
     mind_reader_allows_foresight_during_fly,
-    status(FLY, MIND_READER, FORESIGHT, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(FLY, MIND_READER, FORESIGHT, true)
 );
 both_sides!(
     no_foresight_during_fly,
@@ -107,24 +101,20 @@ both_sides!(
 );
 both_sides!(
     lock_on_allows_growl_during_dig,
-    status(DIG, LOCK_ON, GROWL, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(DIG, LOCK_ON, GROWL, true)
 );
 both_sides!(
     mind_reader_allows_growl_during_dig,
-    status(DIG, MIND_READER, GROWL, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(DIG, MIND_READER, GROWL, true)
 );
 both_sides!(no_growl_during_dig, status(DIG, SPLASH, GROWL, false));
 both_sides!(
     lock_on_allows_string_shot_during_dig,
-    status(DIG, LOCK_ON, STRING_SHOT, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(DIG, LOCK_ON, STRING_SHOT, true)
 );
 both_sides!(
     mind_reader_allows_string_shot_during_dig,
-    status(DIG, MIND_READER, STRING_SHOT, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(DIG, MIND_READER, STRING_SHOT, true)
 );
 both_sides!(
     no_string_shot_during_dig,
@@ -132,13 +122,11 @@ both_sides!(
 );
 both_sides!(
     lock_on_allows_foresight_during_dig,
-    status(DIG, LOCK_ON, FORESIGHT, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(DIG, LOCK_ON, FORESIGHT, true)
 );
 both_sides!(
     mind_reader_allows_foresight_during_dig,
-    status(DIG, MIND_READER, FORESIGHT, true),
-    ignore_both = "The hidden check runs after the lock has been spent. See docs/regressions.md."
+    status(DIG, MIND_READER, FORESIGHT, true)
 );
 both_sides!(
     no_foresight_during_dig,

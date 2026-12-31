@@ -445,7 +445,6 @@ fn active_lead_followed_by_strain_3_with_0_days() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Four days left looks cured to the spread loop. See docs/regressions.md."]
 fn active_lead_followed_by_strain_3_with_4_days() -> Result<()> {
     spread(&[0x12, 0x34, 0], &[0x12, 0x34, 0x34], &[0x12, 0x34, 0x34])
 }
@@ -466,7 +465,6 @@ fn active_lead_followed_by_strain_7_with_0_days() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Four days left looks cured to the spread loop. See docs/regressions.md."]
 fn active_lead_followed_by_strain_7_with_4_days() -> Result<()> {
     spread(&[0x12, 0x74, 0], &[0x12, 0x74, 0x74], &[0x12, 0x74, 0x74])
 }

@@ -155,47 +155,33 @@ fn primary_loads_moves_table() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
 fn primary_writes_items_table() -> Result<()> {
     destination(Primary, Item)
 }
 
 #[test]
-#[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
 fn primary_loads_items_table() -> Result<()> {
     source(Primary, Item)
 }
 
 #[test]
-#[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
 fn primary_preserves_hall_of_fame_team_1() -> Result<()> {
     archive(Primary, "sHallOfFame1")
 }
 
 #[test]
-#[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
 fn primary_preserves_hall_of_fame_team_2() -> Result<()> {
     archive(Primary, "sHallOfFame2")
 }
 
 #[test]
-#[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
 fn primary_preserves_hall_of_fame_team_3() -> Result<()> {
     archive(Primary, "sHallOfFame3")
 }
 
-core_only! {
-    #[test]
-    #[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
-    fn primary_preserves_hall_of_fame_team_4() -> Result<()> {
-        archive(Primary, "sHallOfFame4")
-    }
-}
-gen3_only! {
-    #[test]
-    fn primary_preserves_hall_of_fame_team_4() -> Result<()> {
-        archive(Primary, "sHallOfFame4")
-    }
+#[test]
+fn primary_preserves_hall_of_fame_team_4() -> Result<()> {
+    archive(Primary, "sHallOfFame4")
 }
 
 #[test]
@@ -214,7 +200,6 @@ fn primary_party_round_trip() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
 fn primary_item_survives_a_cleared_hall_of_fame() -> Result<()> {
     independent(Primary)
 }
@@ -324,7 +309,6 @@ fn primary_detects_changed_moves_count() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The save check omits item IDs. See docs/regressions.md."]
 fn primary_detects_changed_items_count() -> Result<()> {
     validation(Primary, Some(Item))
 }
@@ -345,7 +329,6 @@ fn backup_detects_changed_moves_count() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The save check omits item IDs. See docs/regressions.md."]
 fn backup_detects_changed_items_count() -> Result<()> {
     validation(Backup, Some(Item))
 }

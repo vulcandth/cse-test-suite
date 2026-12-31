@@ -239,13 +239,11 @@ mod species {
 mod moves {
     use super::*;
     #[test]
-    #[ignore = "Move collection skips the recent-ID ring. See docs/regressions.md."]
     fn forced_newest() -> Result<()> {
         retained(Move, false, 0, true)
     }
 
     #[test]
-    #[ignore = "Move collection skips the recent-ID ring. See docs/regressions.md."]
     fn forced_oldest_recent() -> Result<()> {
         retained(Move, false, Move.recent() - 1, true)
     }
@@ -256,7 +254,6 @@ mod moves {
     }
 
     #[test]
-    #[ignore = "Move collection drops locked IDs. See docs/regressions.md."]
     fn forced_first_lock() -> Result<()> {
         protect(Move, false, 0, false)
     }
@@ -267,7 +264,6 @@ mod moves {
     }
 
     #[test]
-    #[ignore = "Move collection drops locked IDs. See docs/regressions.md."]
     fn forced_last_lock() -> Result<()> {
         protect(Move, false, Move.locks() - 1, false)
     }
@@ -278,19 +274,16 @@ mod moves {
     }
 
     #[test]
-    #[ignore = "Move collection skips the recent-ID ring. See docs/regressions.md."]
     fn forced_recounts_occupied_slots() -> Result<()> {
         recount(Move, false)
     }
 
     #[test]
-    #[ignore = "Move collection skips the recent-ID ring. See docs/regressions.md."]
     fn full_newest() -> Result<()> {
         retained(Move, true, 0, true)
     }
 
     #[test]
-    #[ignore = "Move collection skips the recent-ID ring. See docs/regressions.md."]
     fn full_oldest_recent() -> Result<()> {
         retained(Move, true, Move.recent() - 1, true)
     }
@@ -301,7 +294,6 @@ mod moves {
     }
 
     #[test]
-    #[ignore = "Move collection drops locked IDs. See docs/regressions.md."]
     fn full_first_lock() -> Result<()> {
         protect(Move, true, 0, false)
     }
@@ -312,7 +304,6 @@ mod moves {
     }
 
     #[test]
-    #[ignore = "Move collection drops locked IDs. See docs/regressions.md."]
     fn full_last_lock() -> Result<()> {
         protect(Move, true, Move.locks() - 1, false)
     }
@@ -323,7 +314,6 @@ mod moves {
     }
 
     #[test]
-    #[ignore = "Move collection skips the recent-ID ring. See docs/regressions.md."]
     fn full_recounts_occupied_slots() -> Result<()> {
         recount(Move, true)
     }
@@ -334,7 +324,6 @@ mod moves {
     }
 
     #[test]
-    #[ignore = "Move collection reuses stale marks. See docs/regressions.md."]
     fn same_id_in_species_does_not_keep_an_entry() -> Result<()> {
         separate(Move, Pokemon)
     }
@@ -350,7 +339,6 @@ mod moves {
     }
 
     #[test]
-    #[ignore = "Move collection reuses stale marks. See docs/regressions.md."]
     fn release_the_last_slot_once_unused() -> Result<()> {
         last_slot(Move, false)
     }
@@ -487,7 +475,6 @@ fn tackle(locked: bool, party: bool) -> Result<()> {
     Ok(())
 }
 #[test]
-#[ignore = "Move collection drops locked IDs. See docs/regressions.md."]
 fn tackle_in_tower_lock() -> Result<()> {
     tackle(true, false)
 }

@@ -74,7 +74,6 @@ fn latest_team_after_saving() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
 fn previous_team_after_saving() -> Result<()> {
     history(Some("SaveGameData"), 1)
 }
@@ -85,7 +84,6 @@ fn latest_team_after_a_link_save() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The primary item table uses the Hall of Fame bank. See docs/regressions.md."]
 fn previous_team_after_a_link_save() -> Result<()> {
     history(Some("SaveAfterLinkTrade"), 1)
 }

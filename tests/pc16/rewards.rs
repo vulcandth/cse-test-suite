@@ -59,7 +59,6 @@ fn tower_prize_in_recent_ring() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Item collection sweeps the table before checking SRAM. See docs/regressions.md."]
 fn tower_prize_after_aging() -> Result<()> {
     tower(State::Aged)
 }
@@ -80,7 +79,6 @@ fn gift_before_restore_in_recent_ring() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Item collection sweeps the table before checking SRAM. See docs/regressions.md."]
 fn gift_before_restore_after_aging() -> Result<()> {
     gift(true, State::Aged)
 }
@@ -101,7 +99,6 @@ fn gift_after_restore_in_recent_ring() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Item collection sweeps the table before checking SRAM. See docs/regressions.md."]
 fn gift_after_restore_after_aging() -> Result<()> {
     gift(false, State::Aged)
 }

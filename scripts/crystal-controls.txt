@@ -38,7 +38,7 @@ status::self_damage::thick_club_does_not_raise_confusion_damage::*
 status::self_damage::cubone_without_a_club::*
 status::self_damage::cubone_with_a_club_on_128::*
 
-# Same interactions as the open Core groups with one condition changed.
+# Same interactions as the original Core discrepancies with one condition changed.
 hazards::grounded::grounded_member_loses_an_eighth::player
 hazards::grounded::grounded_member_takes_no_damage_on_a_clear_field::opponent
 switches::pursuit::baton_pass_does_not_double_damage::opponent
@@ -1329,3 +1329,169 @@ contest::the_pokedex_keeps_the_replaced_entry
 contest::the_pokedex_records_a_declined_catch
 contest::the_second_catch_opens_the_switch_prompt
 contest::yes_keeps_the_new_entry_after_exit
+
+# Spikes on a trainer switch.
+hazards::grounded::grounded_member_loses_an_eighth::opponent = 0, expected 16
+
+# Pursuit after Baton Pass.
+switches::pursuit::baton_pass_does_not_double_damage::player = 48, expected 24
+
+# Metal Powder and the damage calculation.
+copying::defense_and_speed::ditto_as_machop_against_pound_metal_powder::*
+copying::defense_and_speed::ditto_as_machop_against_water_gun_metal_powder::*
+items::metal_powder::tackle_with_metal_powder::*
+items::metal_powder::transformed_defense_with_powder::*
+items::metal_powder::water_gun_with_metal_powder::*
+
+# Moves with an increased critical hit ratio.
+damage::chance::aeroblast_last_critical::*
+damage::chance::crabhammer_last_critical::*
+damage::chance::cross_chop_last_critical::*
+damage::chance::focus_and_slash_below_rank_three::*
+damage::chance::focus_lens_and_slash_last_critical::*
+damage::chance::karate_chop_last_critical::*
+damage::chance::razor_leaf_last_critical::*
+damage::chance::razor_wind_last_critical::*
+damage::chance::slash_last_critical::*
+items::scope_lens::slash_also_raises_the_critical_rank::*
+items::scope_lens::slash_and_lens_on_roll_64::*
+
+# Lock-On and hidden targets.
+accuracy::avoidance::lock_on_allows_foresight_during_dig::opponent = false, expected true
+accuracy::avoidance::lock_on_allows_foresight_during_dig::player = false, expected true
+accuracy::avoidance::lock_on_allows_foresight_during_fly::opponent = false, expected true
+accuracy::avoidance::lock_on_allows_foresight_during_fly::player = false, expected true
+accuracy::avoidance::lock_on_allows_growl_during_dig::opponent = false, expected true
+accuracy::avoidance::lock_on_allows_growl_during_dig::player = false, expected true
+accuracy::avoidance::lock_on_allows_growl_during_fly::opponent = false, expected true
+accuracy::avoidance::lock_on_allows_growl_during_fly::player = false, expected true
+accuracy::avoidance::lock_on_allows_string_shot_during_dig::opponent = false, expected true
+accuracy::avoidance::lock_on_allows_string_shot_during_dig::player = false, expected true
+accuracy::avoidance::lock_on_allows_string_shot_during_fly::opponent = false, expected true
+accuracy::avoidance::lock_on_allows_string_shot_during_fly::player = false, expected true
+accuracy::avoidance::mind_reader_allows_foresight_during_dig::opponent = false, expected true
+accuracy::avoidance::mind_reader_allows_foresight_during_dig::player = false, expected true
+accuracy::avoidance::mind_reader_allows_foresight_during_fly::opponent = false, expected true
+accuracy::avoidance::mind_reader_allows_foresight_during_fly::player = false, expected true
+accuracy::avoidance::mind_reader_allows_growl_during_dig::opponent = false, expected true
+accuracy::avoidance::mind_reader_allows_growl_during_dig::player = false, expected true
+accuracy::avoidance::mind_reader_allows_growl_during_fly::opponent = false, expected true
+accuracy::avoidance::mind_reader_allows_growl_during_fly::player = false, expected true
+accuracy::avoidance::mind_reader_allows_string_shot_during_dig::opponent = false, expected true
+accuracy::avoidance::mind_reader_allows_string_shot_during_dig::player = false, expected true
+accuracy::avoidance::mind_reader_allows_string_shot_during_fly::opponent = false, expected true
+accuracy::avoidance::mind_reader_allows_string_shot_during_fly::player = false, expected true
+
+# Fly and Dig select opposite move lists.
+accuracy::hidden::dig_allows_earthquake::*
+accuracy::hidden::dig_allows_magnitude::*
+accuracy::hidden::dig_avoids_gust::*
+accuracy::hidden::dig_avoids_thunder::*
+accuracy::hidden::dig_avoids_twister::*
+accuracy::hidden::fissure_during_dig::*
+accuracy::hidden::fissure_during_fly::*
+accuracy::hidden::fly_allows_gust::*
+accuracy::hidden::fly_allows_thunder::*
+accuracy::hidden::fly_allows_twister::*
+accuracy::hidden::fly_avoids_earthquake::*
+accuracy::hidden::fly_avoids_magnitude::*
+accuracy::hidden::rain_does_not_reach_a_digging_target::*
+accuracy::hidden::rain_lets_thunder_hit_during_fly::*
+accuracy::hidden::whirlwind_can_reach_fly_only_on_core::*
+accuracy::hidden::whirlwind_misses_a_digging_target::*
+
+# Disable on a depleted move with PP Ups.
+locks::slots::disable_at_0_pp_with_1_upgrades::opponent = Some(TACKLE), expected None
+locks::slots::disable_at_0_pp_with_1_upgrades::player = Some(TACKLE), expected None
+locks::slots::disable_at_0_pp_with_2_upgrades::opponent = Some(TACKLE), expected None
+locks::slots::disable_at_0_pp_with_2_upgrades::player = Some(TACKLE), expected None
+locks::slots::disable_at_0_pp_with_3_upgrades::opponent = Some(TACKLE), expected None
+locks::slots::disable_at_0_pp_with_3_upgrades::player = Some(TACKLE), expected None
+
+# Battle Tower duplicate species and held items.
+pc16::tower::accept_porygon2_with_brightpowder
+pc16::tower::reject_aerodactyl_with_leftovers
+pc16::tower::reject_espeon_again
+pc16::tower::reject_kangaskhan_with_miracleberry
+
+# Thick Club and Light Ball below the stat cap.
+items::stat_cap::cubone_at_116_thick_club::*
+items::stat_cap::cubone_at_120_thick_club::*
+items::stat_cap::cubone_at_127_thick_club::*
+items::stat_cap::cubone_at_244_thick_club::*
+items::stat_cap::cubone_at_254_thick_club::*
+items::stat_cap::cubone_at_372_thick_club::*
+items::stat_cap::cubone_at_381_thick_club::*
+items::stat_cap::marowak_at_117_thick_club::*
+items::stat_cap::marowak_at_120_thick_club::*
+items::stat_cap::marowak_at_126_thick_club::*
+items::stat_cap::pikachu_at_116_light_ball::*
+items::stat_cap::pikachu_at_120_light_ball::*
+items::stat_cap::pikachu_at_127_light_ball::*
+items::stat_cap::pikachu_at_244_light_ball::*
+items::stat_cap::pikachu_at_254_light_ball::*
+items::stat_cap::pikachu_at_372_light_ball::*
+items::stat_cap::pikachu_at_381_light_ball::*
+
+# Pokérus and consecutive EV awards.
+level::awards::johto::croconaw::effort_points
+level::awards::johto::donphan::effort_points
+level::awards::johto::entei::effort_points
+level::awards::johto::kingdra::effort_points
+level::awards::johto::piloswine::effort_points
+level::awards::johto::quilava::effort_points
+level::awards::johto::xatu::effort_points
+level::awards::kanto::charmeleon::effort_points
+level::awards::kanto::ivysaur::effort_points
+level::awards::kanto::muk::effort_points
+level::awards::kanto::venomoth::effort_points
+level::pokerus::active_strain_doubles_attack
+level::pokerus::active_strain_doubles_defense
+level::pokerus::active_strain_doubles_special_attack
+level::pokerus::active_strain_doubles_special_defense
+level::pokerus::active_strain_doubles_speed
+level::pokerus::cured_strain_doubles_attack
+level::pokerus::cured_strain_doubles_defense
+level::pokerus::cured_strain_doubles_special_attack
+level::pokerus::cured_strain_doubles_special_defense
+level::pokerus::cured_strain_doubles_speed
+level::pokerus::three_points_of_attack
+level::pokerus::three_points_of_defense
+level::pokerus::three_points_of_special_attack
+level::pokerus::three_points_of_special_defense
+level::pokerus::three_points_of_speed
+level::pokerus::two_points_of_attack
+level::pokerus::two_points_of_defense
+level::pokerus::two_points_of_special_attack
+level::pokerus::two_points_of_special_defense
+level::pokerus::two_points_of_speed
+
+# EV yields for individual species.
+level::awards::johto::blissey::effort_points
+level::awards::johto::meganium::effort_points
+level::awards::johto::misdreavus::effort_points
+level::awards::johto::slowking::effort_points
+level::awards::johto::yanma::effort_points
+
+# Effort for an active Exp. Share holder.
+level::effort::active_with_exp_share
+
+# A four-day Pokérus infection between party members.
+post_battle::pokerus::active_lead_followed_by_strain_3_with_4_days = [18, 52, 0], expected [18, 52, 52]
+post_battle::pokerus::active_lead_followed_by_strain_7_with_4_days = [18, 116, 0], expected [18, 116, 116]
+
+# Seeing opponents in the Tower and Colosseum.
+capture::tower::link_external_lead_unseen
+capture::tower::link_external_replacement_unseen
+capture::tower::link_external_switch_unseen
+capture::tower::link_internal_lead_unseen
+capture::tower::link_internal_replacement_unseen
+capture::tower::link_internal_switch_unseen
+capture::tower::tower_forced_unseen
+capture::tower::tower_lead_unseen
+capture::tower::tower_replacement_unseen
+capture::tower::tower_switch_unseen
+
+# Contest admission with full storage.
+contest::gates::route_35_party_of_6_with_0_free
+contest::gates::route_36_party_of_6_with_0_free

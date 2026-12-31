@@ -7,8 +7,8 @@ Each target builds a different game revision. Both targets run the [shared tests
 
 | Target | CSE revision | Branch-specific checks |
 | --- | --- | --- |
-| [Core](tests/battles/core.rs) | [`5a45cbe7d`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7) | Generation II Hidden Power DVs and fixed-power Low Kick |
-| [Gen3](tests/battles/gen3.rs) | [`a7d64730b`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/a7d64730b8a0059f9d2730f31c9bee747aa19de4) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
+| [Core](tests/battles/core.rs) | [`fa9c7c0ab`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb) | Generation II Hidden Power DVs and fixed-power Low Kick |
+| [Gen3](tests/battles/gen3.rs) | [`ee16b4cea`](https://github.com/fellowship-of-the-roms/CrystalShireEngine/commit/ee16b4cea8e8eef3fc1aa8f18eb6d6afccec7820) | Generation III Hidden Power IVs, Low Kick weight bands and 16-bit species indexes |
 
 The shared files cover move data, damage rolls, move order, accuracy, evasion, PP, all 289 single-type matchups in both directions, dual types, Foresight, fixed damage, Flail, Reversal, Substitute, seven stat stages, Mist, Reflect, Light Screen, switching, fainting, hazards, escape, Bag items, held items, theft, berry timing, critical hits, sleep, freeze, flinching, attraction, confusion, status damage, cures, multi-turn moves, Disable, Encore, individual strikes, Beat Up, Counter, Mirror Coat, protection, healing, recoil, HP costs, Destiny Bond, weather, binding, delayed attacks end-of-turn order, experience, evolution, rewards and party effects.
 The [PC16 tests](tests/pc16) check species, move and item conversion, garbage collection, saves, Hall of Fame records, Day Care, [box storage and withdrawal](docs/sources.md#pc16-box-storage), Battle Tower opponents and pending rewards. Each fixture starts with fresh emulator memory. No player save file is opened.
@@ -18,7 +18,7 @@ The [source index](docs/sources.md) explains the expected results. [Known discre
 ## Run the tests
 
 Install Rust 1.88 or newer, Git, Bash, GNU Make, a C compiler, standard Unix build tools and [RGBDS 1.0.4](https://github.com/gbdev/rgbds/releases/tag/v1.0.4).
-Put the four RGBDS executables on your PATH or in `.local/rgbds/`. On Windows, use MSYS2 UCRT64 or WSL for the build. See [CSE installation](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/5a45cbe7dd0de10dddafe34d4e8e58a1bdb3a9e7/INSTALL.md) for platform help.
+Put the four RGBDS executables on your PATH or in `.local/rgbds/`. On Windows, use MSYS2 UCRT64 or WSL for the build. See [CSE installation](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fa9c7c0ab24d436bb6fa63549a5ab5fba8cc2eeb/INSTALL.md) for platform help.
 
 ```sh
 git clone https://github.com/vulcandth/cse-test-suite.git
@@ -37,11 +37,11 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo battle` | Harness, battles and PC16 on both targets |
 | `cargo core pc16::` | Core conversion tables and the systems that use them |
 | `cargo gen3 pc16::tower` | Tower opponents, retries and locked IDs |
-| `cargo core pc16::hall_of_fame -- --include-ignored` | History controls and known save failures |
+| `cargo core pc16::hall_of_fame` | Hall of Fame records before and after saving |
 | `cargo core moves::tackle` | One move |
 | `cargo core locks::disable` | Disable, PP Ups and forced Struggle |
 | `cargo gen3 locks::rampage` | Forced turns, interruptions and fatigue |
-| `cargo core items::stat_cap -- --include-ignored` | Light Ball and Thick Club around each cap boundary |
+| `cargo core items::stat_cap` | Light Ball and Thick Club around each cap boundary |
 | `cargo gen3 copying::` | Transform, copied moves and species-specific items |
 | `cargo gen3 ownership::` | Thief, Covet, Trick, Knock Off and Recycle |
 | `cargo core pay_day::` | Coin amounts, Tower wins, trainer prizes and Mom’s savings |
@@ -61,7 +61,7 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo core type_chart` | Core type matchups |
 | `cargo gen3 low_kick` | Gen3 weight checks |
 | `cargo gen3 -- --list` | Test names |
-| `cargo regressions` | Only documented discrepancies on both branches |
+| `cargo regressions` | Documented discrepancies across both branches |
 | `cargo gen3 power::reversal::power_80_at_115_of_325_hp -- --ignored` | One Gen3 regression on each side |
 | `cargo battle --no-fail-fast -- --include-ignored` | All tests, including known failures |
 
@@ -69,7 +69,7 @@ CI builds each branch independently. The default tests must pass. A separate ste
 
 ## Compare Core with original Crystal
 
-To audit a Core failure, use the original Crystal revision merged into CSE. CI also runs this comparison.
+Use the original Crystal revision merged into CSE to replay Core controls and investigate any new failures. CI runs these comparisons even when every Core check passes.
 
 ```sh
 bash scripts/build-rom.sh crystal
@@ -77,7 +77,7 @@ bash scripts/build-rom.sh pc16
 python scripts/check-regressions.py core --crystal
 ```
 
-The script verifies [Crystal v1.0](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/roms.sha1) and runs comparable Core tests and [selected passing controls](scripts/crystal-controls.txt) against it. The [Core comparison](docs/sources.md#original-crystal-comparison) distinguishes changes made in CSE from inherited behavior. A documented CSE change takes precedence. The comparison uses Crystal’s native IDs and zero stat experience. It rejects fixtures with nonzero CSE EVs. The two CSE targets keep separate pins and expectations.
+The script verifies [Crystal v1.0](https://github.com/pret/pokecrystal/blob/d3fbbe803e2f899c4edb16090cee2b746ccbf42c/roms.sha1) and runs comparable Core discrepancies and [selected Core controls](scripts/crystal-controls.txt) against it. The control lists keep resolved cases in the comparison and record exact outcomes where the reference games differ. The [Core comparison](docs/sources.md#original-crystal-comparison) distinguishes changes made in CSE from inherited behavior. A documented CSE change takes precedence. The comparison uses Crystal’s native IDs and zero stat experience. It rejects fixtures with nonzero CSE EVs. The two CSE targets keep separate pins and expectations.
 
 Original Crystal has no runtime conversion tables. For those checks the same command replays the [PC16 scenarios and controls](scripts/pc16-controls.txt) against [pokecrystal16](https://github.com/fellowship-of-the-roms/pokecrystal16/commit/356283992119605718e8cd8a31e82579408a9a86). The Tower selection checks run against both games. See the [PC16 evidence](docs/sources.md#pc16-conversion-tables-and-save-data) for intentional differences and save layout.
 

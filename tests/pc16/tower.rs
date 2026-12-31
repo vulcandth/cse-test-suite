@@ -175,31 +175,26 @@ fn lock_moves_3_slot_4() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Move collection drops the Tower team's locked moves. See docs/regressions.md."]
 fn retain_moves_immediately() -> Result<()> {
     team_after_collection(Move, false, false)
 }
 
 #[test]
-#[ignore = "Move collection drops the Tower team's locked moves. See docs/regressions.md."]
 fn retain_moves_after_aging() -> Result<()> {
     team_after_collection(Move, true, false)
 }
 
 #[test]
-#[ignore = "The Tower reuses the first item lock for all three members. See docs/regressions.md."]
 fn lock_items_1() -> Result<()> {
     locks(Item, 0, 8)
 }
 
 #[test]
-#[ignore = "The Tower reuses the first item lock for all three members. See docs/regressions.md."]
 fn lock_items_2() -> Result<()> {
     locks(Item, 1, 8)
 }
 
 #[test]
-#[ignore = "The Tower reuses the first item lock for all three members. See docs/regressions.md."]
 fn lock_items_3() -> Result<()> {
     locks(Item, 2, 8)
 }
@@ -210,7 +205,6 @@ fn retain_items_immediately() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The Tower reuses the first item lock for all three members. See docs/regressions.md."]
 fn retain_items_after_aging() -> Result<()> {
     team_after_collection(Item, true, false)
 }
@@ -297,25 +291,21 @@ fn reject_jolteon_again() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The Tower misses duplicate species in the second slot. See docs/regressions.md."]
 fn reject_espeon_again() -> Result<()> {
     choice(1, false, species::WOBBUFFET)
 }
 
 #[test]
-#[ignore = "The Tower compares temporary held IDs with raw item indexes. See docs/regressions.md."]
 fn reject_kangaskhan_with_miracleberry() -> Result<()> {
     choice(4, false, species::WOBBUFFET)
 }
 
 #[test]
-#[ignore = "The Tower compares temporary held IDs with raw item indexes. See docs/regressions.md."]
 fn reject_aerodactyl_with_leftovers() -> Result<()> {
     choice(7, false, species::WOBBUFFET)
 }
 
 #[test]
-#[ignore = "The Tower compares temporary held IDs with raw item indexes. See docs/regressions.md."]
 fn accept_porygon2_with_brightpowder() -> Result<()> {
     choice(10, true, species::PORYGON2)
 }

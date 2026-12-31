@@ -2,10 +2,10 @@ use super::*;
 
 awards! {
     bulbasaur, BULBASAUR, 64, [0, 0, 0, 0, 1, 0], [45, 49, 49, 45, 65];
-    ivysaur, IVYSAUR, 141, [0, 0, 0, 0, 1, 1] => core_multiplier, [60, 62, 63, 60, 80];
+    ivysaur, IVYSAUR, 141, [0, 0, 0, 0, 1, 1], [60, 62, 63, 60, 80];
     venusaur, VENUSAUR, 208, [0, 0, 0, 0, 2, 1], [80, 82, 83, 80, 100];
     charmander, CHARMANDER, 65, [0, 0, 0, 1, 0, 0], [39, 52, 43, 65, 60];
-    charmeleon, CHARMELEON, 142, [0, 0, 0, 1, 1, 0] => core_multiplier, [58, 64, 58, 80, 80];
+    charmeleon, CHARMELEON, 142, [0, 0, 0, 1, 1, 0], [58, 64, 58, 80, 80];
     charizard, CHARIZARD, 209, [0, 0, 0, 0, 3, 0], [78, 84, 78, 100, 109];
     squirtle, SQUIRTLE, 66, [0, 0, 1, 0, 0, 0], [44, 48, 65, 43, 50];
     wartortle, WARTORTLE, 143, [0, 0, 1, 0, 0, 1], [59, 63, 80, 58, 65];
@@ -49,7 +49,7 @@ awards! {
     paras, PARAS, 70, [0, 1, 0, 0, 0, 0], [35, 70, 55, 25, 45];
     parasect, PARASECT, 128, [0, 2, 1, 0, 0, 0], [60, 95, 80, 30, 60];
     venonat, VENONAT, 75, [0, 0, 0, 0, 0, 1], [60, 55, 50, 45, 40];
-    venomoth, VENOMOTH, 138, [0, 0, 0, 1, 1, 0] => core_multiplier, [70, 65, 60, 90, 90];
+    venomoth, VENOMOTH, 138, [0, 0, 0, 1, 1, 0], [70, 65, 60, 90, 90];
     diglett, DIGLETT, 81, [0, 0, 0, 1, 0, 0], [10, 55, 25, 95, 35];
     dugtrio, DUGTRIO, 153, [0, 0, 0, 2, 0, 0], [35, 80, 50, 120, 50];
     meowth, MEOWTH, 69, [0, 0, 0, 1, 0, 0], [40, 45, 35, 90, 40];
@@ -89,7 +89,7 @@ awards! {
     seel, SEEL, 100, [0, 0, 0, 0, 0, 1], [65, 45, 55, 45, 45];
     dewgong, DEWGONG, 176, [0, 0, 0, 0, 0, 2], [90, 70, 80, 70, 70];
     grimer, GRIMER, 90, [1, 0, 0, 0, 0, 0], [80, 80, 50, 25, 40];
-    muk, MUK, 157, [1, 1, 0, 0, 0, 0] => core_multiplier, [105, 105, 75, 50, 65];
+    muk, MUK, 157, [1, 1, 0, 0, 0, 0], [105, 105, 75, 50, 65];
     shellder, SHELLDER, 97, [0, 0, 1, 0, 0, 0], [30, 65, 100, 40, 45];
     cloyster, CLOYSTER, 203, [0, 0, 2, 0, 0, 0], [50, 95, 180, 70, 85];
     gastly, GASTLY, 95, [0, 0, 0, 0, 1, 0], [30, 35, 30, 80, 100];

@@ -76,23 +76,11 @@ both_sides!(encore_at_0_pp_with_3_upgrades, exhausted(ENCORE, 3, 1));
 both_sides!(encore_at_1_pp_with_3_upgrades, exhausted(ENCORE, 3, 2));
 both_sides!(disable_at_0_pp_with_0_upgrades, exhausted(DISABLE, 0, 1));
 both_sides!(disable_at_1_pp_with_0_upgrades, exhausted(DISABLE, 0, 2));
-both_sides!(
-    disable_at_0_pp_with_1_upgrades,
-    exhausted(DISABLE, 1, 1),
-    ignore_both = "Disable counts PP Up bits as remaining PP. See docs/regressions.md."
-);
+both_sides!(disable_at_0_pp_with_1_upgrades, exhausted(DISABLE, 1, 1));
 both_sides!(disable_at_1_pp_with_1_upgrades, exhausted(DISABLE, 1, 2));
-both_sides!(
-    disable_at_0_pp_with_2_upgrades,
-    exhausted(DISABLE, 2, 1),
-    ignore_both = "Disable counts PP Up bits as remaining PP. See docs/regressions.md."
-);
+both_sides!(disable_at_0_pp_with_2_upgrades, exhausted(DISABLE, 2, 1));
 both_sides!(disable_at_1_pp_with_2_upgrades, exhausted(DISABLE, 2, 2));
-both_sides!(
-    disable_at_0_pp_with_3_upgrades,
-    exhausted(DISABLE, 3, 1),
-    ignore_both = "Disable counts PP Up bits as remaining PP. See docs/regressions.md."
-);
+both_sides!(disable_at_0_pp_with_3_upgrades, exhausted(DISABLE, 3, 1));
 both_sides!(disable_at_1_pp_with_3_upgrades, exhausted(DISABLE, 3, 2));
 
 fn no_history(side: Side, condition: Move, first: Move) -> Result<()> {

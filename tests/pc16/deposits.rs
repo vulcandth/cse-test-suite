@@ -88,7 +88,6 @@ fn day_care_man_at_capacity() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Item collection misses Day Care items. See docs/regressions.md."]
 fn day_care_man_when_full() -> Result<()> {
     daycare(false, true, false)
 }
@@ -104,7 +103,6 @@ fn day_care_lady_at_capacity() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Item collection misses Day Care items. See docs/regressions.md."]
 fn day_care_lady_when_full() -> Result<()> {
     daycare(true, true, false)
 }
@@ -120,7 +118,6 @@ fn pc_buffer_at_capacity() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Item collection misses the PC buffer. See docs/regressions.md."]
 fn pc_buffer_when_full() -> Result<()> {
     buffer(true, false)
 }

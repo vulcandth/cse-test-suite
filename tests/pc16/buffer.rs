@@ -270,7 +270,6 @@ fn friendship_1_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn friendship_1_with_four_boosted_moves() -> Result<()> {
     persistent([1, 1, 1, 1], 1, "wBufferMonHappiness", 1)
 }
@@ -281,7 +280,6 @@ fn friendship_63_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn friendship_63_with_four_boosted_moves() -> Result<()> {
     persistent([1, 1, 1, 1], 63, "wBufferMonHappiness", 63)
 }
@@ -302,7 +300,6 @@ fn friendship_70_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn friendship_70_with_four_boosted_moves() -> Result<()> {
     persistent([1, 1, 1, 1], 70, "wBufferMonHappiness", 70)
 }
@@ -313,7 +310,6 @@ fn friendship_173_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn friendship_173_with_four_boosted_moves() -> Result<()> {
     persistent([1, 1, 1, 1], 173, "wBufferMonHappiness", 173)
 }
@@ -334,7 +330,6 @@ fn friendship_255_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn friendship_255_with_four_boosted_moves() -> Result<()> {
     persistent([1, 1, 1, 1], 255, "wBufferMonHappiness", 255)
 }
@@ -355,7 +350,6 @@ fn pokerus_after_friendship_64_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn pokerus_after_friendship_64_with_four_boosted_moves() -> Result<()> {
     persistent([1, 1, 1, 1], 64, "wBufferMonPokerusStatus", 0x12)
 }
@@ -366,7 +360,6 @@ fn pokerus_after_friendship_70_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn pokerus_after_friendship_70_with_four_boosted_moves() -> Result<()> {
     persistent([1, 1, 1, 1], 70, "wBufferMonPokerusStatus", 0x12)
 }
@@ -377,7 +370,6 @@ fn pokerus_after_friendship_255_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn pokerus_after_friendship_255_with_four_boosted_moves() -> Result<()> {
     persistent([1, 1, 1, 1], 255, "wBufferMonPokerusStatus", 0x12)
 }

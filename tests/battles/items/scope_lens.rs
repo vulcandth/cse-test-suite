@@ -14,13 +14,11 @@ both_sides!(
 );
 both_sides!(
     slash_also_raises_the_critical_rank,
-    critical_item(EEVEE, item::SCOPE_LENS, SLASH, 63, true),
-    ignore_both = "High-critical moves lose their move index. See docs/regressions.md."
+    critical_item(EEVEE, item::SCOPE_LENS, SLASH, 63, true)
 );
 both_sides!(
     slash_and_lens_on_roll_64,
-    critical_item(EEVEE, item::SCOPE_LENS, SLASH, 64, crate::GEN == 2),
-    ignore_core = "High-critical moves lose their move index. See docs/regressions.md."
+    critical_item(EEVEE, item::SCOPE_LENS, SLASH, 64, crate::GEN == 2)
 );
 
 both_sides!(

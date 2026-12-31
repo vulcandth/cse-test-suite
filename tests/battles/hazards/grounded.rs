@@ -21,8 +21,7 @@ fn entry(side: Side, setup: Move, species: Species, change: Action, divisor: u16
 
 both_sides!(
     grounded_member_loses_an_eighth,
-    entry(SPIKES, EEVEE, switch(2), 8),
-    ignore_opponent = "A trainer switch skips Spikes. See docs/regressions.md."
+    entry(SPIKES, EEVEE, switch(2), 8)
 );
 both_sides!(
     grounded_member_takes_no_damage_on_a_clear_field,

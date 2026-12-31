@@ -217,7 +217,6 @@ fn friendship_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn friendship_with_four_boosted_moves() -> Result<()> {
     attribute(1, 220, 0x12, 65, "Happiness")
 }
@@ -228,7 +227,6 @@ fn pokerus_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn pokerus_with_four_boosted_moves() -> Result<()> {
     attribute(1, 220, 0x12, 65, "PokerusStatus")
 }
@@ -239,7 +237,6 @@ fn infection_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn infection_with_four_boosted_moves() -> Result<()> {
     attribute(1, 220, 0x41, 65, "PokerusStatus")
 }
@@ -250,7 +247,6 @@ fn time_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn time_with_four_boosted_moves() -> Result<()> {
     attribute(1, 220, 0x41, 65, "CaughtData")
 }
@@ -261,7 +257,6 @@ fn location_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn location_with_four_boosted_moves() -> Result<()> {
     attribute(1, 220, 0x41, 65, "CaughtLocation")
 }
@@ -272,7 +267,6 @@ fn level_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn level_with_four_boosted_moves() -> Result<()> {
     attribute(1, 220, 0x41, 65, "Level")
 }
@@ -341,7 +335,6 @@ fn level_50_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn level_50_with_four_boosted_moves() -> Result<()> {
     attribute(1, 220, 0x41, 50, "Level")
 }
@@ -362,7 +355,6 @@ fn level_100_with_three_boosted_moves() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
 fn level_100_with_four_boosted_moves() -> Result<()> {
     attribute(1, 220, 0x41, 100, "Level")
 }
@@ -374,7 +366,6 @@ gen3_only! {
     }
 
     #[test]
-    #[ignore = "Decoding PP Ups overwrites adjacent fields. See docs/regressions.md."]
     fn caught_level_with_four_boosted_moves() -> Result<()> {
         attribute(1, 220, 0x41, 65, "CaughtLevel")
     }

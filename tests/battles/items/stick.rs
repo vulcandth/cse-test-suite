@@ -18,8 +18,7 @@ both_sides!(
 );
 both_sides!(
     slash_stacks_only_in_gen3,
-    critical_item(FARFETCH_D, item::STICK, SLASH, 64, crate::GEN == 3),
-    ignore_gen3 = "Stick fixes the critical rank at two. See docs/regressions.md."
+    critical_item(FARFETCH_D, item::STICK, SLASH, 64, crate::GEN == 3)
 );
 both_sides!(
     slash_is_critical_just_below_rank_two,

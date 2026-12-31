@@ -18,31 +18,25 @@ fn reduces_physical_damage_for_ditto() -> Result<()> {
 fn no_physical_change_for_eevee() -> Result<()> {
     check(EEVEE, TACKLE, Equal)
 }
-gen3_regression! {
-    "Metal Powder still affects special and transformed targets. See docs/regressions.md.",
-    #[test]
-    fn special_damage_is_reduced_only_on_core() -> Result<()> {
-        check(DITTO, WATER_GUN, if crate::GEN == 2 { Less } else { Equal })
-    }
+#[test]
+fn special_damage_is_reduced_only_on_core() -> Result<()> {
+    check(DITTO, WATER_GUN, if crate::GEN == 2 { Less } else { Equal })
 }
 
-gen3_regression! {
-    "Metal Powder still affects special and transformed targets. See docs/regressions.md.",
-    #[test]
-    fn transformed_ditto_retains_the_boost_only_on_core() -> Result<()> {
-        Damage::new(
-            mon(RAICHU, [SPLASH, TACKLE]).level(41),
-            mon(DITTO, [TRANSFORM]),
-            TACKLE,
-        )
-        .after(SPLASH, TRANSFORM)
-        .compare(
-            Opponent,
-            item::METAL_POWDER,
-            item::NO_ITEM,
-            if crate::GEN == 2 { Less } else { Equal },
-        )
-    }
+#[test]
+fn transformed_ditto_retains_the_boost_only_on_core() -> Result<()> {
+    Damage::new(
+        mon(RAICHU, [SPLASH, TACKLE]).level(41),
+        mon(DITTO, [TRANSFORM]),
+        TACKLE,
+    )
+    .after(SPLASH, TRANSFORM)
+    .compare(
+        Opponent,
+        item::METAL_POWDER,
+        item::NO_ITEM,
+        if crate::GEN == 2 { Less } else { Equal },
+    )
 }
 
 use crate::support::sides::{battle, both_sides, held, play};
@@ -83,16 +77,11 @@ fn exact(side: Side, attack: Move, supply: Item) -> Result<()> {
     assert_eq!(u32::from(t.hits[0].damage()), expected);
     Ok(())
 }
-both_sides!(
-    tackle_with_metal_powder,
-    exact(TACKLE, item::METAL_POWDER),
-    ignore_both = "Metal Powder combines both damage stats. See docs/regressions.md."
-);
+both_sides!(tackle_with_metal_powder, exact(TACKLE, item::METAL_POWDER));
 both_sides!(tackle_without_metal_powder, exact(TACKLE, item::NO_ITEM));
 both_sides!(
     water_gun_with_metal_powder,
-    exact(WATER_GUN, item::METAL_POWDER),
-    ignore_both = "Metal Powder combines both damage stats. See docs/regressions.md."
+    exact(WATER_GUN, item::METAL_POWDER)
 );
 both_sides!(
     water_gun_without_metal_powder,
@@ -118,8 +107,7 @@ fn after_transform(side: Side, supply: Item, expected: u16) -> Result<()> {
 // A transformed Ditto copies Defense. Only Core should apply 1.5x.
 both_sides!(
     transformed_defense_with_powder,
-    after_transform(item::METAL_POWDER, if crate::GEN == 2 { 14 } else { 20 }),
-    ignore_both = "Metal Powder combines both damage stats. See docs/regressions.md."
+    after_transform(item::METAL_POWDER, if crate::GEN == 2 { 14 } else { 20 })
 );
 both_sides!(
     transformed_defense_without_powder,

@@ -33,13 +33,6 @@ fn effort(species: Species, evs: [u16; 6], original: &[u16]) -> Result<()> {
 }
 
 macro_rules! check_award {
-    (core_multiplier, $test:item) => {
-        core_only! {
-            #[ignore = "Core can double a second EV award. See docs/regressions.md."]
-            $test
-        }
-        gen3_only! { $test }
-    };
     (ev_yield, $test:item) => {
         #[ignore = "The species has a different EV yield. See docs/regressions.md."]
         $test

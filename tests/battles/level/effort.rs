@@ -60,7 +60,6 @@ fn the_finisher_gets_the_full_yield() -> Result<()> {
 }
 
 #[test]
-#[ignore = "The active Exp. Share holder earns two EV yields. See docs/regressions.md."]
 fn active_with_exp_share() -> Result<()> {
     share(true, true)
 }

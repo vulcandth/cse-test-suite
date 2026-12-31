@@ -50,164 +50,104 @@ fn three_points_of_hp() -> Result<()> {
     doubles(MEW, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn active_strain_doubles_attack() -> Result<()> {
-        doubles(BELLSPROUT, 0x12)
-    }
+#[test]
+fn active_strain_doubles_attack() -> Result<()> {
+    doubles(BELLSPROUT, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn cured_strain_doubles_attack() -> Result<()> {
-        doubles(BELLSPROUT, 0x10)
-    }
+#[test]
+fn cured_strain_doubles_attack() -> Result<()> {
+    doubles(BELLSPROUT, 0x10)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn two_points_of_attack() -> Result<()> {
-        doubles(ARBOK, 0x41)
-    }
+#[test]
+fn two_points_of_attack() -> Result<()> {
+    doubles(ARBOK, 0x41)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn three_points_of_attack() -> Result<()> {
-        doubles(DRAGONITE, 0x12)
-    }
+#[test]
+fn three_points_of_attack() -> Result<()> {
+    doubles(DRAGONITE, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn active_strain_doubles_defense() -> Result<()> {
-        doubles(CUBONE, 0x12)
-    }
+#[test]
+fn active_strain_doubles_defense() -> Result<()> {
+    doubles(CUBONE, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn cured_strain_doubles_defense() -> Result<()> {
-        doubles(CUBONE, 0x10)
-    }
+#[test]
+fn cured_strain_doubles_defense() -> Result<()> {
+    doubles(CUBONE, 0x10)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn two_points_of_defense() -> Result<()> {
-        doubles(CLOYSTER, 0x41)
-    }
+#[test]
+fn two_points_of_defense() -> Result<()> {
+    doubles(CLOYSTER, 0x41)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn three_points_of_defense() -> Result<()> {
-        doubles(GOLEM, 0x12)
-    }
+#[test]
+fn three_points_of_defense() -> Result<()> {
+    doubles(GOLEM, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn active_strain_doubles_speed() -> Result<()> {
-        doubles(MAGIKARP, 0x12)
-    }
+#[test]
+fn active_strain_doubles_speed() -> Result<()> {
+    doubles(MAGIKARP, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn cured_strain_doubles_speed() -> Result<()> {
-        doubles(MAGIKARP, 0x10)
-    }
+#[test]
+fn cured_strain_doubles_speed() -> Result<()> {
+    doubles(MAGIKARP, 0x10)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn two_points_of_speed() -> Result<()> {
-        doubles(AERODACTYL, 0x41)
-    }
+#[test]
+fn two_points_of_speed() -> Result<()> {
+    doubles(AERODACTYL, 0x41)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn three_points_of_speed() -> Result<()> {
-        doubles(CROBAT, 0x12)
-    }
+#[test]
+fn three_points_of_speed() -> Result<()> {
+    doubles(CROBAT, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn active_strain_doubles_special_attack() -> Result<()> {
-        doubles(ABRA, 0x12)
-    }
+#[test]
+fn active_strain_doubles_special_attack() -> Result<()> {
+    doubles(ABRA, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn cured_strain_doubles_special_attack() -> Result<()> {
-        doubles(ABRA, 0x10)
-    }
+#[test]
+fn cured_strain_doubles_special_attack() -> Result<()> {
+    doubles(ABRA, 0x10)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn two_points_of_special_attack() -> Result<()> {
-        doubles(ESPEON, 0x41)
-    }
+#[test]
+fn two_points_of_special_attack() -> Result<()> {
+    doubles(ESPEON, 0x41)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn three_points_of_special_attack() -> Result<()> {
-        doubles(ALAKAZAM, 0x12)
-    }
+#[test]
+fn three_points_of_special_attack() -> Result<()> {
+    doubles(ALAKAZAM, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn active_strain_doubles_special_defense() -> Result<()> {
-        doubles(CHIKORITA, 0x12)
-    }
+#[test]
+fn active_strain_doubles_special_defense() -> Result<()> {
+    doubles(CHIKORITA, 0x12)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn cured_strain_doubles_special_defense() -> Result<()> {
-        doubles(CHIKORITA, 0x10)
-    }
+#[test]
+fn cured_strain_doubles_special_defense() -> Result<()> {
+    doubles(CHIKORITA, 0x10)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn two_points_of_special_defense() -> Result<()> {
-        doubles(DEWGONG, 0x41)
-    }
+#[test]
+fn two_points_of_special_defense() -> Result<()> {
+    doubles(DEWGONG, 0x41)
 }
 
-core_regression! {
-    "The total EV check overwrites the Pokérus flag. See docs/regressions.md.",
-    #[test]
-    fn three_points_of_special_defense() -> Result<()> {
-        doubles(BLASTOISE, 0x12)
-    }
+#[test]
+fn three_points_of_special_defense() -> Result<()> {
+    doubles(BLASTOISE, 0x12)
 }
 
 #[test]

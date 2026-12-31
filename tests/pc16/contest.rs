@@ -53,7 +53,6 @@ fn party_moves_after_prize_0_with_299_boxed() -> Result<()> {
 }
 
 #[test]
-#[ignore = "A full contest handoff writes the stale buffer into the party. See docs/regressions.md."]
 fn party_moves_after_prize_0_with_300_boxed() -> Result<()> {
     preserves_lead(300, 0)
 }
@@ -64,7 +63,6 @@ fn party_moves_after_prize_1_with_299_boxed() -> Result<()> {
 }
 
 #[test]
-#[ignore = "A full contest handoff writes the stale buffer into the party. See docs/regressions.md."]
 fn party_moves_after_prize_1_with_300_boxed() -> Result<()> {
     preserves_lead(300, 1)
 }
@@ -75,7 +73,6 @@ fn party_moves_after_prize_4_with_299_boxed() -> Result<()> {
 }
 
 #[test]
-#[ignore = "A full contest handoff writes the stale buffer into the party. See docs/regressions.md."]
 fn party_moves_after_prize_4_with_300_boxed() -> Result<()> {
     preserves_lead(300, 4)
 }

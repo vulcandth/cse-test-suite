@@ -9,7 +9,4 @@ macro_rules! gen3_only { ($($body:item)*) => { $($body)* }; }
 macro_rules! gen3_regression {
     ($reason:literal, $($case:item)+) => { $(#[ignore = $reason] $case)+ };
 }
-macro_rules! core_regression {
-    ($reason:literal, $($case:item)+) => { $($case)+ };
-}
 include!("main.rs");
