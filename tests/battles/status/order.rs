@@ -22,7 +22,9 @@ fn slowed(side: Side, first: Move) -> Result<Battle> {
 fn confusion(side: Side, roll: u8, paralysis: u8, stage: i8) -> Result<()> {
     let mut b = slowed(side, CONFUSE_RAY)?;
     let t = play(
-        b.rolls([roll]).optional_rolls([paralysis]),
+        b.rolls([roll])
+            .optional_roll_for("BattleCommand_DamageVariation.loop", 255)
+            .optional_rolls([paralysis]),
         side,
         SWORDS_DANCE,
         SPLASH,
@@ -103,7 +105,9 @@ fn both(side: Side, confusion: u8, love: u8, stage: i8) -> Result<()> {
     play(&mut b, side, SPLASH, ATTRACT)?;
     play(b.rolls([0]).roll_for(CONFUSE, 3), side, SPLASH, CONFUSE_RAY)?;
     let t = play(
-        b.rolls([confusion]).optional_rolls([love]),
+        b.rolls([confusion])
+            .optional_roll_for("BattleCommand_DamageVariation.loop", 255)
+            .optional_rolls([love]),
         side,
         SWORDS_DANCE,
         SPLASH,

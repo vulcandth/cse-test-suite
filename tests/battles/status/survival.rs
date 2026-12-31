@@ -8,7 +8,8 @@ fn band(side: Side, item: Item, self_hit: bool, roll: u8, expected: u16) -> Resu
     play(b.optional_roll_for(CONFUSE, 2), side, SPLASH, setup)?;
     let action = if self_hit { SPLASH } else { DRAGON_RAGE };
     if self_hit {
-        b.rolls([0]);
+        b.rolls([0])
+            .optional_roll_for("BattleCommand_DamageVariation.loop", 255);
     }
     let t = play(b.optional_rolls([roll]), side, SPLASH, action)?;
     assert_eq!(t.messages.has("HurtItselfText"), self_hit);
