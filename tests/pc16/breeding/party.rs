@@ -22,8 +22,7 @@ orders!(bulbasaur_hatch_countdown, cycles(BULBASAUR, 20));
 orders!(charmander_hatch_countdown, cycles(CHARMANDER, 20));
 orders!(magikarp_hatch_countdown, cycles(MAGIKARP, 5));
 
-fn space(reverse: bool, count: u8) -> Result<()> {
-    let mut b = start(reverse, mother(EEVEE, [TACKLE]), father(EEVEE, [TACKLE]))?;
+pub(super) fn fill_party(b: &mut Emulator, count: u8) -> Result<()> {
     // Fill the party up to the requested count before coming back for the Egg.
     let id = b.byte("wPartyMon1Species")?;
     for n in 2..=count {
@@ -34,6 +33,12 @@ fn space(reverse: bool, count: u8) -> Result<()> {
         b.call("TryAddMonToParty")?;
         assert_eq!(b.byte("wPartyCount")?, n);
     }
+    Ok(())
+}
+
+fn space(reverse: bool, count: u8) -> Result<()> {
+    let mut b = start(reverse, mother(EEVEE, [TACKLE]), father(EEVEE, [TACKLE]))?;
+    fill_party(&mut b, count)?;
     if count == 5 {
         assert_eq!(b.call("DayCare_GiveEgg")?.f & 0x10, 0);
         assert_eq!(b.byte("wPartyCount")?, 6);

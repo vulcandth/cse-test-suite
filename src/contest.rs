@@ -153,55 +153,16 @@ impl Emulator {
         start: &str,
         destinations: &[&str],
         limit: usize,
-        mut judge_contest: impl FnMut(&mut Self) -> Result<()>,
+        judge_contest: impl FnMut(&mut Self) -> Result<()>,
     ) -> Result<usize> {
-        let first = self.rom.symbol(start)?;
-        let end = destinations
-            .iter()
-            .map(|s| self.rom.symbol(s))
-            .collect::<Result<Vec<_>>>()?;
-        self.set("wScriptBank", first.bank.try_into()?)?;
-        self.write("wScriptPos", &first.address.to_le_bytes())?;
-        self.set("wScriptStackSize", 0)?;
-        let mut hooks = vec![RETURN];
-        let judge = self.rom.symbol("BugContestJudging")?.breakpoint()?;
-        hooks.push(judge);
-        for label in [
-            "MapTextbox",
-            "Script_waitbutton",
-            "Script_promptbutton",
-            "Script_opentext",
-            "WaitSFX",
-            "PlaySFX",
-        ] {
-            hooks.push(self.rom.symbol(label)?.breakpoint()?);
-        }
-        for _ in 0..limit {
-            let sp = self.begin("RunScriptCommand")?;
-            for n in 0..64 {
-                ensure!(n < 63, "script command did not return");
-                let bp = self
-                    .until(&hooks)
-                    .with_context(|| format!("running {start}"))?;
-                if bp == RETURN {
-                    break;
-                }
-                if bp == judge {
-                    judge_contest(self)?;
-                }
-                self.skip_display_call();
-            }
-            ensure!(self.gb.inspect().cpu().sp == sp, "unbalanced script stack");
-            let address = u16::from_le_bytes(self.read("wScriptPos")?);
-            let bank = u16::from(self.byte("wScriptBank")?);
-            if let Some(i) = end
-                .iter()
-                .position(|s| s.bank == bank && s.address == address)
-            {
-                return Ok(i);
-            }
-        }
-        anyhow::bail!("{start} did not reach {destinations:?}")
+        self.run_map_script(
+            start,
+            destinations,
+            limit,
+            "BugContestJudging",
+            &[],
+            judge_contest,
+        )
     }
 }
 

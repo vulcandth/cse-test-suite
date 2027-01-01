@@ -7,6 +7,7 @@ mod battle;
 mod contest;
 pub use contest::{ContestResult, Judging};
 mod crystal;
+mod daycare;
 pub use bag::{ItemUse, use_item};
 pub mod dex;
 mod emulator;
@@ -19,6 +20,7 @@ pub use link::{
 };
 mod messages;
 mod rom;
+mod script;
 mod setup;
 mod state;
 mod storage;

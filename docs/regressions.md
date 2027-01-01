@@ -1,16 +1,25 @@
 # Separate regression tests
 
-**[Core 5eab7a80][game-5eab7a80] passed 13,560 of 13,604 checks. [Gen3 fc3e7710][game-fc3e7710] passed 16,314 of 16,406 checks.**
+**[Core 5eab7a80][game-5eab7a80] passed 13,568 of 13,612 checks. [Gen3 fc3e7710][game-fc3e7710] passed 16,320 of 16,414 checks.**
 
-The tables below list 44 Core and 92 Gen3 failures in 11 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
+The tables below list 44 Core and 94 Gen3 failures in 12 groups. Each check is one Rust integration test on one game revision. Harness unit tests are counted separately.
 
-After [suite PR #15](https://github.com/vulcandth/cse-test-suite/pull/15), nine Core checks and 1,548 Gen3 checks from the [earlier report](https://github.com/vulcandth/cse-test-suite/blob/a2d0414aa3e38148e2ad4092f6d2c88e7918c3d4/docs/regressions.md) returned to the default suite. The [post-merge run](https://github.com/vulcandth/cse-test-suite/blob/64e6fae387b28b34cddf292e3320a5c29d50d4cf/docs/regressions.md) recorded 16 Core and 41 Gen3 failures on the same game revisions.
+All 27,803 checks that passed when [suite PR #15](https://github.com/vulcandth/cse-test-suite/pull/15) merged still pass. **Another 1,557 previously failing checks now pass.** The [first refresh](https://github.com/vulcandth/cse-test-suite/blob/64e6fae387b28b34cddf292e3320a5c29d50d4cf/docs/regressions.md) used the same game revisions as this report. All 81 additional failures come from new Day Care tests.
 
-The [Day Care tests](sources.md#day-care-and-egg-moves) add 164 Core and 200 Gen3 checks. Both games miss moves inherited through level-up and compatible machines. When delivery follows the compatibility check, Gen3 also chooses the wrong parent in mixed pairs and lets a female Eevee pass Flail when deposited before Ditto. The new checks account for 28 Core and 51 Gen3 failures.
+| Game | [Failures at #15](https://github.com/vulcandth/cse-test-suite/blob/a2d0414aa3e38148e2ad4092f6d2c88e7918c3d4/docs/regressions.md) | Now pass | Still fail | New Day Care failures | Current failures |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Core | 25 | 9 | 16 | 28 | 44 |
+| Gen3 | 1,589 | 1,548 | 41 | 53 | 94 |
+
+All nine restored Core checks cover [shop inventories](#shop-listings-during-item-collection). The same nine still fail on Gen3. Gen3’s 1,548 restored checks span 36 modules, led by [HP effects](../tests/battles/health.rs) (160), [status conditions](../tests/battles/status.rs) (158), [the Bag](../tests/battles/bag.rs) (135), [held item ownership](../tests/battles/ownership.rs) (134) and [move copying](../tests/battles/copying.rs) (126).
+
+The [Day Care tests](sources.md#day-care-and-egg-moves) add 172 Core and 208 Gen3 checks. Both games miss moves inherited through level-up and compatible machines. When delivery follows the compatibility check, Gen3 also chooses the wrong parent in mixed pairs and lets a female Eevee pass Flail when deposited before Ditto. Both branches stop breeding after an Egg is declined. Only Gen3 counts that as a failure, following [Emerald](#declining-a-day-care-egg).
 
 To replay the Day Care checks, including the failures below, run `cargo core pc16::breeding:: -- --include-ignored` or `cargo gen3 pc16::breeding:: -- --include-ignored`.
 
-Original Crystal passes all 148 applicable Day Care checks. PC16 reproduces the same 28 failures as Core and passes the other 136 checks. The 16 collection checks use temporary IDs that original Crystal does not have. With the corrections described below, separate diagnostic builds passed all 164 Core and 200 Gen3 checks. The tables use unmodified builds at the linked commits.
+Original Crystal passes all 156 applicable Day Care checks. PC16 reproduces the same 28 failures as Core and passes the other 144 checks. The 16 collection checks use temporary IDs that original Crystal does not have. With the corrections described below, separate diagnostic builds passed all 172 Core and 208 Gen3 checks. The tables use unmodified builds at the linked commits.
+
+A [second pass](sources.md#day-care-and-egg-moves) ran the Route 34 map script for every family and move-inheritance case. All 98 Core and 134 Gen3 outcomes matched the direct delivery checks, including the exact failure values. Each test counts once in the totals.
 
 Another 49 Core and 50 Gen3 checks cover [saved link records](../tests/battles/link/records.rs), [move protection across the full list](../tests/battles/level/hms.rs) and [Whirlpool in the field](../tests/pc16/whirlpool.rs). All pass, including the 47 original Crystal and 49 PC16 comparisons.
 
@@ -23,6 +32,7 @@ The control tables show only tests that passed.
 
 | Test group | Failed checks | Observed behavior |
 | --- | ---: | --- |
+| [Declining a Day Care Egg](#declining-a-day-care-egg) | 2 | The offer disappears and the same parents stop producing Eggs on Gen3. |
 | [Gen3 parent selection at the Day Care](#gen3-parent-selection-at-the-day-care) | 20 | Gen3 uses the father’s family and the mother’s Egg moves in the tested mixed pairs. |
 | [Gen3 move inheritance with Ditto](#gen3-move-inheritance-with-ditto) | 1 | A female Eevee passes Flail to its offspring when Ditto is deposited second. |
 | [Shared level-up moves at the Day Care](#shared-level-up-moves-at-the-day-care) | 24 | Eevee and Squirtle miss moves that both parents know and the child can learn by level. |
@@ -34,6 +44,27 @@ The control tables show only tests that passed.
 | [Traded Mail and recipient item IDs](#traded-mail-and-recipient-item-ids) | 12 | The recipient can see Flower Mail instead of Eon Mail or reattach a Berry instead of the letter. |
 | [Portrait Mail and recipient species IDs](#portrait-mail-and-recipient-species-ids) | 4 | A letter written for Eevee selects the recipient’s Pikachu for its portrait. |
 | [Mailbox item IDs after collection](#mailbox-item-ids-after-collection) | 16 | A stored letter loses its stationery when the item table clears or reuses the ID. |
+
+## Declining a Day Care Egg
+
+**Cause.** A [successful step](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/events/happiness_egg.asm#L214-L243) clears the compatibility flag and marks the Egg ready. [Accepting the Egg](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/events/daycare.asm#L375-L409) calls [DayCare_InitBreeding](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/engine/events/daycare.asm#L512-L530) to restart the counter. Declining skips that call. The [Route 34 script](https://github.com/fellowship-of-the-roms/CrystalShireEngine/blob/fc3e77106c610710f19b1032b25a846eac8a452f/maps/Route34.asm#L52-L62) clears the Egg flag in both cases. After a refusal both flags are clear, so the step routine returns before checking for another Egg.
+
+**Rule to confirm.** Crystal, PC16 and Core all leave breeding stopped. The Gen3 checks follow [Emerald](sources.md#day-care-and-egg-moves). Confirm whether Gen3 should retain Crystal’s behavior here.
+
+**Evidence.** Run `cargo gen3 pc16::breeding::offer:: -- --include-ignored`. The [tests](../tests/pc16/breeding/offer.rs) deposit two compatible Eevee and answer the prompt in both deposit orders. After a refusal the party is unchanged and 256 more steps leave the counter stationary.
+
+**Possible correction.** Calling `DayCare_InitBreeding` at `DayCareManOutside.Declined` before loading the reply text let the same parents produce another Egg. All eight offer checks passed with this change alone.
+
+| Failed check | Expected | Actual | Game commit |
+| --- | --- | --- | --- |
+| Gen3. Mother first. Decline the Egg. | Another Egg from the same parents. | No new Egg. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::offer::decline_and_keep_the_same_parents::first --> <!-- observed false, expected true --> |
+| Gen3. Mother second. Decline the Egg. | Another Egg from the same parents. | No new Egg. | [Gen3 fc3e7710][game-fc3e7710] <!-- test pc16::breeding::offer::decline_and_keep_the_same_parents::second --> <!-- observed false, expected true --> |
+
+| Passing controls in both deposit orders | Result |
+| --- | --- |
+| Accept the first Egg and let the next check succeed. | Both Eggs enter the party. |
+| Accept with a full party, make room and try again. | The original offer remains available until the Egg enters the sixth slot. |
+| Decline and explicitly call `DayCare_InitBreeding` with the same parents. | The next successful check produces another Egg. |
 
 ## Gen3 parent selection at the Day Care
 

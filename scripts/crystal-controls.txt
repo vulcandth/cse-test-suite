@@ -2527,3 +2527,12 @@ pc16::whirlpool::the_facing_tile_must_have_whirlpool_collision
 pc16::whirlpool::the_first_eligible_member_gets_the_prompt
 pc16::whirlpool::whirlpool_in_the_last_move_of_the_last_member
 pc16::whirlpool::whirlpool_in_the_lead
+# Answer the Day Care offer on Route 34 in both deposit orders.
+pc16::breeding::offer::accept_two_eggs_from_the_same_parents::first
+pc16::breeding::offer::accept_two_eggs_from_the_same_parents::second
+pc16::breeding::offer::decline_and_keep_the_same_parents::first
+pc16::breeding::offer::decline_and_keep_the_same_parents::second
+pc16::breeding::offer::full_party_then_make_room::first
+pc16::breeding::offer::full_party_then_make_room::second
+pc16::breeding::offer::restart_after_declining::first
+pc16::breeding::offer::restart_after_declining::second

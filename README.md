@@ -54,6 +54,7 @@ One checkout is enough to run its target. The script fetches the pinned commit i
 | `cargo gen3 pc16::release::` | Release decisions for party and boxed Pokémon |
 | `cargo core pc16::breeding::` | Day Care compatibility, Egg moves, ID collection and hatch cycles |
 | `cargo gen3 pc16::breeding::` | Parent selection, inheritance and delivery in both deposit orders |
+| `cargo gen3 pc16::breeding::offer::` | Accept an Egg, return with room or restart breeding after declining |
 | `cargo core pc16::hall_of_fame` | Hall of Fame records before and after saving |
 | `cargo core moves::tackle` | One move |
 | `cargo core locks::disable` | Disable, PP Ups and forced Struggle |
@@ -174,7 +175,7 @@ Tests of a specific routine can also use the [emulator](src/emulator.rs) directl
 
 Use `CableClub::new` for an empty Colosseum record. To test a [rematch](tests/battles/link/records.rs), write the previous scores into each emulator’s SRAM and pass both rosters to `CableClub::with_records`. Call `.finish()?` after the battle to update the scores.
 
-For [Day Care checks](docs/sources.md#day-care-and-egg-moves), start with two deposited parents and call `DayCare_InitBreeding`. When one step remains, `emu.day_care_roll(roll)?` advances the game through the Egg check. It supplies the final random byte on Core or a value from 0 to 99 on Gen3.
+For [Day Care checks](docs/sources.md#day-care-and-egg-moves), start with two deposited parents and call `DayCare_InitBreeding`. When one step remains, `emu.day_care_roll(roll)?` advances the game through the Egg check. It supplies the final random byte on Core or a value from 0 to 99 on Gen3. Once an Egg is ready, `emu.day_care_offer(true)?` accepts it on Route 34. Pass `false` to decline. The script runs through the flag update or the full-party exit.
 
 For [evolution stones](docs/sources.md#evolution-stones), supply the stack with `.bag(...)` and start from `.roster()?`. Use `emu.stone_labels(stone)?` for the party menu, `emu.use_stone(stone, slot)?` for the item effect and `emu.bag_quantity(stone)?` for the remaining count.
 

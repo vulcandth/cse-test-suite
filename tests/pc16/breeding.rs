@@ -103,4 +103,5 @@ mod collection;
 mod compatibility;
 mod family;
 mod inheritance;
+mod offer;
 mod party;
